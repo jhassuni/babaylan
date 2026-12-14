@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { novels, getRegion } from '../../lib/canon';
+
+const vol1 = novels.volumes[0];
+const upcoming = novels.volumes.slice(1);
+---
+
+<BaseLayout
+  title="The Six Volumes — Novels"
+  description="Babaylan: Blood & Spirit — Six volumes across six class paths, serializing on Royal Road and Amazon Kindle, mapped chapter-by-chapter to the Nusantara Atlas."
+  activeNav="novels"
+>
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">The Novel Series · Royal Road &amp; Amazon Kindle</span>
+      <h1>Six Books. Six Paths. One Archipelago.</h1>
+      <p class="lead" style="max-width:66ch;margin-top:0.85rem;">
+        Every volume follows a different status class across the same five regions of Nusantara. Full main chapters publish externally on <strong>Royal Road</strong> (and complete volumes on <strong>Amazon Kindle</strong>), while <strong>babaylanworld.com</strong> serves as the spoiler-safe companion atlas, glossary, and Quest Tale vault.
+      </p>
+    </div>
+  </section>
+
+  <!-- VOL 1 FEATURE & CHAPTER-TO-QUEST MAP -->
+  <section class="section-tight" id="vol-1">
+    <div class="container">
+      <div class="vol1-hero card">
+        <div class="vol1-cover">
+          <img
+            src={vol1.cover}
+            alt="Babaylan: Blood & Spirit Vol. 1 — The Map That Should Not Exist"
+          />
+        </div>
+        <div class="vol1-meta">
+          <div class="meta-row" style="margin-bottom:0.75rem;">
+            <span class="tag tag-warm">Volume 1 · {vol1.className}</span>
+            <span class="tag tag-accent">{vol1.status}</span>
+          </div>
+          <h2>{vol1.title}</h2>
+          <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
+          <p style="color:var(--ink-muted);font-size:0.96rem;">
+            <strong>The Canon Guarantee:</strong> Every chapter of Volume 1 corresponds to a real, playable quest or world event in <em>Babaylan: Blood &amp; Spirit</em>. The novel is set decades before the game—so the ships, ledgers, and cracked sea-flute Captain Awang leaves behind are the relics players discover years later.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.5rem;">
+            <a
+              href={novels.platforms.primary.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Follow on Royal Road ↗
+            </a>
+            <a href="/#newsletter" class="btn btn-warm">Get Launch &amp; Kindle Alert</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER-TO-QUEST COMPANION TABLE -->
+      <div style="margin-top:3rem;">
+        <span class="eyebrow">Novel–Game Quest Map · Spoiler-Safe Companion Index</span>
+        <h2 style="margin-bottom:0.65rem;">Volume 1: Key Chapters &amp; Playable Quests</h2>
+        <p style="color:var(--ink-muted);max-width:64ch;margin-bottom:1.75rem;">
+          Coming from a Royal Road author's note? Find your chapter below to jump straight to its island on the Atlas or read its companion Quest Chronicle.
+        </p>
+
+        <div class="chapter-table-wrap card">
+          <table class="chapter-table">
+            <thead>
+              <tr>
+                <th>Ch.</th>
+                <th>Chapter Beat</th>
+                <th>Game Quest / Event</th>
+                <th>Region</th>
+                <th>Companion</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(vol1.chapters ?? []).map((ch) => {
+                const region = getRegion(ch.regionId);
+                return (
+                  <tr>
+                    <td class="ch-num">Ch. {ch.ch}</td>
+                    <td>
+                      <strong>{ch.title}</strong>
+                      <span class="ch-note">{ch.note}</span>
+                    </td>
+                    <td><span class="tag">{ch.quest}</span></td>
+                    <td>
+                      {region && (
+                        <a href={`/atlas/${region.slug}`} class="table-link">{region.name}</a>
+                      )}
+                    </td>
+                    <td>
+                      {ch.taleSlug ? (
+                        <a href={`/tales/${ch.taleSlug}`} class="table-link">Read Tale →</a>
+                      ) : (
+                        <a href={`/atlas/${region?.slug ?? ''}`} class="table-link-muted">View Map →</a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLUMES 2–6 ROADMAP -->
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">The Complete Six-Book Cycle</span>
+      <h2 style="margin-bottom:2rem;">Volumes II – VI</h2>
+
+      <div class="upcoming-grid">
+        {upcoming.map((vol) => (
+          <article class="card vol-card">
+            <div class="meta-row" style="margin-bottom:0.65rem;">
+              <span class="tag tag-warm">Volume {vol.number}</span>
+              <span>{vol.className}</span>
+            </div>
+            <h3>{vol.title}</h3>
+            <p style="color:var(--ink-muted);font-size:0.94rem;margin-top:0.6rem;margin-bottom:0;">
+              {vol.logline}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .vol1-hero {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding: clamp(1.65rem, 4vw, 2.75rem);
+    align-items: center;
+  }
+
+  .vol1-cover {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    aspect-ratio: 2 / 3;
+  }
+
+  .vol1-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .chapter-table-wrap {
+    overflow-x: auto;
+  }
+
+  .chapter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    text-align: left;
+  }
+
+  .chapter-table th {
+    padding: 0.95rem 1.15rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .chapter-table td {
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+
+  .chapter-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ch-num {
+    font-weight: 700;
+    color: var(--accent-warm);
+    white-space: nowrap;
+  }
+
+  .ch-note {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-top: 0.2rem;
+  }
+
+  .table-link {
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .table-link:hover {
+    text-decoration: underline;
+  }
+
+  .table-link-muted {
+    color: var(--ink-subtle);
+    white-space: nowrap;
+  }
+
+  .upcoming-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.35rem;
+  }
+
+  .vol-card {
+    padding: 1.55rem;
+  }
+
+  @media (max-width: 900px) {
+    .vol1-hero,
+    .upcoming-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .vol1-cover {
+      max-width: 240px;
+    }
+  }
+</style>

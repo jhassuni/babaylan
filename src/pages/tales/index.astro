@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { regions, getRegion } from '../../lib/canon';
+
+const allTales = await getCollection('tales');
+---
+
+<BaseLayout
+  title="Quest Tales & Chronicles"
+  description="Read original Quest Chronicles and side stories from the world of Babaylan: Blood & Spirit — tied directly to playable quests and Vol. 1 chapters."
+  activeNav="tales"
+>
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">Published Exclusively on Babaylan World</span>
+      <h1>Quest Chronicles &amp; Side Tales</h1>
+      <p class="lead" style="max-width:62ch;margin-top:0.8rem;">
+        Short fiction, harbour ledgers, and playable quest stories set across the five regions of Nusantara. Every tale connects directly to the Atlas and the game's quest register.
+      </p>
+
+      <div class="filter-bar" role="group" aria-label="Filter tales by region">
+        <button type="button" class="filter-chip is-active" data-filter="all">All Regions</button>
+        {regions.map((r) => (
+          <button type="button" class="filter-chip" data-filter={r.id}>{r.name}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-top:0.5rem;">
+    <div class="container">
+      <div class="tales-grid" id="tales-grid">
+        {allTales.map((tale) => {
+          const regionNames = tale.data.regions.map((id) => getRegion(id)?.name).filter(Boolean);
+          return (
+            <article
+              class="card card-interactive tale-card"
+              data-regions={tale.data.regions.join(',')}
+            >
+              {tale.data.cover && (
+                <a href={`/tales/${tale.id}`} class="tale-card-img">
+                  <img src={tale.data.cover} alt={tale.data.title} loading="lazy" />
+                </a>
+              )}
+              <div class="tale-card-body">
+                <div class="meta-row" style="margin-bottom:0.65rem;">
+                  <span class="tag tag-warm">{regionNames.join(' · ')}</span>
+                  {tale.data.questRef && <span class="tag">{tale.data.questRef}</span>}
+                </div>
+                <h2>
+                  <a href={`/tales/${tale.id}`}>{tale.data.title}</a>
+                </h2>
+                <p class="tale-excerpt">{tale.data.excerpt}</p>
+                <div class="tale-foot">
+                  <span>{tale.data.eraLabel} · {tale.data.readingMinutes} min</span>
+                  <a href={`/tales/${tale.id}`} class="read-link">Read Tale →</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p id="tales-empty" style="display:none;color:var(--ink-muted);padding-block:2rem;">
+        No tales published for that region yet — more chronicles arrive with each volume.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.75rem;
+  }
+
+  .filter-chip {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    transition: all 180ms ease;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .filter-chip.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fbf7ee;
+  }
+
+  :global(:root[data-sight='babaylan']) .filter-chip.is-active {
+    color: #06131a;
+  }
+
+  .tales-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .tale-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tale-card-img {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    display: block;
+  }
+
+  .tale-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .tale-card:hover .tale-card-img img {
+    transform: scale(1.04);
+  }
+
+  .tale-card-body {
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .tale-card-body h2 {
+    font-size: 1.45rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .tale-excerpt {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    flex: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .tale-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  .read-link {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .tales-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .tales-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const chips = document.querySelectorAll('.filter-chip');
+    const cards = document.querySelectorAll('.tale-card');
+    const empty = document.getElementById('tales-empty');
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        const filter = chip.getAttribute('data-filter');
+        let visible = 0;
+
+        cards.forEach(function (card) {
+          const regions = (card.getAttribute('data-regions') || '').split(',');
+          const match = filter === 'all' || regions.includes(filter);
+          card.style.display = match ? 'flex' : 'none';
+          if (match) visible++;
+        });
+
+        if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+      });
+    });
+  })();
+</script>

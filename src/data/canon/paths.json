@@ -1,0 +1,68 @@
+[
+  {
+    "id": "class:nakhoda",
+    "slug": "nakhoda",
+    "name": "Nakhoda",
+    "english": "Seafarer",
+    "role": "Mobility / Skirmisher",
+    "homeland": "Segara Raya",
+    "volume": "Vol. 1 — The Map That Should Not Exist",
+    "weapons": ["Kampilan", "Parang", "Cracked Sea-Flute"],
+    "summary": "Ship-captains, chart-readers, and sea-bargainers who know every monsoon lane, reef lien, and harbor taboo across Nusantara."
+  },
+  {
+    "id": "class:pahlawan",
+    "slug": "pahlawan",
+    "name": "Pahlawan",
+    "english": "Warrior",
+    "role": "Melee Bruiser / Tank",
+    "homeland": "Maharlika",
+    "volume": "Vol. 2 — The Oath You Did Not Choose",
+    "weapons": ["Kampilan", "Kalasag (Shield)", "Sibat (Spear)"],
+    "summary": "Oath-bound champions of the coastal villages who stand between the drum tower and the rising dark."
+  },
+  {
+    "id": "class:dukun",
+    "slug": "dukun",
+    "name": "Dukun",
+    "english": "Sorcerer",
+    "role": "Caster / Healer",
+    "homeland": "Maharlika",
+    "volume": "Vol. 3 — The Spirits Who Stopped Answering",
+    "weapons": ["Anting-anting (Charm)", "Kris-staff", "Jamu & Ritual Chants"],
+    "summary": "Spirit-mediators, herbalists, and chanters who negotiate directly with anito, diwata, and the silent courts beneath the roots."
+  },
+  {
+    "id": "class:pandai",
+    "slug": "pandai",
+    "name": "Pandai",
+    "english": "Smith",
+    "role": "Heavy Bruiser / Zone",
+    "homeland": "Nusa Kawa",
+    "volume": "Vol. 4 — The Blade That Remembers",
+    "weapons": ["Keris (Wavy Dagger)", "Panabas", "Volcanic Hammer"],
+    "summary": "Master artisans who quench iron in caldera fire and know that every forged blade carries a memory—and a price."
+  },
+  {
+    "id": "class:pemburu",
+    "slug": "pemburu",
+    "name": "Pemburu",
+    "english": "Hunter",
+    "role": "Ranged / Rogue",
+    "homeland": "Maharlika",
+    "volume": "Vol. 5 — The Prey That Is Not an Animal",
+    "weapons": ["Sumpit (Blowgun)", "Pana / Busur (Bow)", "Badik"],
+    "summary": "Trackers of the misted terraces and river-islands who read omen-birds, spirit trails, and trickster snares."
+  },
+  {
+    "id": "class:raja",
+    "slug": "raja",
+    "name": "Raja",
+    "english": "King",
+    "role": "Leader / Support",
+    "homeland": "Suwarna Wipa",
+    "volume": "Vol. 6 — The Throne You Do Not Deserve",
+    "weapons": ["Royal Keris", "Banners & Decrees", "Barung"],
+    "summary": "Exiled scions and rightful magistrates who wield oath, witness, and the weight of lineage to rally villages and spirits alike."
+  }
+]

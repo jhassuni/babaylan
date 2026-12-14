@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { paths, glossary } from '../../lib/canon';
+---
+
+<BaseLayout
+  title="The Living Codex"
+  description="The Six Paths of Nusantara, artisanal island weapons, searchable Glossed Glossary with pronunciations, and cultural sources."
+  activeNav="codex"
+>
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">The Living Codex · Paths, Vocabulary &amp; Living Heritage</span>
+      <h1>The Codex of Babaylan</h1>
+      <p class="lead" style="max-width:65ch;margin-top:0.8rem;">
+        Every class, weapon, ritual, and spirit across Nusantara follows one rule: <em>native name first, English gloss second</em>. Browse the six paths or search any word you encountered in the stories.
+      </p>
+    </div>
+  </section>
+
+  <!-- THE SIX PATHS -->
+  <section class="section-tight" id="paths">
+    <div class="container">
+      <span class="eyebrow">Six Status Classes · One Shared Awakening</span>
+      <h2 style="margin-bottom:1.75rem;">The Six Paths</h2>
+
+      <div class="paths-grid">
+        {paths.map((cls) => (
+          <article class="card path-card">
+            <div class="meta-row" style="margin-bottom:0.55rem;">
+              <span class="tag tag-warm">{cls.english}</span>
+              <span>{cls.homeland}</span>
+            </div>
+            <h3>{cls.name}</h3>
+            <p class="path-role">{cls.role}</p>
+            <p style="font-size:0.94rem;color:var(--ink-muted);margin-bottom:1rem;flex:1;">
+              {cls.summary}
+            </p>
+            <div class="path-weapons">
+              <span class="mini-label">Artisanal Arsenal</span>
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.35rem;">
+                {cls.weapons.map((w) => <span class="tag">{w}</span>)}
+              </div>
+            </div>
+            <div class="path-vol">{cls.volume}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="woven-divider"></div></div>
+
+  <!-- SEARCHABLE GLOSSED GLOSSARY -->
+  <section class="section" id="glossary">
+    <div class="container">
+      <div class="glossary-head">
+        <div>
+          <span class="eyebrow">Glossed Glossary · Pronunciation &amp; Meaning</span>
+          <h2>Words of Nusantara</h2>
+        </div>
+        <div class="glossary-search-wrap">
+          <label for="glossary-search" class="sr-only">Search glossary terms</label>
+          <input
+            id="glossary-search"
+            type="search"
+            placeholder="Filter terms (e.g. perahu, Ilalim, keris, Pukaw)..."
+          />
+        </div>
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid">
+        {glossary.map((g) => (
+          <article
+            class="card glossary-card"
+            data-search={`${g.term} ${g.gloss} ${g.category} ${g.note}`.toLowerCase()}
+          >
+            <div class="glossary-top">
+              <h3>{g.term}</h3>
+              <span class="gloss-pron">/{g.pronunciation}/</span>
+            </div>
+            <div class="meta-row" style="margin-bottom:0.65rem;">
+              <span class="tag tag-accent">{g.category}</span>
+            </div>
+            <p class="glossary-def">{g.gloss}</p>
+            <p class="glossary-note">{g.note}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CULTURAL CARE NOTE -->
+  <section class="section-tight" style="padding-top:0;">
+    <div class="container">
+      <div class="card culture-note">
+        <span class="eyebrow">Cultural Care &amp; Living Tradition</span>
+        <h3>Honoring the Heritage Behind the Fantasy</h3>
+        <p style="color:var(--ink-muted);max-width:74ch;margin-top:0.65rem;margin-bottom:0;">
+          <em>Babaylan: Blood &amp; Spirit</em> draws inspiration from the shared precolonial maritime heritage of the Malay and Austronesian world—spanning traditions across the Philippines, Malaysia, Indonesia, Borneo, Sulawesi, and Maluku. Nusantara is a fictional composite archipelago with no modern country names; deities and sacred living practices are witnessed with dignity, never reduced to disposable loot or parody, and real-world traditions are credited openly.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.35rem;
+  }
+
+  .path-card {
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .path-role {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  .mini-label {
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .path-vol {
+    margin-top: 1.15rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--accent-warm);
+    font-weight: 600;
+  }
+
+  .glossary-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .glossary-search-wrap input {
+    width: min(360px, 85vw);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+  }
+
+  .glossary-card {
+    padding: 1.4rem;
+  }
+
+  .glossary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .gloss-pron {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  .glossary-def {
+    font-weight: 600;
+    font-size: 0.98rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .glossary-note {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    margin-bottom: 0;
+  }
+
+  .culture-note {
+    padding: clamp(1.75rem, 4vw, 2.65rem);
+    background: var(--bg-elevated);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  @media (max-width: 960px) {
+    .paths-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .paths-grid,
+    .glossary-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('glossary-search');
+    const cards = document.querySelectorAll('.glossary-card');
+    if (!input) return;
+
+    input.addEventListener('input', function () {
+      const q = input.value.trim().toLowerCase();
+      cards.forEach(function (card) {
+        const hay = card.getAttribute('data-search') || '';
+        card.style.display = !q || hay.includes(q) ? 'block' : 'none';
+      });
+    });
+  })();
+</script>

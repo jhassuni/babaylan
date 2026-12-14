@@ -1,0 +1,89 @@
+{
+  "seriesTitle": "Babaylan: Blood & Spirit",
+  "platforms": {
+    "primary": {
+      "name": "Royal Road",
+      "status": "Launching First",
+      "url": "https://www.royalroad.com/"
+    },
+    "future": {
+      "name": "Amazon Kindle",
+      "status": "Complete Volume Editions"
+    }
+  },
+  "volumes": [
+    {
+      "number": 1,
+      "slug": "vol-1",
+      "title": "The Map That Should Not Exist",
+      "classId": "class:nakhoda",
+      "className": "Nakhoda (Seafarer)",
+      "status": "In Production — Outlined (24 Chapters)",
+      "cover": "/images/vol1-cover.jpg",
+      "era": "Set decades before the game",
+      "logline": "A debt-bound sea captain sails out of Kampung Air with a borrowed perahu, a cracked bamboo sea-flute, and a bark-cloth chart that redraws its own sea lanes whenever the moon dims.",
+      "chapters": [
+        { "ch": 1, "title": "The Borrowed Perahu", "quest": "#46 The Debt Below (Part I)", "placeId": "place:kampung-air", "regionId": "region:segara-raya", "note": "The Reef Court lien is read aloud at the Debt House by day." },
+        { "ch": 2, "title": "The Trickster's Salt", "quest": "#43 The Trickster's Salt", "placeId": "place:kampung-air", "regionId": "region:segara-raya", "note": "Outwitting a hoarding spirit along the tidal stilts." },
+        { "ch": 3, "title": "The Seven Sea-Maidens", "quest": "#42 The Seven Sea-Maidens", "placeId": "place:istana-karang", "regionId": "region:segara-raya", "note": "The Ulek Mayang ritual beneath the outer coral reef." },
+        { "ch": 4, "title": "The Chart in the Bark-Cloth", "quest": "#46 The Debt Below (Part II)", "placeId": "place:istana-karang", "regionId": "region:segara-raya", "note": "Found in the Nibong Shallows under hantu laut fog." },
+        { "ch": 5, "title": "The Flute That Should Not Be Played", "quest": "#45 The Wrong Melody", "placeId": "place:kampung-air", "regionId": "region:segara-raya", "note": "The sea-whistling taboo—and the crack Awang never repairs.", "taleSlug": "song-on-the-cracked-flute" },
+        { "ch": 6, "title": "The Debt Comes Due", "quest": "#46 The Debt Below (Part III)", "placeId": "place:istana-karang", "regionId": "region:segara-raya", "note": "The bargain at the coral gate; the season's song paid on the flute." },
+        { "ch": 7, "title": "Kampung Sinag", "quest": "Arrival Vignette", "placeId": "place:kampung-sinag", "regionId": "region:maharlika", "note": "First landfall beneath Maharlika's great beringin tree.", "taleSlug": "first-drum-of-sinag" },
+        { "ch": 12, "title": "The First Pukaw", "quest": "World Event — The Last Moon (Beat 1)", "placeId": "place:kampung-sinag", "regionId": "region:maharlika", "note": "Gongs, drums, and the cracked drum's beat echoing into the typhoon." },
+        { "ch": 15, "title": "Kota Emas", "quest": "#108 The Harbour-Master's Due", "placeId": "place:kota-emas", "regionId": "region:suwarna-wipa", "note": "Registering the perahu and naming a witness before the Stained Throne." },
+        { "ch": 17, "title": "Seven Impossible Things", "quest": "#22 Seven Impossible Things", "placeId": "place:gunung-ledang", "regionId": "region:suwarna-wipa", "note": "Each condition met by an honest refusal or loophole, never by paying it." },
+        { "ch": 19, "title": "The Drowned Court", "quest": "D8 The Drowned Court", "placeId": "place:kota-emas", "regionId": "region:suwarna-wipa", "note": "Descending the flooded stairs beneath the Golden Strait." },
+        { "ch": 20, "title": "Pantai Hitam", "quest": "#109 No Green on the Shore", "placeId": "place:kampung-wedi", "regionId": "region:nusa-kawa", "note": "Stowing every scrap of green before the first spring tide." },
+        { "ch": 22, "title": "The Keris and the Queen", "quest": "#44 The Cursed Keris", "placeId": "place:kampung-wedi", "regionId": "region:nusa-kawa", "note": "Empu Galih's smith trial in the lone workshop by the black beach.", "taleSlug": "no-green-on-pantai-hitam" },
+        { "ch": 23, "title": "The Choice", "quest": "#110 The Queen Who Collects the Drowned", "placeId": "place:kampung-wedi", "regionId": "region:nusa-kawa", "note": "Three answers at the Queen's Door—never a fight, always a bargain." },
+        { "ch": 24, "title": "The Fleet Comes Home", "quest": "#46 The Debt Below (Part V)", "placeId": "place:kampung-air", "regionId": "region:segara-raya", "note": "The Reef Court lien answered, and the Layag's final harbour." }
+      ]
+    },
+    {
+      "number": 2,
+      "slug": "vol-2",
+      "title": "The Oath You Did Not Choose",
+      "classId": "class:pahlawan",
+      "className": "Pahlawan (Warrior)",
+      "status": "Planned",
+      "logline": "A returning coastal warrior inherits an ancestral oath meant for someone else—and must walk Maharlika's drum-road as the beringin roots begin to wake."
+    },
+    {
+      "number": 3,
+      "slug": "vol-3",
+      "title": "The Spirits Who Stopped Answering",
+      "classId": "class:dukun",
+      "className": "Dukun (Sorcerer)",
+      "status": "Planned",
+      "logline": "When the village shrines fall silent before the monsoon, a young Dukun crosses the Golden Strait to rediscover the old compact."
+    },
+    {
+      "number": 4,
+      "slug": "vol-4",
+      "title": "The Blade That Remembers",
+      "classId": "class:pandai",
+      "className": "Pandai (Smith)",
+      "status": "Planned",
+      "logline": "Exiled from Nusa Kawa with an unfinished balaraw blade, a smith must travel to the merfolk depths of Segara Raya for pearl-iron."
+    },
+    {
+      "number": 5,
+      "slug": "vol-5",
+      "title": "The Prey That Is Not an Animal",
+      "classId": "class:pemburu",
+      "className": "Pemburu (Hunter)",
+      "status": "Planned",
+      "logline": "Following a trickster's tracks across the river-islands, a hunter discovers that the quarry knows her name—and her lineage."
+    },
+    {
+      "number": 6,
+      "slug": "vol-6",
+      "title": "The Throne You Do Not Deserve",
+      "classId": "class:raja",
+      "className": "Raja (King)",
+      "status": "Planned",
+      "logline": "Bearing a usurped seal from Suwarna Wipa, a reluctant heir learns that rule in Nusantara is measured not by conquest, but by the witnesses who stand beside you."
+    }
+  ]
+}

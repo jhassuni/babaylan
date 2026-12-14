@@ -1,0 +1,28 @@
+---
+import { glossaryByTerm } from '../../lib/canon';
+
+interface Props {
+  term: string;
+  gloss?: string;
+}
+
+const { term, gloss } = Astro.props;
+const entry = glossaryByTerm.get(term.toLowerCase());
+const displayGloss = gloss ?? entry?.gloss ?? '';
+const pronunciation = entry?.pronunciation ?? '';
+const note = entry?.note ?? '';
+---
+
+<span class="gloss-wrap">
+  <span class="gloss-term" tabindex="0"><slot /></span>
+  {displayGloss && (
+    <span class="gloss-tip" role="tooltip">
+      <span class="gloss-tip-head">
+        <span class="gloss-tip-title">{entry?.term ?? term}</span>
+        {pronunciation && <span class="gloss-tip-pron">/{pronunciation}/</span>}
+      </span>
+      <span style="display:block;font-weight:600;margin-bottom:0.2rem;">{displayGloss}</span>
+      {note && <span style="display:block;color:var(--ink-muted);">{note}</span>}
+    </span>
+  )}
+</span>

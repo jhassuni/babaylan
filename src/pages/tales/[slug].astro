@@ -1,0 +1,211 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRegion, getPlace, getDungeon, getPath } from '../../lib/canon';
+
+export async function getStaticPaths() {
+  const allTales = await getCollection('tales');
+  return allTales.map((tale) => ({
+    params: { slug: tale.id },
+    props: { tale },
+  }));
+}
+
+const { tale } = Astro.props;
+const { Content } = await render(tale);
+
+const linkedRegions = tale.data.regions.map((id) => getRegion(id)).filter(Boolean);
+const linkedPlaces = tale.data.places.map((id) => getPlace(id)).filter(Boolean);
+const linkedDungeons = tale.data.dungeons.map((id) => getDungeon(id)).filter(Boolean);
+const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean);
+---
+
+<BaseLayout
+  title={tale.data.title}
+  description={tale.data.excerpt}
+  activeNav="tales"
+>
+  <article class="tale-article">
+    <header class="tale-header">
+      <div class="container-narrow">
+        <a href="/tales" class="back-link">← All Quest Chronicles</a>
+
+        <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
+          {tale.data.questRef && <span class="tag tag-warm">{tale.data.questRef}</span>}
+          <span class="tag">{tale.data.eraLabel}</span>
+          <span>· {tale.data.readingMinutes} min read</span>
+        </div>
+
+        <h1>{tale.data.title}</h1>
+        <p class="lead" style="margin-top:0.65rem;">{tale.data.subtitle}</p>
+        <p class="gloss-hint">
+          Hover or tap any <em>dotted term</em> for an instant Nusantara gloss &amp; pronunciation.
+        </p>
+      </div>
+
+      {tale.data.cover && (
+        <div class="container" style="margin-top:2rem;">
+          <div class="tale-hero-img">
+            <img src={tale.data.cover} alt={tale.data.title} />
+          </div>
+        </div>
+      )}
+    </header>
+
+    <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- CANON GRAPH FOOTER: WHERE THIS STORY LIVES IN THE WORLD -->
+      <aside class="canon-card card">
+        <span class="eyebrow">Where This Tale Lives in Nusantara</span>
+        <div class="canon-grid">
+          {linkedRegions.length > 0 && (
+            <div>
+              <span class="canon-label">Region</span>
+              <div class="canon-tags">
+                {linkedRegions.map((r) => (
+                  <a href={`/atlas/${r!.slug}`} class="tag tag-accent">{r!.name} →</a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {linkedPlaces.length > 0 && (
+            <div>
+              <span class="canon-label">Sites &amp; Hubs</span>
+              <div class="canon-tags">
+                {linkedPlaces.map((p) => (
+                  <a href={`/atlas/${linkedRegions[0]?.slug ?? ''}`} class="tag">{p!.name}</a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {linkedDungeons.length > 0 && (
+            <div>
+              <span class="canon-label">Ilalim Dungeon</span>
+              <div class="canon-tags">
+                {linkedDungeons.map((d) => (
+                  <span class="tag tag-warm">{d!.code} — {d!.name}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {linkedClasses.length > 0 && (
+            <div>
+              <span class="canon-label">Class Paths</span>
+              <div class="canon-tags">
+                {linkedClasses.map((c) => (
+                  <a href="/codex#paths" class="tag">{c!.name} ({c!.english})</a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {tale.data.novelBeat && (
+          <div class="canon-novel-tie">
+            <span>Connected Novel Beat:</span>
+            <a href="/novels#vol-1">{tale.data.novelBeat} →</a>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .tale-header {
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+  }
+
+  .back-link {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .gloss-hint {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--ink-subtle);
+    margin-top: 0.9rem;
+    margin-bottom: 0;
+  }
+
+  .tale-hero-img {
+    max-width: 980px;
+    margin-inline: auto;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    aspect-ratio: 16 / 9;
+  }
+
+  .tale-hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .canon-card {
+    margin-top: 3.5rem;
+    padding: 1.75rem;
+    background: var(--bg-elevated);
+  }
+
+  .canon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .canon-label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-bottom: 0.45rem;
+  }
+
+  .canon-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .canon-novel-tie {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .canon-novel-tie a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .canon-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,893 @@
+---
+import { regions, places, dungeons, novels } from '../../lib/canon';
+
+interface TaleLink {
+  slug: string;
+  title: string;
+  eraLabel: string;
+  places: string[];
+  dungeons: string[];
+  regions: string[];
+}
+
+interface Props {
+  tales: TaleLink[];
+  compact?: boolean;
+}
+
+const { tales, compact = false } = Astro.props;
+
+const vol1Chapters = novels.volumes[0].chapters ?? [];
+
+const mapPayload = {
+  regions,
+  places: places.map((p) => ({
+    ...p,
+    regionName: regions.find((r) => r.id === p.regionId)?.name ?? '',
+    tales: tales.filter((t) => t.places.includes(p.id)).map((t) => ({ slug: t.slug, title: t.title, eraLabel: t.eraLabel })),
+    chapters: vol1Chapters.filter((c) => c.placeId === p.id),
+  })),
+  dungeons: dungeons.map((d) => ({
+    ...d,
+    regionName: regions.find((r) => r.id === d.regionId)?.name ?? '',
+    tales: tales.filter((t) => t.dungeons.includes(d.id)).map((t) => ({ slug: t.slug, title: t.title, eraLabel: t.eraLabel })),
+    chapters: vol1Chapters.filter((c) => c.regionId === d.regionId && c.quest.toLowerCase().includes(d.name.toLowerCase())),
+  })),
+};
+---
+
+<div class={`atlas-shell ${compact ? 'atlas-compact' : ''}`} id="nusantara-atlas">
+  <div class="atlas-toolbar">
+    <div class="atlas-toolbar-left">
+      <span class="atlas-badge">Five Regions · 1600 × 1050 Canonical Chart</span>
+      <span class="atlas-hint" id="atlas-mode-caption">
+        Mortal Sight: Hubs, sacred mountains, and charted monsoon lanes.
+      </span>
+    </div>
+    <div class="atlas-controls">
+      <button type="button" class="atlas-filter-btn is-active" data-atlas-sight="mortal" id="atlas-btn-mortal">
+        Mortal Sight
+      </button>
+      <button type="button" class="atlas-filter-btn" data-atlas-sight="babaylan" id="atlas-btn-babaylan">
+        Babaylan Sight (Lift the Veil)
+      </button>
+    </div>
+  </div>
+
+  <div class="atlas-workspace">
+    <!-- 2.5D TILT CHART STAGE -->
+    <div class="atlas-stage-outer" id="atlas-stage-outer">
+      <div class="atlas-stage-card" id="atlas-stage-card">
+        <svg
+          class="atlas-svg"
+          viewBox="0 0 1600 1050"
+          role="img"
+          aria-label="Interactive five-region map of Nusantara: Maharlika, The Sea Road, Suwarna Wipa, Nusa Kawa, Segara Raya, and Maluku"
+        >
+          <defs>
+            <radialGradient id="sea-mortal" cx="52%" cy="46%" r="65%">
+              <stop offset="0%" stop-color="#c6dfe0" />
+              <stop offset="55%" stop-color="#a5c9cb" />
+              <stop offset="100%" stop-color="#7fa9ae" />
+            </radialGradient>
+            <radialGradient id="sea-babaylan" cx="52%" cy="46%" r="65%">
+              <stop offset="0%" stop-color="#133344" />
+              <stop offset="58%" stop-color="#0b1f2c" />
+              <stop offset="100%" stop-color="#061018" />
+            </radialGradient>
+            <radialGradient id="queen-waters" cx="50%" cy="100%" r="65%">
+              <stop offset="0%" stop-color="rgba(8, 22, 34, 0.55)" />
+              <stop offset="100%" stop-color="rgba(8, 22, 34, 0)" />
+            </radialGradient>
+            <filter id="land-relief" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#081820" flood-opacity="0.28" />
+            </filter>
+          </defs>
+
+          <!-- Ocean Base -->
+          <rect width="1600" height="1050" class="sea-base" />
+          <ellipse cx="1100" cy="1020" rx="520" ry="150" fill="url(#queen-waters)" />
+
+          <!-- Subtle Compass Rhumb Lines -->
+          <g class="rhumb-lines" opacity="0.22">
+            <line x1="0" y1="525" x2="1600" y2="525" stroke="currentColor" stroke-width="1" stroke-dasharray="4 10" />
+            <line x1="800" y1="0" x2="800" y2="1050" stroke="currentColor" stroke-width="1" stroke-dasharray="4 10" />
+            <circle cx="1062" cy="878" r="140" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9" />
+          </g>
+
+          <!-- CHARTED SEA LANES (Visible in Mortal & Babaylan Sight) -->
+          <g class="sea-lanes-charted">
+            <!-- Sea Road: Kampung Sinag -> Batan -> Lepa -> Nyale -> Simpang Arus -->
+            <path d="M 824 654 Q 912 752 962 788 T 1062 878" class="lane lane-searoad" />
+            <!-- West lane: Simpang Arus -> Kota Emas -->
+            <path d="M 1062 878 Q 620 820 288 548" class="lane lane-charted" />
+            <!-- South lane: Simpang Arus -> west end of Nusa Kawa -> Kampung Wedi -->
+            <path d="M 1062 878 Q 760 790 540 875 Q 720 942 930 893" class="lane lane-charted" />
+            <!-- East lane: Simpang Arus -> Istana Karang -> Kampung Air -->
+            <path d="M 1062 878 Q 1135 675 1126 466 L 1198 504" class="lane lane-charted" />
+            <!-- Spice lane: Simpang Arus -> Segara Raya south -> Pinisi Yards -->
+            <path d="M 1062 878 Q 1290 740 1470 760" class="lane lane-charted" />
+          </g>
+
+          <!-- SECRET SEA LANES & VEIL CURRENTS (Babaylan Sight Only) -->
+          <g class="veil-layer sea-lanes-secret">
+            <!-- The Lepa Road (north coast secret lane) -->
+            <path d="M 1126 466 Q 1120 120 790 125 Q 430 135 380 680" class="lane lane-secret" />
+            <!-- Rough-water shortcut (Trench Mouth -> Kampung Wedi) -->
+            <path d="M 1108 788 Q 1045 865 930 893" class="lane lane-secret" />
+            <!-- Pukaw Drum Ring around Maharlika -->
+            <path d="M 824 630 L 672 622 L 760 336 L 930 470 L 1045 690 Z" class="drum-ring" />
+            <!-- Lingkaran Bakunawa Breach Ring -->
+            <circle cx="1548" cy="950" r="46" class="bakunawa-ring" />
+          </g>
+
+          <!-- FIVE REGIONS LANDMASSES (Canonical Placements) -->
+          <g class="landmasses" filter="url(#land-relief)">
+            <!-- 1. SUWARNA WIPA (West Golden Peninsula) -->
+            <path
+              class="island island-suwarna"
+              d="M 110 315 C 165 275, 295 290, 342 365 C 378 424, 348 505, 315 572 C 294 618, 326 675, 260 698 C 195 720, 128 665, 118 590 C 108 518, 72 362, 110 315 Z"
+            />
+            <!-- Tao Toba highland lake -->
+            <ellipse cx="198" cy="540" rx="28" ry="18" class="inland-lake" />
+
+            <!-- 2. MAHARLIKA (Centre — Curled Hand Shape) -->
+            <path
+              class="island island-maharlika"
+              d="M 730 198 C 805 162, 875 182, 912 248 C 942 302, 1025 362, 1032 448 C 1038 525, 1005 588, 975 636 C 948 678, 888 710, 818 696 C 745 682, 650 676, 616 618 C 588 570, 622 496, 652 448 C 676 410, 646 335, 678 272 C 694 238, 704 212, 730 198 Z"
+            />
+            <!-- Lake Ranaw in Maharlika's palm -->
+            <ellipse cx="905" cy="438" rx="46" ry="30" class="inland-lake" />
+            <!-- Laot shallow reef shelf -->
+            <path
+              class="reef-shelf"
+              d="M 980 580 C 1065 565, 1140 620, 1138 712 C 1135 765, 1075 795, 1015 770 C 972 752, 950 645, 980 580 Z"
+            />
+
+            <!-- 3. THE SEA ROAD ISLETS -->
+            <circle cx="898" cy="742" r="14" class="island island-islet" />
+            <circle cx="918" cy="752" r="10" class="island island-islet" />
+            <circle cx="962" cy="788" r="13" class="island island-islet" />
+            <circle cx="1022" cy="828" r="12" class="island island-islet" />
+            <circle cx="1040" cy="836" r="10" class="island island-islet" />
+
+            <!-- 4. NUSA KAWA (South — 5-Island Volcanic Chain) -->
+            <path
+              class="island island-nusa"
+              d="M 552 848 C 586 828, 636 832, 652 858 C 660 875, 618 892, 578 886 C 550 882, 538 860, 552 848 Z"
+            />
+            <path
+              class="island island-nusa"
+              d="M 650 822 C 712 802, 788 818, 822 864 C 845 894, 804 926, 734 918 C 674 912, 622 868, 650 822 Z"
+            />
+            <path
+              class="island island-nusa"
+              d="M 832 865 C 885 848, 945 858, 954 892 C 960 916, 898 928, 848 912 C 822 904, 816 874, 832 865 Z"
+            />
+            <path
+              class="island island-nusa"
+              d="M 960 854 C 986 842, 1016 852, 1018 874 C 1020 892, 984 896, 962 882 C 950 874, 948 860, 960 854 Z"
+            />
+
+            <!-- 5. SEGARA RAYA (East — Great Forest Island) -->
+            <path
+              class="island island-segara"
+              d="M 1218 286 C 1304 238, 1435 258, 1482 342 C 1518 408, 1492 528, 1442 608 C 1404 668, 1320 682, 1255 648 C 1196 618, 1172 544, 1185 466 C 1196 402, 1168 318, 1218 286 Z"
+            />
+
+            <!-- 6. MALUKU (Far East — Spice Islands Cluster) -->
+            <path class="island island-maluku" d="M 1445 735 C 1475 720, 1502 742, 1494 776 C 1486 798, 1448 792, 1440 765 Z" />
+            <path class="island island-maluku" d="M 1498 678 C 1525 668, 1542 692, 1532 718 C 1520 734, 1492 718, 1498 678 Z" />
+            <path class="island island-maluku" d="M 1524 795 C 1556 785, 1574 812, 1562 842 C 1546 856, 1518 836, 1524 795 Z" />
+            <path class="island island-maluku" d="M 1472 862 C 1498 852, 1518 874, 1510 898 C 1496 912, 1468 892, 1472 862 Z" />
+          </g>
+
+          <!-- REGION LABELS -->
+          <g class="region-labels">
+            <text x="220" y="458" class="map-region-name">SUWARNA WIPA</text>
+            <text x="220" y="482" class="map-region-sub">The Golden Strait</text>
+
+            <text x="802" y="514" class="map-region-name">MAHARLIKA</text>
+            <text x="802" y="538" class="map-region-sub">The Great Central Land</text>
+
+            <text x="735" y="962" class="map-region-name">NUSA KAWA</text>
+            <text x="735" y="985" class="map-region-sub">The Crater Chain</text>
+
+            <text x="1335" y="472" class="map-region-name">SEGARA RAYA</text>
+            <text x="1335" y="496" class="map-region-sub">The Great Forest Island</text>
+
+            <text x="1488" y="650" class="map-region-name">MALUKU</text>
+            <text x="1488" y="672" class="map-region-sub">Edge of the World</text>
+
+            <text x="1140" y="1022" class="map-sea-note">THE SOUTHERN SEA QUEEN'S WATERS</text>
+          </g>
+
+          <!-- PLACES PINS (Hubs, Mountains, Landmarks, and Veil-Only Drums) -->
+          <g class="map-pins">
+            {places.map((p) => (
+              <g
+                class={`map-pin pin-${p.kind} ${p.veilOnly ? 'veil-layer' : ''}`}
+                data-entity-type="place"
+                data-entity-id={p.id}
+                tabindex="0"
+                role="button"
+                aria-label={`${p.name} (${p.kind})`}
+                transform={`translate(${p.x}, ${p.y})`}
+              >
+                <circle r={p.kind === 'hub' ? 13 : p.kind === 'drum' ? 9 : 10} class="pin-halo" />
+                {p.kind === 'mountain' ? (
+                  <polygon points="0,-11 10,8 -10,8" class="pin-core" />
+                ) : p.kind === 'drum' ? (
+                  <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" class="pin-core" />
+                ) : (
+                  <circle r={p.kind === 'hub' ? 7 : 5.5} class="pin-core" />
+                )}
+                <text y={p.kind === 'drum' ? -13 : -15} class="pin-label">{p.kind === 'drum' ? p.name.split('—')[1]?.trim() : p.name.split('&')[0].trim()}</text>
+              </g>
+            ))}
+
+            <!-- DUNGEONS PINS (Revealed in Babaylan Sight) -->
+            {dungeons.map((d) => (
+              <g
+                class={`map-pin pin-dungeon pin-dungeon-${d.kind} veil-layer`}
+                data-entity-type="dungeon"
+                data-entity-id={d.id}
+                tabindex="0"
+                role="button"
+                aria-label={`${d.code} ${d.name} (${d.kind} dungeon)`}
+                transform={`translate(${d.x}, ${d.y})`}
+              >
+                <circle r="14" class="pin-halo" />
+                <circle r="9" class="pin-core" />
+                <text y="3.5" class="dungeon-code">{d.code}</text>
+              </g>
+            ))}
+          </g>
+        </svg>
+
+        <!-- Legend Bar -->
+        <div class="atlas-legend">
+          <span><i class="leg-dot leg-hub"></i> Hub / Port</span>
+          <span><i class="leg-tri"></i> Sacred Peak</span>
+          <span class="leg-veil-item"><i class="leg-dia"></i> Pukaw Drum</span>
+          <span class="leg-veil-item"><i class="leg-dot leg-dungeon"></i> Ilalim Dungeon (D1–D11 · S5–S7)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE-OVER / INSPECTOR WORLD DRAWER -->
+    <aside class="atlas-drawer card" id="atlas-drawer" aria-live="polite">
+      <div class="drawer-head">
+        <span class="tag tag-warm" id="drawer-kind">Hub · Maharlika</span>
+        <h3 id="drawer-title">Kampung Sinag</h3>
+      </div>
+
+      <p class="drawer-summary" id="drawer-summary">
+        A coastal village built around an enormous beringin tree—its drum tower rings first along Maharlika's ring, and its roots drop straight into the Ilalim.
+      </p>
+
+      <div class="drawer-eras">
+        <div class="era-block">
+          <span class="era-label">Novel Era (Vol. 1)</span>
+          <p id="drawer-novel-era">
+            Awang makes landfall here in Vol. 1 with his salt-stained chart, bargaining with Berong and Ukang before the first Pukaw strikes.
+          </p>
+        </div>
+        <div class="era-block">
+          <span class="era-label">Game Era (Decades Later)</span>
+          <p id="drawer-game-era">
+            Decades later, all six class paths arrive at Kampung Sinag. Drumkeeper Sula keeps the tower while the champions of the archipelago gather by the beringin.
+          </p>
+        </div>
+      </div>
+
+      <div class="drawer-links" id="drawer-tales-wrap">
+        <span class="era-label">Linked Quest Tales</span>
+        <ul id="drawer-tales-list">
+          <li><a href="/tales/first-drum-of-sinag">The First Drum of Sinag →</a></li>
+        </ul>
+      </div>
+
+      <div class="drawer-links" id="drawer-chapters-wrap">
+        <span class="era-label">Vol. 1 Chapters Here</span>
+        <ul id="drawer-chapters-list">
+          <li>Ch. 7 — Kampung Sinag (Arrival Vignette)</li>
+          <li>Ch. 12 — The First Pukaw</li>
+        </ul>
+      </div>
+
+      <div class="drawer-footer">
+        <a href="/atlas/maharlika" id="drawer-region-link" class="btn btn-secondary" style="width:100%;justify-content:center;">
+          Open Region Dossier →
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script id="atlas-canon-data" type="application/json" set:html={JSON.stringify(mapPayload)}></script>
+
+<style>
+  .atlas-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .atlas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .atlas-toolbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .atlas-badge {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .atlas-hint {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .atlas-controls {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    gap: 4px;
+  }
+
+  .atlas-filter-btn {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .atlas-filter-btn.is-active {
+    background: var(--accent);
+    color: #fbf7ee;
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-filter-btn.is-active {
+    color: #06131a;
+  }
+
+  .atlas-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.95fr);
+    gap: 1.35rem;
+    align-items: start;
+  }
+
+  .atlas-stage-outer {
+    perspective: 1400px;
+  }
+
+  .atlas-stage-card {
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: transform 280ms ease-out, box-shadow 280ms ease;
+    transform-style: preserve-3d;
+  }
+
+  .atlas-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  /* Sea & Land Dual-State Colors */
+  .sea-base {
+    fill: url(#sea-mortal);
+    transition: fill 400ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .sea-base {
+    fill: url(#sea-babaylan);
+  }
+
+  .rhumb-lines {
+    color: #1c4c53;
+  }
+
+  :global(:root[data-sight='babaylan']) .rhumb-lines {
+    color: #5cc4be;
+  }
+
+  .island {
+    stroke: #3c544b;
+    stroke-width: 2.4;
+    transition: fill 400ms ease, stroke 400ms ease;
+  }
+
+  .island-maharlika { fill: #d8cfa8; }
+  .island-suwarna { fill: #dfd2a5; }
+  .island-nusa { fill: #d7bfa2; }
+  .island-segara { fill: #c6d4ad; }
+  .island-maluku { fill: #d5c1a3; }
+  .island-islet { fill: #ddd4b4; }
+
+  :global(:root[data-sight='babaylan']) .island {
+    stroke: #35c2b6;
+    stroke-width: 2;
+  }
+
+  :global(:root[data-sight='babaylan']) .island-maharlika { fill: #152f3b; }
+  :global(:root[data-sight='babaylan']) .island-suwarna { fill: #1a2d38; }
+  :global(:root[data-sight='babaylan']) .island-nusa { fill: #242632; }
+  :global(:root[data-sight='babaylan']) .island-segara { fill: #13313a; }
+  :global(:root[data-sight='babaylan']) .island-maluku { fill: #1f2b35; }
+  :global(:root[data-sight='babaylan']) .island-islet { fill: #1b3844; }
+
+  .inland-lake {
+    fill: #7cb5ba;
+    stroke: #406c70;
+    stroke-width: 1.5;
+  }
+
+  :global(:root[data-sight='babaylan']) .inland-lake {
+    fill: #0d3b4c;
+    stroke: #35c2b6;
+  }
+
+  .reef-shelf {
+    fill: rgba(140, 214, 212, 0.42);
+    stroke: rgba(15, 107, 117, 0.35);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+  }
+
+  :global(:root[data-sight='babaylan']) .reef-shelf {
+    fill: rgba(53, 194, 182, 0.14);
+    stroke: rgba(53, 194, 182, 0.45);
+  }
+
+  /* Sea Lanes */
+  .lane {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .lane-charted {
+    stroke: #faf5e8;
+    stroke-width: 2.6;
+    stroke-dasharray: 9 9;
+    opacity: 0.82;
+  }
+
+  .lane-searoad {
+    stroke: #fff9ec;
+    stroke-width: 2.6;
+    stroke-dasharray: 3 8;
+    opacity: 0.9;
+  }
+
+  .lane-secret {
+    stroke: #e6a245;
+    stroke-width: 2.8;
+    stroke-dasharray: 6 7;
+  }
+
+  .drum-ring {
+    fill: none;
+    stroke: rgba(230, 162, 69, 0.55);
+    stroke-width: 2;
+    stroke-dasharray: 4 6;
+  }
+
+  .bakunawa-ring {
+    fill: rgba(221, 115, 91, 0.15);
+    stroke: #dd735b;
+    stroke-width: 2.5;
+    stroke-dasharray: 7 5;
+  }
+
+  /* Veil Layer Visibility */
+  .veil-layer {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 420ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .veil-layer {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Map Typography */
+  .map-region-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    fill: #243436;
+    text-anchor: middle;
+    letter-spacing: 0.12em;
+    pointer-events: none;
+  }
+
+  .map-region-sub {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    fill: #45595b;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .map-sea-note {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    fill: rgba(27, 46, 52, 0.65);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  :global(:root[data-sight='babaylan']) .map-region-name {
+    fill: #f0ebe0;
+  }
+
+  :global(:root[data-sight='babaylan']) .map-region-sub {
+    fill: #9ec5cb;
+  }
+
+  :global(:root[data-sight='babaylan']) .map-sea-note {
+    fill: rgba(230, 162, 69, 0.72);
+  }
+
+  /* Interactive Pins */
+  .map-pin {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .pin-halo {
+    fill: rgba(255, 250, 240, 0.28);
+    transition: transform 200ms ease, fill 200ms ease;
+  }
+
+  .map-pin:hover .pin-halo,
+  .map-pin.is-selected .pin-halo {
+    fill: rgba(230, 162, 69, 0.42);
+    transform: scale(1.35);
+  }
+
+  .pin-hub .pin-core { fill: #0f6b75; stroke: #fbf7ee; stroke-width: 2.5; }
+  .pin-landmark .pin-core { fill: #b5721d; stroke: #fbf7ee; stroke-width: 2; }
+  .pin-mountain .pin-core { fill: #694c37; stroke: #fbf7ee; stroke-width: 2; }
+  .pin-drum .pin-core { fill: #e6a245; stroke: #08131b; stroke-width: 2; }
+  .pin-dungeon-main .pin-core { fill: #dd735b; stroke: #08131b; stroke-width: 2; }
+  .pin-dungeon-secret .pin-core { fill: #35c2b6; stroke: #08131b; stroke-width: 2; }
+
+  :global(:root[data-sight='babaylan']) .pin-hub .pin-core {
+    fill: #f3c574;
+    stroke: #08131b;
+  }
+
+  .pin-label {
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 700;
+    fill: #172426;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: rgba(246, 240, 228, 0.9);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+
+  .pin-drum .pin-label {
+    opacity: 0;
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .pin-drum:hover .pin-label,
+  .pin-drum:focus .pin-label,
+  .pin-drum.is-selected .pin-label {
+    opacity: 1;
+  }
+
+  :global(:root[data-sight='babaylan']) .pin-label {
+    fill: #f2ede2;
+    stroke: rgba(8, 19, 27, 0.92);
+  }
+
+  .dungeon-code {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 800;
+    fill: #08131b;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  /* Legend */
+  .atlas-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    padding: 0.78rem 1.15rem;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .atlas-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .leg-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .leg-hub { background: var(--accent); }
+  .leg-dungeon { background: var(--accent-coral); }
+
+  .leg-tri {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 9px solid #694c37;
+    display: inline-block;
+  }
+
+  .leg-dia {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-warm);
+    transform: rotate(45deg);
+    display: inline-block;
+  }
+
+  /* Drawer */
+  .atlas-drawer {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .drawer-head h3 {
+    margin-top: 0.55rem;
+    font-size: 1.5rem;
+  }
+
+  .drawer-summary {
+    font-size: 0.96rem;
+    line-height: 1.62;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .drawer-eras {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .era-block p {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0.2rem 0 0;
+  }
+
+  .era-label {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    display: block;
+  }
+
+  .drawer-links {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .drawer-links ul {
+    list-style: none;
+    margin: 0.45rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+  }
+
+  .drawer-links a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .drawer-links a:hover {
+    text-decoration: underline;
+  }
+
+  .drawer-footer {
+    padding-top: 0.5rem;
+  }
+
+  @media (max-width: 1020px) {
+    .atlas-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const raw = document.getElementById('atlas-canon-data');
+    if (!raw) return;
+    const data = JSON.parse(raw.textContent || '{}');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const btnMortal = document.getElementById('atlas-btn-mortal');
+    const btnBabaylan = document.getElementById('atlas-btn-babaylan');
+    const caption = document.getElementById('atlas-mode-caption');
+    const outer = document.getElementById('atlas-stage-outer');
+    const card = document.getElementById('atlas-stage-card');
+
+    const dKind = document.getElementById('drawer-kind');
+    const dTitle = document.getElementById('drawer-title');
+    const dSummary = document.getElementById('drawer-summary');
+    const dNovel = document.getElementById('drawer-novel-era');
+    const dGame = document.getElementById('drawer-game-era');
+    const dTalesWrap = document.getElementById('drawer-tales-wrap');
+    const dTalesList = document.getElementById('drawer-tales-list');
+    const dChWrap = document.getElementById('drawer-chapters-wrap');
+    const dChList = document.getElementById('drawer-chapters-list');
+    const dRegionLink = document.getElementById('drawer-region-link');
+
+    function syncAtlasSight() {
+      const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
+      if (btnMortal) btnMortal.classList.toggle('is-active', !isBabaylan);
+      if (btnBabaylan) btnBabaylan.classList.toggle('is-active', isBabaylan);
+      if (caption) {
+        caption.textContent = isBabaylan
+          ? 'Babaylan Sight: Veil lifted — 6 Pukaw drums, Ilalim dungeons, and secret sea lanes revealed.'
+          : 'Mortal Sight: Hubs, sacred mountains, and charted monsoon lanes.';
+      }
+    }
+
+    if (btnMortal) {
+      btnMortal.addEventListener('click', function () {
+        if (window.setBabaylanSight) window.setBabaylanSight('mortal');
+      });
+    }
+    if (btnBabaylan) {
+      btnBabaylan.addEventListener('click', function () {
+        if (window.setBabaylanSight) window.setBabaylanSight('babaylan');
+      });
+    }
+
+    window.addEventListener('babaylan-sight-change', syncAtlasSight);
+    syncAtlasSight();
+
+    // 2.5D gentle chart tilt on desktop hover
+    if (!prefersReduced && outer && card) {
+      outer.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        const rect = outer.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
+      });
+      outer.addEventListener('pointerleave', function () {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    // Pin selection -> update drawer
+    const pins = document.querySelectorAll('.map-pin');
+    function selectPin(el) {
+      pins.forEach((p) => p.classList.remove('is-selected'));
+      el.classList.add('is-selected');
+
+      const type = el.getAttribute('data-entity-type');
+      const id = el.getAttribute('data-entity-id');
+      const item =
+        type === 'dungeon'
+          ? data.dungeons.find((d) => d.id === id)
+          : data.places.find((p) => p.id === id);
+
+      if (!item) return;
+
+      const region = data.regions.find((r) => r.id === item.regionId);
+      if (dKind) {
+        dKind.textContent =
+          type === 'dungeon'
+            ? `${item.code} · ${item.ilalimLayer} · ${item.regionName}`
+            : `${item.kind} · ${item.regionName}`;
+      }
+      if (dTitle) dTitle.textContent = item.name;
+      if (dSummary) dSummary.textContent = item.summary;
+      if (dNovel) dNovel.textContent = item.novelEra;
+      if (dGame) dGame.textContent = item.gameEra;
+
+      if (dTalesList && dTalesWrap) {
+        if (item.tales && item.tales.length > 0) {
+          dTalesWrap.style.display = 'block';
+          dTalesList.innerHTML = item.tales
+            .map((t) => `<li><a href="/tales/${t.slug}">${t.title} →</a></li>`)
+            .join('');
+        } else {
+          dTalesWrap.style.display = 'none';
+        }
+      }
+
+      if (dChList && dChWrap) {
+        if (item.chapters && item.chapters.length > 0) {
+          dChWrap.style.display = 'block';
+          dChList.innerHTML = item.chapters
+            .map((c) => `<li>Ch. ${c.ch} — ${c.title} (${c.quest})</li>`)
+            .join('');
+        } else {
+          dChWrap.style.display = 'none';
+        }
+      }
+
+      if (dRegionLink && region) {
+        dRegionLink.setAttribute('href', `/atlas/${region.slug}`);
+        dRegionLink.textContent = `Open ${region.name} Dossier →`;
+      }
+    }
+
+    pins.forEach(function (pin) {
+      pin.addEventListener('click', function () {
+        selectPin(pin);
+      });
+      pin.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectPin(pin);
+        }
+      });
+    });
+  })();
+</script>

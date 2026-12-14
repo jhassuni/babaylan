@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  regions,
+  getPlacesInRegion,
+  getDungeonsInRegion,
+  getChaptersForRegion,
+  getPath,
+} from '../../lib/canon';
+
+export function getStaticPaths() {
+  return regions.map((region) => ({
+    params: { slug: region.slug },
+    props: { region },
+  }));
+}
+
+const { region } = Astro.props;
+const allTales = await getCollection('tales');
+const regionTales = allTales.filter((t) => t.data.regions.includes(region.id));
+const regionPlaces = getPlacesInRegion(region.id);
+const regionDungeons = getDungeonsInRegion(region.id);
+const regionChapters = getChaptersForRegion(region.id);
+const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
+---
+
+<BaseLayout
+  title={`${region.name} — Atlas of Nusantara`}
+  description={`${region.name} (${region.epithet}): ${region.feel}`}
+  activeNav="atlas"
+>
+  <section class="section-tight">
+    <div class="container">
+      <a href="/atlas" class="back-link">← Back to the 2.5D Atlas</a>
+      <div style="margin-top:1.25rem;">
+        <span class="eyebrow">{region.compass} · Primary Hub: {region.hubName}</span>
+        <h1>{region.name}</h1>
+        <p class="lead" style="margin-top:0.5rem;max-width:64ch;">
+          <strong>{region.epithet}.</strong> {region.feel}
+        </p>
+        <p style="font-style:italic;color:var(--accent-warm);margin-top:0.75rem;">
+          “{region.lesson}”
+        </p>
+      </div>
+
+      {homeClasses.length > 0 && (
+        <div class="meta-row" style="margin-top:1.25rem;">
+          <span>Class Homeland:</span>
+          {homeClasses.map((c) => (
+            <a href="/codex#paths" class="tag tag-accent">{c!.name} ({c!.english})</a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-top:1rem;">
+    <div class="container dossier-grid">
+      <div>
+        <h2 style="margin-bottom:1.25rem;">Hubs, Landmarks &amp; Drums</h2>
+        <div class="dossier-list">
+          {regionPlaces.map((p) => (
+            <article class="card dossier-item">
+              <div class="meta-row" style="margin-bottom:0.45rem;">
+                <span class="tag tag-warm">{p.kind}</span>
+                {p.veilOnly && <span class="tag tag-accent">Revealed in Babaylan Sight</span>}
+                <span>Chart ({p.x}, {p.y})</span>
+              </div>
+              <h3>{p.name}</h3>
+              <p style="color:var(--ink-muted);margin-top:0.5rem;">{p.summary}</p>
+              <div class="two-era">
+                <div>
+                  <span class="mini-label">Novel Era</span>
+                  <p>{p.novelEra}</p>
+                </div>
+                <div>
+                  <span class="mini-label">Game Era</span>
+                  <p>{p.gameEra}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {regionDungeons.length > 0 && (
+          <div style="margin-top:3rem;">
+            <h2 style="margin-bottom:1.25rem;">Beneath the Veil — Ilalim Dungeons</h2>
+            <div class="dossier-list">
+              {regionDungeons.map((d) => (
+                <article class="card dossier-item">
+                  <div class="meta-row" style="margin-bottom:0.45rem;">
+                    <span class="tag tag-accent">{d.code}</span>
+                    <span class="tag">{d.ilalimLayer}</span>
+                    <span>{d.kind === 'secret' ? 'Secret Mouth' : 'Main Descent'}</span>
+                  </div>
+                  <h3>{d.name}</h3>
+                  <p style="color:var(--ink-muted);margin-top:0.5rem;">{d.summary}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="dossier-sidebar">
+        <div class="card sidebar-box">
+          <h3>Quest Tales Set Here</h3>
+          {regionTales.length > 0 ? (
+            <ul class="sidebar-links">
+              {regionTales.map((t) => (
+                <li>
+                  <a href={`/tales/${t.id}`}>
+                    <strong>{t.data.title}</strong>
+                    <span>{t.data.questRef ?? t.data.eraLabel}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin-bottom:0;">
+              Chronicles for {region.name} are queued for publication. <a href="/#newsletter" style="color:var(--accent);font-weight:600;">Join the Dispatch</a> to read them first.
+            </p>
+          )}
+        </div>
+
+        {regionChapters.length > 0 && (
+          <div class="card sidebar-box">
+            <h3>Vol. 1 Chapters Here</h3>
+            <ul class="sidebar-links">
+              {regionChapters.map((c) => (
+                <li>
+                  <a href="/novels#vol-1">
+                    <strong>Ch. {c.ch} — {c.title}</strong>
+                    <span>{c.quest}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-link {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.9fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .dossier-list {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .dossier-item {
+    padding: 1.5rem;
+  }
+
+  .two-era {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+    padding-top: 0.85rem;
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .two-era p {
+    font-size: 0.88rem;
+    line-height: 1.52;
+    margin: 0.25rem 0 0;
+  }
+
+  .mini-label {
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+  }
+
+  .dossier-sidebar {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .sidebar-box {
+    padding: 1.45rem;
+  }
+
+  .sidebar-box h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .sidebar-links a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sidebar-links li:last-child a {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .sidebar-links strong {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    color: var(--accent);
+  }
+
+  .sidebar-links span {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  @media (max-width: 900px) {
+    .dossier-grid,
+    .two-era {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

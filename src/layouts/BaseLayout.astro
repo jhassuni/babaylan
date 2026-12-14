@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex' | 'game';
+}
+
+const {
+  title,
+  description = 'Babaylan: Blood & Spirit — Explore the interactive Atlas of Nusantara, Quest Chronicles, and the Six-Volume Novel Hub.',
+  activeNav = 'home',
+} = Astro.props;
+
+const fullTitle = title === 'Babaylan World'
+  ? 'Babaylan: Blood & Spirit — babaylanworld.com'
+  : `${title} · Babaylan: Blood & Spirit`;
+---
+
+<!doctype html>
+<html lang="en" data-sight="mortal">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{fullTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('babaylan-sight');
+          if (saved === 'babaylan' || saved === 'mortal') {
+            document.documentElement.setAttribute('data-sight', saved);
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="/" class="brand-mark" aria-label="Babaylan World Home">
+          <span class="brand-title">Babaylan</span>
+          <span class="brand-sub">Blood &amp; Spirit · Nusantara</span>
+        </a>
+
+        <nav aria-label="Primary">
+          <ul id="primary-nav-list" class="nav-links">
+            <li><a href="/" aria-current={activeNav === 'home' ? 'page' : undefined}>Home</a></li>
+            <li><a href="/atlas" aria-current={activeNav === 'atlas' ? 'page' : undefined}>Atlas</a></li>
+            <li><a href="/tales" aria-current={activeNav === 'tales' ? 'page' : undefined}>Quest Tales</a></li>
+            <li><a href="/novels" aria-current={activeNav === 'novels' ? 'page' : undefined}>Novels</a></li>
+            <li><a href="/codex" aria-current={activeNav === 'codex' ? 'page' : undefined}>Codex</a></li>
+            <li><a href="/game" aria-current={activeNav === 'game' ? 'page' : undefined}>The Game</a></li>
+          </ul>
+        </nav>
+
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <button
+            id="global-veil-toggle"
+            type="button"
+            class="veil-toggle"
+            aria-pressed="false"
+            title="Switch between Mortal Sight (Blood) and Babaylan Sight (Spirit)"
+          >
+            <span class="veil-indicator" aria-hidden="true"></span>
+            <span id="veil-toggle-label">Lift the Veil</span>
+          </button>
+
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="nav-menu-btn"
+            aria-expanded="false"
+            aria-controls="primary-nav-list"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <div class="brand-mark" style="margin-bottom:0.85rem;">
+              <span class="brand-title">Babaylan: Blood &amp; Spirit</span>
+              <span class="brand-sub">babaylanworld.com</span>
+            </div>
+            <p style="font-size:0.95rem;color:var(--ink-muted);max-width:34ch;margin-bottom:0;">
+              An Austropolynesian ocean fantasy drawn from Malay folklore — familiar in its islands and outriggers, unfamiliar in its myths.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Explore Nusantara</h4>
+            <ul>
+              <li><a href="/atlas">Interactive 2.5D Atlas</a></li>
+              <li><a href="/tales">Quest Chronicles</a></li>
+              <li><a href="/codex">Six Paths &amp; Glossary</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>The Series</h4>
+            <ul>
+              <li><a href="/novels">Six Volumes Overview</a></li>
+              <li><a href="/novels#vol-1">Vol. 1: The Map That Should Not Exist</a></li>
+              <li><a href="/game">The Godot 4 ARPG</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Stay on the Drum-Road</h4>
+            <ul>
+              <li><a href="/#newsletter">Reader Dispatch &amp; Lore Club</a></li>
+              <li><a href="https://www.royalroad.com/" target="_blank" rel="noopener noreferrer">Read on Royal Road ↗</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 Babaylan: Blood &amp; Spirit · One shared world across novels, quest tales, and game.</span>
+          <span>Honoring the living folklore traditions of the archipelago.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const root = document.documentElement;
+        const btn = document.getElementById('global-veil-toggle');
+        const label = document.getElementById('veil-toggle-label');
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const navList = document.getElementById('primary-nav-list');
+
+        function syncToggle() {
+          const isBabaylan = root.getAttribute('data-sight') === 'babaylan';
+          if (btn) btn.setAttribute('aria-pressed', String(isBabaylan));
+          if (label) label.textContent = isBabaylan ? 'Babaylan Sight' : 'Lift the Veil';
+          window.dispatchEvent(new CustomEvent('babaylan-sight-change', { detail: { sight: isBabaylan ? 'babaylan' : 'mortal' } }));
+        }
+
+        window.setBabaylanSight = function (next) {
+          root.setAttribute('data-sight', next);
+          try { localStorage.setItem('babaylan-sight', next); } catch {}
+          syncToggle();
+        };
+
+        if (btn) {
+          btn.addEventListener('click', function () {
+            const current = root.getAttribute('data-sight') === 'babaylan' ? 'babaylan' : 'mortal';
+            window.setBabaylanSight(current === 'babaylan' ? 'mortal' : 'babaylan');
+          });
+        }
+
+        if (menuBtn && navList) {
+          menuBtn.addEventListener('click', function () {
+            const open = navList.classList.toggle('is-open');
+            menuBtn.setAttribute('aria-expanded', String(open));
+          });
+        }
+
+        syncToggle();
+      })();
+    </script>
+  </body>
+</html>
