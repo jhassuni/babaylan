@@ -1,0 +1,488 @@
+---
+// Full-page ambient atmosphere for the homepage:
+// - Floating white/pearl spirit motes scattered down the entire scroll height
+// - Rare, irregular autonomous flights of little diwata (winged spirit nymphs)
+// - Interactive click-anywhere (non-link/non-UI) ripple + diwata summon
+---
+
+<canvas id="home-atmosphere-canvas" class="home-atmo-canvas" aria-hidden="true"></canvas>
+
+<style>
+  .home-atmo-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 25;
+  }
+</style>
+
+<script>
+  (function () {
+    function initHomeAtmosphere() {
+      const canvas = document.getElementById('home-atmosphere-canvas');
+      if (!(canvas instanceof HTMLCanvasElement)) return;
+      if (canvas.dataset.bound === '1') return;
+      canvas.dataset.bound = '1';
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let rafId = 0;
+      let rareTimerId = 0;
+      let destroyed = false;
+
+      const resize = () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+      };
+      resize();
+
+      const isDarkMode = () => document.documentElement.dataset.sight === 'babaylan';
+
+      // Scroll-spanning white/pearl floating spirit motes across the entire page
+      const MOTE_COUNT = 68;
+      const motes = Array.from({ length: MOTE_COUNT }, (_, i) => {
+        const depth = 0.25 + Math.random() * 0.9;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.1 + Math.random() * 2.5,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -(0.12 + Math.random() * 0.34),
+          depth,
+          alpha: 0.28 + Math.random() * 0.52,
+          phase: Math.random() * Math.PI * 2,
+          freq: 0.008 + Math.random() * 0.015,
+          kind: i % 5 === 0 ? 'teal' : i % 7 === 0 ? 'gold' : 'white',
+        };
+      });
+
+      const bursts = [];
+      const ripples = [];
+      const diwatas = [];
+
+      function createDiwata(x, y, options = {}) {
+        const fromClick = Boolean(options.fromClick);
+        const dir =
+          typeof options.dir === 'number'
+            ? options.dir
+            : fromClick
+            ? Math.random() > 0.5
+              ? 1
+              : -1
+            : x < width * 0.5
+            ? 1
+            : -1;
+        const speed = fromClick ? 1.15 + Math.random() * 0.65 : 1.0 + Math.random() * 0.55;
+        return {
+          x,
+          y,
+          vx: dir * speed * (0.7 + Math.random() * 0.5),
+          vy: fromClick ? -(0.85 + Math.random() * 0.7) : (Math.random() - 0.52) * 0.55,
+          scale: fromClick ? 0.92 + Math.random() * 0.25 : 0.85 + Math.random() * 0.3,
+          age: 0,
+          life: fromClick ? 360 + Math.random() * 140 : 420 + Math.random() * 180,
+          wingPhase: Math.random() * Math.PI * 2,
+          driftSeed: Math.random() * Math.PI * 2,
+          dir,
+          fromClick,
+          trail: [],
+        };
+      }
+
+      function spawnClickReveal(clientX, clientY) {
+        if (diwatas.length >= 6) {
+          const oldest = diwatas[0];
+          if (oldest && oldest.age < oldest.life - 45) {
+            oldest.age = Math.max(oldest.age, oldest.life - 45);
+          }
+        }
+        ripples.push({
+          x: clientX,
+          y: clientY,
+          r: 4,
+          maxR: 54,
+          alpha: 0.72,
+        });
+        for (let i = 0; i < 12; i++) {
+          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+          const speed = 0.8 + Math.random() * 2.1;
+          bursts.push({
+            x: clientX,
+            y: clientY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.35,
+            r: 1.2 + Math.random() * 2.1,
+            alpha: 0.92,
+            decay: 0.018 + Math.random() * 0.012,
+          });
+        }
+        diwatas.push(createDiwata(clientX, clientY, { fromClick: true }));
+
+        try {
+          if (window.babaylanAudio && typeof window.babaylanAudio.isEnabled === 'function' && window.babaylanAudio.isEnabled()) {
+            window.babaylanAudio.playOrbChime?.();
+          }
+        } catch {
+          // Audio chime is strictly optional
+        }
+      }
+
+      function spawnAutonomousDiwata() {
+        if (destroyed || prefersReduced) return;
+        if (document.visibilityState === 'visible' && diwatas.length < 3) {
+          const fromLeft = Math.random() > 0.5;
+          const startX = fromLeft ? -28 : width + 28;
+          const startY = height * (0.22 + Math.random() * 0.56);
+          diwatas.push(
+            createDiwata(startX, startY, {
+              fromClick: false,
+              dir: fromLeft ? 1 : -1,
+            })
+          );
+        }
+        // Irregular non-periodic cadence (roughly 15s to 49s, weighted naturally)
+        const nextDelay = 15000 + Math.random() * Math.random() * 34000;
+        rareTimerId = window.setTimeout(spawnAutonomousDiwata, nextDelay);
+      }
+
+      // First rare spirit visitor waits an irregular delay (7s - 18s)
+      if (!prefersReduced) {
+        rareTimerId = window.setTimeout(spawnAutonomousDiwata, 7000 + Math.random() * 11000);
+      }
+
+      const INTERACTIVE_SELECTOR = [
+        'a',
+        'button',
+        'input',
+        'textarea',
+        'select',
+        'label',
+        'summary',
+        '[role="button"]',
+        '[role="dialog"]',
+        '[role="tab"]',
+        '[contenteditable="true"]',
+        '.waypoint',
+        '.ilalim-node',
+        '.ilalim-popover',
+        '.card-interactive',
+        '.social-bar',
+        '.floating-hud',
+        '.wayfinder-dock',
+        '.compass-portal',
+        '.atlas-pin',
+        '.pc-option-btn',
+        '.hero-dots',
+        '.slide-dot',
+        '#account-modal',
+        '#social-comments-drawer',
+      ].join(',');
+
+      function handleWorldClick(event) {
+        if (!document.body.contains(canvas)) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest(INTERACTIVE_SELECTOR)) return;
+
+        const selection = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (selection.length > 0) return;
+
+        spawnClickReveal(event.clientX, event.clientY);
+      }
+
+      document.addEventListener('click', handleWorldClick);
+
+      function drawDiwata(d, dark) {
+        const progress = d.age / d.life;
+        const fadeIn = Math.min(1, d.age / 24);
+        const fadeOut = progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1;
+        const alpha = fadeIn * fadeOut;
+        if (alpha <= 0.01) return;
+
+        // Draw delicate stardust wake
+        for (let i = 0; i < d.trail.length; i++) {
+          const p = d.trail[i];
+          const tAlpha = (p.alpha * alpha * (i + 1)) / (d.trail.length + 1);
+          if (tAlpha <= 0.01) continue;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = dark
+            ? `rgba(210, 250, 246, ${tAlpha * 0.72})`
+            : `rgba(246, 212, 134, ${tAlpha * 0.65})`;
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        const tilt = Math.max(-0.34, Math.min(0.34, d.vx * 0.14));
+        ctx.rotate(tilt);
+        ctx.scale(d.scale * (d.vx < 0 ? -1 : 1), d.scale);
+
+        // Soft pearl spirit aura
+        const glow = ctx.createRadialGradient(0, -2, 1, 0, -2, 24);
+        if (dark) {
+          glow.addColorStop(0, `rgba(255, 252, 240, ${0.52 * alpha})`);
+          glow.addColorStop(0.42, `rgba(116, 238, 224, ${0.26 * alpha})`);
+          glow.addColorStop(1, 'rgba(116, 238, 224, 0)');
+        } else {
+          glow.addColorStop(0, `rgba(255, 250, 235, ${0.58 * alpha})`);
+          glow.addColorStop(0.42, `rgba(218, 165, 68, ${0.28 * alpha})`);
+          glow.addColorStop(1, 'rgba(218, 165, 68, 0)');
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, -2, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beating twin gossamer wings
+        const flap = 0.68 + Math.sin(d.age * 0.36 + d.wingPhase) * 0.34;
+        const wingFill = dark
+          ? `rgba(222, 252, 248, ${0.42 * alpha})`
+          : `rgba(255, 248, 230, ${0.58 * alpha})`;
+        const wingStroke = dark
+          ? `rgba(255, 232, 175, ${0.65 * alpha})`
+          : `rgba(196, 138, 42, ${0.62 * alpha})`;
+
+        // Upper wing
+        ctx.save();
+        ctx.scale(1, flap);
+        ctx.beginPath();
+        ctx.moveTo(-1, -4);
+        ctx.quadraticCurveTo(-18, -22, -20, -6);
+        ctx.quadraticCurveTo(-14, 1, -2, -1);
+        ctx.closePath();
+        ctx.fillStyle = wingFill;
+        ctx.strokeStyle = wingStroke;
+        ctx.lineWidth = 0.85;
+        ctx.fill();
+        ctx.stroke();
+
+        // Lower delicate wing
+        ctx.beginPath();
+        ctx.moveTo(-2, -1);
+        ctx.quadraticCurveTo(-15, 2, -13, 12);
+        ctx.quadraticCurveTo(-6, 11, -1, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Slender luminous diwata silhouette + flowing spirit sash
+        ctx.fillStyle = dark
+          ? `rgba(255, 252, 245, ${0.95 * alpha})`
+          : `rgba(255, 247, 224, ${0.96 * alpha})`;
+        if (!dark) {
+          ctx.shadowColor = 'rgba(181, 114, 29, 0.55)';
+          ctx.shadowBlur = 8;
+        } else {
+          ctx.shadowColor = 'rgba(130, 244, 232, 0.72)';
+          ctx.shadowBlur = 10;
+        }
+
+        // Flowing sash tail
+        ctx.beginPath();
+        ctx.moveTo(-1, 1);
+        ctx.quadraticCurveTo(-7, 9 + Math.sin(d.age * 0.14) * 2.5, -12, 15);
+        ctx.quadraticCurveTo(-4, 12, 1.5, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Slender body
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.quadraticCurveTo(2.4, -1, 1.2, 5);
+        ctx.lineTo(-1.2, 5);
+        ctx.quadraticCurveTo(-2.2, -1, 0, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Head + tiny moon-pearl crown glint
+        ctx.beginPath();
+        ctx.arc(0.5, -9, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0.5, -12.6, 1.05, 0, Math.PI * 2);
+        ctx.fillStyle = dark
+          ? `rgba(252, 214, 124, ${0.95 * alpha})`
+          : `rgba(16, 125, 134, ${0.88 * alpha})`;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      let lastScrollY = window.scrollY || 0;
+      let tick = 0;
+
+      function frame() {
+        if (destroyed) return;
+        tick += 1;
+        const dark = isDarkMode();
+        const curScrollY = window.scrollY || 0;
+        const scrollDelta = curScrollY - lastScrollY;
+        lastScrollY = curScrollY;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Scattered white/pearl spirit motes spanning the whole page
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          if (!prefersReduced) {
+            m.x += m.vx + Math.sin(tick * m.freq + m.phase) * 0.22;
+            m.y += m.vy - scrollDelta * m.depth * 0.42;
+          }
+
+          if (m.y < -18) m.y += height + 36;
+          if (m.y > height + 18) m.y -= height + 36;
+          if (m.x < -18) m.x += width + 36;
+          if (m.x > width + 18) m.x -= width + 36;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(tick * 0.025 + m.phase);
+          const a = m.alpha * twinkle * (dark ? 0.95 : 0.62);
+
+          let haloColor = `rgba(255, 255, 255, ${a * 0.32})`;
+          let coreColor = `rgba(255, 253, 248, ${a})`;
+          if (m.kind === 'teal') {
+            haloColor = dark
+              ? `rgba(118, 240, 228, ${a * 0.35})`
+              : `rgba(15, 107, 117, ${a * 0.25})`;
+            coreColor = dark
+              ? `rgba(205, 252, 246, ${a * 0.92})`
+              : `rgba(250, 252, 252, ${a * 0.9})`;
+          } else if (m.kind === 'gold') {
+            haloColor = `rgba(246, 200, 108, ${a * 0.34})`;
+            coreColor = dark
+              ? `rgba(255, 236, 184, ${a * 0.95})`
+              : `rgba(242, 190, 88, ${a * 0.85})`;
+          }
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r * 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = haloColor;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = coreColor;
+          ctx.fill();
+        }
+
+        // 2. Click-reveal ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 1.45;
+          rp.alpha *= 0.94;
+          if (rp.alpha <= 0.02 || rp.r >= rp.maxR) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = dark
+            ? `rgba(166, 248, 240, ${rp.alpha * 0.7})`
+            : `rgba(181, 114, 29, ${rp.alpha * 0.58})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+
+        // 3. Click-reveal sparkle bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.97;
+          b.vy *= 0.97;
+          b.alpha -= b.decay;
+          if (b.alpha <= 0.02) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = dark
+            ? `rgba(255, 252, 240, ${b.alpha})`
+            : `rgba(245, 198, 96, ${b.alpha})`;
+          ctx.fill();
+        }
+
+        // 4. Active little diwata spirits
+        for (let i = diwatas.length - 1; i >= 0; i--) {
+          const d = diwatas[i];
+          d.age += 1;
+          const swayY = Math.sin(d.age * 0.075 + d.driftSeed) * 0.55;
+          const swayX = Math.cos(d.age * 0.045 + d.driftSeed) * 0.14;
+          d.x += d.vx + swayX;
+          d.y += d.vy + swayY;
+
+          if (d.fromClick && d.age > 30) {
+            d.vy = Math.max(-0.75, d.vy * 0.992);
+          }
+
+          if (d.age % 3 === 0) {
+            d.trail.push({
+              x: d.x - d.vx * 3,
+              y: d.y + 3,
+              r: 0.9 + Math.random() * 1.4,
+              alpha: 0.85,
+            });
+            if (d.trail.length > 12) d.trail.shift();
+          }
+
+          drawDiwata(d, dark);
+
+          const outOfBounds = d.x < -90 || d.x > width + 90 || d.y < -90 || d.y > height + 90;
+          if (d.age >= d.life || (d.age > 80 && outOfBounds)) {
+            diwatas.splice(i, 1);
+          }
+        }
+
+        if (!prefersReduced) {
+          rafId = window.requestAnimationFrame(frame);
+        }
+      }
+
+      if (prefersReduced) {
+        // Draw subtle single calm scatter without continuous animation
+        frame();
+      } else {
+        rafId = window.requestAnimationFrame(frame);
+      }
+
+      const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+      ro?.observe(document.documentElement);
+      window.addEventListener('resize', resize);
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          destroyed = true;
+          if (rafId) window.cancelAnimationFrame(rafId);
+          if (rareTimerId) window.clearTimeout(rareTimerId);
+          ro?.disconnect();
+          window.removeEventListener('resize', resize);
+          document.removeEventListener('click', handleWorldClick);
+        },
+        { once: true }
+      );
+    }
+
+    initHomeAtmosphere();
+    document.addEventListener('astro:page-load', initHomeAtmosphere);
+  })();
+</script>

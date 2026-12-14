@@ -815,12 +815,16 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
           activeCat === 'all' ||
           card.dataset.cat === activeCat ||
           card.dataset.catSlug === activeCat;
-        const regOk = region === 'all' || card.dataset.region === region;
-        const cardTags = (card.dataset.tags || '').split('|').filter(Boolean);
-        const tagOk = tag === 'all' || cardTags.includes(tag);
+        const regOk = region === 'all' || (card.dataset.region || '').toLowerCase() === region.toLowerCase();
+        const cardTags = (card.dataset.tags || '').toLowerCase().split('|').filter(Boolean);
+        const aliasSet = window.__libTagAliases?.get(tag.toLowerCase());
+        const tagOk =
+          tag === 'all' ||
+          cardTags.includes(tag.toLowerCase()) ||
+          (aliasSet ? Array.from(aliasSet).some((a) => cardTags.includes(a)) : false);
         const isVeil = card.dataset.veil === '1';
         const sightOk = sight === 'all' || (sight === 'veil' ? isVeil : !isVeil);
-        const searchOk = !q || (card.dataset.search || '').includes(q);
+        const searchOk = !q || (card.dataset.search || '').toLowerCase().includes(q);
         const show = catOk && regOk && tagOk && sightOk && searchOk;
         card.hidden = !show;
         if (show) visible += 1;
@@ -967,9 +971,22 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
       if (tagSelect) {
         const curTag = tagSelect.value || 'all';
         const tagNames = new Map();
+        window.__libTagAliases = new Map();
         (data.tags || []).forEach((t) => {
           if (t && (t.scope === 'library' || t.scope === 'all') && t.name) {
-            tagNames.set(String(t.name).toLowerCase(), t.name);
+            const nameKey = String(t.name).trim().toLowerCase();
+            const slugKey = String(t.slug || nameKey).trim().toLowerCase();
+            const keys = Array.from(new Set([slugKey, nameKey].filter(Boolean)));
+            for (const k of keys) {
+              const existing = window.__libTagAliases.get(k) || new Set();
+              keys.forEach((a) => existing.add(a));
+              window.__libTagAliases.set(k, existing);
+            }
+            if (tagNames.has(slugKey)) {
+              tagNames.set(slugKey, t.name);
+            } else if (!tagNames.has(nameKey)) {
+              tagNames.set(slugKey || nameKey, t.name);
+            }
           }
         });
         worldEntries.forEach((e) => {
