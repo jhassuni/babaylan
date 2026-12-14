@@ -1,0 +1,74 @@
+[
+  {
+    "id": "item:cracked-sea-flute",
+    "slug": "awangs-cracked-sea-flute",
+    "name": "Awang's Cracked Sea-Flute",
+    "kind": "Relic",
+    "regionId": "region:segara-raya",
+    "regionName": "Segara Raya",
+    "pathName": "Nakhoda (Seafarer)",
+    "veilOnly": false,
+    "summary": "A salt-darkened bamboo flute split cleanly down the grain—bound with waxed rattan cord. Its off-key fifth note still opens ears along the coral gate of Istana Karang.",
+    "loreNote": "Left resting beside the pier in Kampung Air decades after Captain Awang sailed beyond the outer reef."
+  },
+  {
+    "id": "item:caldera-keris",
+    "slug": "folded-caldera-keris",
+    "name": "Folded Caldera Keris",
+    "kind": "Artisanal Heirloom",
+    "regionId": "region:nusa-kawa",
+    "regionName": "Nusa Kawa",
+    "pathName": "Pandai (Smith)",
+    "veilOnly": false,
+    "summary": "A wavy-bladed dagger folded in Nusa Kawa's volcanic smithies from river sand-iron and meteoric ore. Treated not as a mere tool, but as a named heirloom with its own temperament.",
+    "loreNote": "Empu and Pandai smiths say a keris remembers every oath sworn over its anvil."
+  },
+  {
+    "id": "item:mutiara-pearl",
+    "slug": "mutiara-of-the-eaten-moon",
+    "name": "Mutiara of the Eaten Moon",
+    "kind": "Sacred Relic",
+    "regionId": "region:maluku",
+    "regionName": "Maluku",
+    "pathName": "Babaylan Awakening",
+    "veilOnly": true,
+    "summary": "A luminous, palm-sized sea-pearl formed where moonlight drowned in the deep Ilalim. Holding one beneath the veil reveals brief visions of the ancient sky when seven moons still turned.",
+    "loreNote": "Guarded inside the deep root-mouths and coral chambers across Nusantara."
+  },
+  {
+    "id": "item:bark-cloth-chart",
+    "slug": "the-map-that-should-not-exist",
+    "name": "The Bark-Cloth Star Chart",
+    "kind": "Navigational Relic",
+    "regionId": "region:suwarna-wipa",
+    "regionName": "Suwarna Wipa",
+    "pathName": "Nakhoda (Seafarer)",
+    "veilOnly": false,
+    "summary": "Smoked bark-cloth inked in iron-gall and resin showing islands that vanish when viewed in bright noon light—and monsoon lanes that redraw themselves whenever a sea-debt is settled.",
+    "loreNote": "Central heirloom of Volume 1: The Map That Should Not Exist."
+  },
+  {
+    "id": "item:sinag-kulintang",
+    "slug": "sinag-brass-kulintang",
+    "name": "Sinag Brass Kulintang Set",
+    "kind": "Ceremonial Instrument",
+    "regionId": "region:maharlika",
+    "regionName": "Maharlika",
+    "pathName": "Dukun (Sorcerer)",
+    "veilOnly": false,
+    "summary": "Eight graduated cast-bronze kettle gongs resting in a carved hardwood frame—tuned to answer the six coastal Pukaw drums when typhoons gather over Maharlika.",
+    "loreNote": "Shared musical heritage across Mindanao, Sulu, Borneo, and Maluku."
+  },
+  {
+    "id": "item:homeward-shell",
+    "slug": "homeward-reef-shell",
+    "name": "Homeward Reef Shell",
+    "kind": "Wayfinder Charm",
+    "regionId": "region:sea-road",
+    "regionName": "The Sea Road",
+    "pathName": "All Six Paths",
+    "veilOnly": true,
+    "summary": "A spiral pearl-lined conch gathered along Nyale Shoals. Pressed to the ear in the hollow corridors of the Ilalim, it hums with the distant rhythm of the last coastal drum you heard.",
+    "loreNote": "Sailors tie a small reef shell beside their lantern so the road home is never forgotten in fog."
+  }
+]

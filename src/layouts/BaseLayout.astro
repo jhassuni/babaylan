@@ -1,12 +1,13 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import WayfinderNav from '../components/nav/WayfinderNav.astro';
+import SocialRuntime from '../components/social/SocialRuntime.astro';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex';
+  activeNav?: 'home' | 'atlas' | 'library' | 'tales' | 'novels' | 'codex';
   fullBleedHero?: boolean;
   hideFooter?: boolean;
 }
@@ -81,6 +82,7 @@ const fullTitle = title === 'Babaylan Tales'
               <h4>Explore Nusantara</h4>
               <ul>
                 <li><a href="/atlas">Atlas of Nusantara</a></li>
+                <li><a href="/library">Nusantara Library</a></li>
                 <li><a href="/tales">Tales &amp; Chronicles</a></li>
                 <li><a href="/codex">Six Paths &amp; Glossary</a></li>
               </ul>
@@ -110,6 +112,8 @@ const fullTitle = title === 'Babaylan Tales'
         </div>
       </footer>
     )}
+
+    <SocialRuntime />
 
     <script is:inline>
       (function () {

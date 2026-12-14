@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
 import { regions, getRegion } from '../../lib/canon';
 
 const allTales = await getCollection('tales');
@@ -56,6 +57,13 @@ const allTales = await getCollection('tales');
                   <span>{tale.data.eraLabel} · {tale.data.readingMinutes} min</span>
                   <a href={`/tales/${tale.id}`} class="read-link">Read Tale →</a>
                 </div>
+                <SocialBar
+                  entityId={`tale:${tale.id}`}
+                  entityType="tale"
+                  title={tale.data.title}
+                  shareUrl={`/tales/${tale.id}`}
+                  compact
+                />
               </div>
             </article>
           );

@@ -1,0 +1,191 @@
+---
+interface Props {
+  entityId: string;
+  entityType: string;
+  title: string;
+  shareUrl?: string;
+  compact?: boolean;
+  inlineComments?: boolean;
+}
+
+const {
+  entityId,
+  entityType,
+  title,
+  shareUrl = '',
+  compact = false,
+  inlineComments = false,
+} = Astro.props;
+---
+
+<div
+  class={`social-bar ${compact ? 'is-compact' : ''}`}
+  data-social-bar
+  data-entity-id={entityId}
+  data-entity-type={entityType}
+  data-entity-title={title}
+  data-share-url={shareUrl}
+  data-inline-comments={inlineComments ? '1' : '0'}
+>
+  <div class="social-reactions">
+    <button
+      type="button"
+      class="social-btn social-btn-heart"
+      data-react="heart"
+      aria-pressed="false"
+      aria-label={`Heart ${title}`}
+      title="Heart"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+      <span class="social-count" data-count="heart">0</span>
+    </button>
+
+    <button
+      type="button"
+      class="social-btn social-btn-like"
+      data-react="like"
+      aria-pressed="false"
+      aria-label={`Like ${title}`}
+      title="Like"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+      </svg>
+      <span class="social-count" data-count="like">0</span>
+    </button>
+
+    <button
+      type="button"
+      class="social-btn social-btn-dislike"
+      data-react="dislike"
+      aria-pressed="false"
+      aria-label={`Dislike ${title}`}
+      title="Dislike"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+      </svg>
+      <span class="social-count" data-count="dislike">0</span>
+    </button>
+  </div>
+
+  <div class="social-actions">
+    <button
+      type="button"
+      class="social-btn social-btn-comment"
+      data-open-comments
+      aria-label={`Comments for ${title}`}
+      title="Comments"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+      </svg>
+      <span class="social-count" data-count="comments">0</span>
+    </button>
+
+    <button
+      type="button"
+      class="social-btn social-btn-share"
+      data-share-btn
+      aria-label={`Share ${title}`}
+      title="Share link"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"></circle>
+        <circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+      </svg>
+      {!compact && <span class="social-share-label">Share</span>}
+    </button>
+  </div>
+</div>
+
+<style>
+  .social-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.85rem;
+    margin-top: 0.95rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .social-bar.is-compact {
+    padding-top: 0.65rem;
+    margin-top: 0.75rem;
+  }
+
+  .social-reactions,
+  .social-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .social-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.32rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: transform 160ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+
+  .is-compact .social-btn {
+    padding: 0.28rem 0.52rem;
+    font-size: 0.71rem;
+  }
+
+  .social-btn:hover {
+    transform: translateY(-1px);
+    color: var(--ink);
+    border-color: var(--accent-warm);
+  }
+
+  .social-btn-heart[aria-pressed='true'] {
+    background: rgba(218, 68, 83, 0.14);
+    border-color: rgba(218, 68, 83, 0.58);
+    color: #d94352;
+  }
+
+  .social-btn-heart[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+
+  .social-btn-like[aria-pressed='true'] {
+    background: rgba(15, 118, 122, 0.14);
+    border-color: rgba(53, 194, 182, 0.58);
+    color: var(--accent);
+  }
+
+  .social-btn-like[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+
+  .social-btn-dislike[aria-pressed='true'] {
+    background: rgba(186, 121, 34, 0.14);
+    border-color: rgba(214, 146, 46, 0.58);
+    color: var(--accent-warm);
+  }
+
+  .social-btn-dislike[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+
+  .social-count {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

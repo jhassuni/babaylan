@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DescentHero from '../components/descent/DescentHero.astro';
 import NusantaraAtlas from '../components/atlas/NusantaraAtlas.astro';
 import PathCompassQuiz from '../components/codex/PathCompassQuiz.astro';
+import SocialBar from '../components/social/SocialBar.astro';
 import { novels, validateTaleRefs } from '../lib/canon';
 
 const allTales = await getCollection('tales');
@@ -42,7 +43,10 @@ const atlasTales = allTales.map((t) => ({
           <span class="eyebrow">Tales &amp; Chronicles · Across Two Ages</span>
           <h2>Stories Gathered From the Archipelago</h2>
         </div>
-        <a href="/tales" class="btn btn-secondary">All Tales →</a>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a href="/library" class="btn btn-secondary">Browse Library</a>
+          <a href="/tales" class="btn btn-secondary">All Tales →</a>
+        </div>
       </div>
 
       <div class="featured-tale card card-interactive">
@@ -69,6 +73,13 @@ const atlasTales = allTales.map((t) => ({
             <a href={`/tales/${featuredTale.id}`} class="btn btn-primary">Read the Chronicle</a>
             <span class="meta-note">Echoes {featuredTale.data.novelBeat}</span>
           </div>
+          <SocialBar
+            entityId={`tale:${featuredTale.id}`}
+            entityType="tale"
+            title={featuredTale.data.title}
+            shareUrl={`/tales/${featuredTale.id}`}
+            compact
+          />
         </div>
       </div>
 
@@ -93,6 +104,13 @@ const atlasTales = allTales.map((t) => ({
                 <span>{tale.data.eraLabel}</span>
                 <a href={`/tales/${tale.id}`} class="text-link">Read ({tale.data.readingMinutes} min) →</a>
               </div>
+              <SocialBar
+                entityId={`tale:${tale.id}`}
+                entityType="tale"
+                title={tale.data.title}
+                shareUrl={`/tales/${tale.id}`}
+                compact
+              />
             </div>
           </article>
         ))}
@@ -146,6 +164,13 @@ const atlasTales = allTales.map((t) => ({
             <a href="/novels#vol-1" class="btn btn-primary">Explore Vol. 1 Companion</a>
             <a href="/novels" class="btn btn-secondary">See All Six Volumes</a>
           </div>
+          <SocialBar
+            entityId="novel:vol-1"
+            entityType="novel"
+            title={`Vol. 1: ${vol1.title}`}
+            shareUrl="/novels#vol-1"
+            compact
+          />
         </div>
       </div>
     </div>

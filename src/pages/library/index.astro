@@ -1,0 +1,859 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import {
+  regions,
+  places,
+  dungeons,
+  spirits,
+  events,
+  items,
+  getRegion,
+} from '../../lib/canon';
+
+const allTales = await getCollection('tales');
+
+interface LibraryEntry {
+  id: string;
+  category: 'place' | 'dungeon' | 'spirit' | 'event' | 'tale' | 'item';
+  categoryLabel: string;
+  title: string;
+  meta: string;
+  regionName: string;
+  regionSlug: string;
+  summary: string;
+  note?: string;
+  veilOnly: boolean;
+  href?: string;
+  hrefLabel?: string;
+  order: number;
+}
+
+let order = 0;
+
+const entries: LibraryEntry[] = [
+  ...allTales.map((t) => {
+    const primaryRegion = getRegion(t.data.regions[0]);
+    return {
+      id: `tale:${t.id}`,
+      category: 'tale' as const,
+      categoryLabel: 'Chronicles',
+      title: t.data.title,
+      meta: `${t.data.eraLabel} · ${t.data.readingMinutes} min read`,
+      regionName: primaryRegion?.name ?? 'Nusantara',
+      regionSlug: primaryRegion?.slug ?? 'all',
+      summary: t.data.excerpt,
+      note: t.data.novelBeat ? `Echoes ${t.data.novelBeat}` : undefined,
+      veilOnly: false,
+      href: `/tales/${t.id}`,
+      hrefLabel: 'Read Chronicle →',
+      order: order++,
+    };
+  }),
+  ...places.map((p) => {
+    const region = getRegion(p.regionId);
+    const kindLabel = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
+    return {
+      id: p.id,
+      category: 'place' as const,
+      categoryLabel: 'Places',
+      title: p.name,
+      meta: kindLabel,
+      regionName: region?.name ?? 'Nusantara',
+      regionSlug: region?.slug ?? 'all',
+      summary: p.summary,
+      note: p.folkloreNote,
+      veilOnly: Boolean(p.veilOnly),
+      href: region ? `/atlas/${region.slug}` : '/atlas',
+      hrefLabel: 'Region Dossier →',
+      order: order++,
+    };
+  }),
+  ...dungeons.map((d) => {
+    const region = getRegion(d.regionId);
+    return {
+      id: d.id,
+      category: 'dungeon' as const,
+      categoryLabel: 'Sanctuaries',
+      title: d.name,
+      meta: `Threshold ${d.code} · Ilalim: ${d.ilalimLayer}`,
+      regionName: region?.name ?? 'Nusantara',
+      regionSlug: region?.slug ?? 'all',
+      summary: d.summary,
+      note: d.novelEra,
+      veilOnly: Boolean(d.veilOnly),
+      href: region ? `/atlas/${region.slug}` : '/atlas',
+      hrefLabel: 'Locate in Atlas →',
+      order: order++,
+    };
+  }),
+  ...spirits.map((s) => ({
+    id: s.id,
+    category: 'spirit' as const,
+    categoryLabel: 'Spirits & Beasts',
+    title: s.name,
+    meta: `${s.epithet} · ${s.pronunciation}`,
+    regionName: s.region,
+    regionSlug: s.regionSlug,
+    summary: s.mortalRumor,
+    note: s.spiritEtiquette,
+    veilOnly: true,
+    href: '/codex#spirits',
+    hrefLabel: 'View in Codex →',
+    order: order++,
+  })),
+  ...events.map((ev) => {
+    const region = getRegion(ev.regionId);
+    return {
+      id: ev.id,
+      category: 'event' as const,
+      categoryLabel: 'Events',
+      title: ev.name,
+      meta: `${ev.kind} · ${ev.season}`,
+      regionName: ev.regionName,
+      regionSlug: region?.slug ?? 'all',
+      summary: ev.summary,
+      note: ev.loreNote,
+      veilOnly: Boolean(ev.veilOnly),
+      href: region ? `/atlas/${region.slug}` : '/atlas',
+      hrefLabel: 'Explore Coast →',
+      order: order++,
+    };
+  }),
+  ...items.map((it) => {
+    const region = getRegion(it.regionId);
+    return {
+      id: it.id,
+      category: 'item' as const,
+      categoryLabel: 'Relics & Items',
+      title: it.name,
+      meta: `${it.kind} · ${it.pathName}`,
+      regionName: it.regionName,
+      regionSlug: region?.slug ?? 'all',
+      summary: it.summary,
+      note: it.loreNote,
+      veilOnly: Boolean(it.veilOnly),
+      href: region ? `/atlas/${region.slug}` : '/codex',
+      hrefLabel: 'Origin Shore →',
+      order: order++,
+    };
+  }),
+];
+
+const categories = [
+  { id: 'all', label: 'All Archive', count: entries.length },
+  { id: 'place', label: 'Places', count: places.length },
+  { id: 'dungeon', label: 'Sanctuaries', count: dungeons.length },
+  { id: 'spirit', label: 'Spirits & Beasts', count: spirits.length },
+  { id: 'event', label: 'Events', count: events.length },
+  { id: 'tale', label: 'Chronicles', count: allTales.length },
+  { id: 'item', label: 'Relics & Items', count: items.length },
+];
+---
+
+<BaseLayout
+  title="Nusantara Library"
+  description="The living archive of Nusantara: search, react, and discuss Places, Sanctuaries, Spirits & Beasts, Events, Chronicles, and Relics."
+  activeNav="library"
+>
+  <section class="lib-hero">
+    <div class="container">
+      <div class="lib-hero-panel">
+        <div class="lib-hero-copy">
+          <div class="lib-badge-row">
+            <span class="lib-pill-live">
+              <span class="live-dot" aria-hidden="true"></span>
+              Living Nusantara Archive
+            </span>
+            <span class="lib-pill-count">{entries.length} Catalogued Entries · 6 Collections</span>
+          </div>
+          <h1>The Nusantara Library</h1>
+          <p class="lead lib-lead">
+            Every harbour, hidden Ilalim sanctuary, spirit, coastal omen, chronicle, and named relic gathered into one living ledger. Heart your favorites, share entries, or join the reader ledger to leave theories and notes on any record.
+          </p>
+        </div>
+
+        <div class="lib-hero-actions">
+          <button type="button" class="btn btn-primary" data-trigger-auth="register">
+            Register to Comment
+          </button>
+          <a href="/atlas" class="btn btn-secondary">Open Dual-Sight Atlas →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STICKY MODERN FILTER & COMMAND DECK -->
+  <section class="lib-controls-section">
+    <div class="container">
+      <div class="lib-deck card">
+        <div class="lib-tabs" role="tablist" aria-label="Filter library by collection">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              class={`lib-tab ${idx === 0 ? 'is-active' : ''}`}
+              data-lib-cat={cat.id}
+            >
+              <span>{cat.label}</span>
+              <span class="lib-tab-count">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="lib-toolbar">
+          <div class="lib-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="lib-search" class="sr-only">Search the Nusantara Library</label>
+            <input
+              id="lib-search"
+              type="search"
+              placeholder="Search places, sanctuaries, spirits, events, relics..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="lib-selects">
+            <label class="sr-only" for="lib-region">Filter by region</label>
+            <select id="lib-region" aria-label="Filter by region">
+              <option value="all">All Regions</option>
+              {regions.map((r) => (
+                <option value={r.slug}>{r.name}</option>
+              ))}
+            </select>
+
+            <label class="sr-only" for="lib-sight">Filter by sight</label>
+            <select id="lib-sight" aria-label="Filter by sight layer">
+              <option value="all">Blood &amp; Spirit</option>
+              <option value="blood">Sunlit (Blood)</option>
+              <option value="spirit">Veiled (Spirit)</option>
+            </select>
+
+            <label class="sr-only" for="lib-sort">Sort entries</label>
+            <select id="lib-sort" aria-label="Sort library entries">
+              <option value="featured">Sort: Featured</option>
+              <option value="loved">Sort: Most Loved</option>
+              <option value="discussed">Sort: Most Discussed</option>
+              <option value="az">Sort: A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lib-status-bar">
+          <span id="lib-result-count">Showing {entries.length} of {entries.length} archive entries</span>
+          <button type="button" class="lib-reset-btn" id="lib-reset-btn" hidden>Reset filters</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODERN ARCHIVE GRID -->
+  <section class="lib-grid-section">
+    <div class="container">
+      <div class="lib-grid" id="lib-grid">
+        {entries.map((entry) => (
+          <article
+            class={`card lib-card lib-cat-${entry.category}`}
+            id={`card-${entry.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
+            data-lib-card
+            data-entry-id={entry.id}
+            data-entry-title={entry.title}
+            data-cat={entry.category}
+            data-region={entry.regionSlug}
+            data-veil={entry.veilOnly ? 'spirit' : 'blood'}
+            data-order={entry.order}
+            data-search={`${entry.title} ${entry.categoryLabel} ${entry.meta} ${entry.regionName} ${entry.summary} ${entry.note ?? ''}`.toLowerCase()}
+          >
+            <div class="lib-card-top">
+              <div class="lib-card-badges">
+                <span class={`lib-cat-pill cat-${entry.category}`}>{entry.categoryLabel}</span>
+                <span class="lib-region-pill">{entry.regionName}</span>
+                {entry.veilOnly && <span class="lib-veil-pill">Veiled</span>}
+              </div>
+              <span class="lib-card-meta">{entry.meta}</span>
+            </div>
+
+            <div class="lib-card-body">
+              <h2>
+                {entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}
+              </h2>
+              <p class="lib-card-summary">{entry.summary}</p>
+              {entry.note && <p class="lib-card-note">{entry.note}</p>}
+            </div>
+
+            <div class="lib-card-footer">
+              {entry.href && (
+                <a href={entry.href} class="lib-card-link">
+                  {entry.hrefLabel ?? 'Inspect →'}
+                </a>
+              )}
+              <SocialBar
+                entityId={entry.id}
+                entityType={entry.category}
+                title={entry.title}
+                shareUrl={`/library#entry=${encodeURIComponent(entry.id)}`}
+                compact
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="lib-empty card" id="lib-empty" hidden>
+        <h3>No matching archive records</h3>
+        <p>Try clearing a filter or searching another island, sanctuary, or spirit across Nusantara.</p>
+        <button type="button" class="btn btn-secondary" id="lib-empty-reset">Show All Entries</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lib-hero {
+    padding-top: clamp(1.2rem, 3vw, 2.2rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .lib-hero-panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.75rem;
+    padding: clamp(1.65rem, 3.6vw, 2.75rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 92% 14%, rgba(214, 152, 56, 0.16), transparent 42%),
+      radial-gradient(circle at 12% 88%, rgba(15, 118, 122, 0.14), transparent 46%),
+      var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .lib-hero-copy {
+    max-width: 66ch;
+  }
+
+  .lib-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .lib-pill-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(15, 118, 122, 0.13);
+    border: 1px solid rgba(53, 194, 182, 0.36);
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .lib-pill-count {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-subtle);
+  }
+
+  .lib-lead {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    font-size: 1.04rem;
+  }
+
+  .lib-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  /* Command Deck */
+  .lib-controls-section {
+    padding-bottom: 1.35rem;
+  }
+
+  .lib-deck {
+    padding: 1.15rem 1.25rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .lib-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .lib-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.46rem 0.88rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: all 180ms ease;
+  }
+
+  .lib-tab:hover {
+    border-color: var(--accent-warm);
+    color: var(--ink);
+  }
+
+  .lib-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fbf7ee;
+  }
+
+  :global(:root[data-sight='babaylan']) .lib-tab.is-active {
+    color: #06131a;
+  }
+
+  .lib-tab-count {
+    font-size: 0.68rem;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lib-toolbar {
+    display: grid;
+    grid-template-columns: 1.3fr auto;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .lib-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .lib-search-wrap svg {
+    position: absolute;
+    left: 0.9rem;
+    color: var(--ink-subtle);
+    pointer-events: none;
+  }
+
+  .lib-search-wrap input {
+    width: 100%;
+    padding: 0.68rem 0.95rem 0.68rem 2.45rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+  }
+
+  .lib-search-wrap input:focus,
+  .lib-selects select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .lib-selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .lib-selects select {
+    padding: 0.66rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .lib-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .lib-reset-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .lib-reset-btn:hover {
+    text-decoration: underline;
+  }
+
+  /* Grid & Cards */
+  .lib-grid-section {
+    padding-bottom: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .lib-card {
+    position: relative;
+    padding: 1.35rem 1.4rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 240ms var(--ease-out), border-color 240ms ease, box-shadow 240ms ease;
+  }
+
+  .lib-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent-warm);
+    opacity: 0.82;
+  }
+
+  .lib-cat-dungeon::before,
+  .lib-cat-spirit::before {
+    background: var(--accent);
+  }
+
+  .lib-cat-tale::before {
+    background: #c86d44;
+  }
+
+  .lib-cat-event::before {
+    background: #d89b3c;
+  }
+
+  .lib-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-warm);
+    box-shadow: var(--shadow-md);
+  }
+
+  .lib-card.is-highlighted {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-lg);
+  }
+
+  .lib-card-top {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .lib-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .lib-cat-pill,
+  .lib-region-pill,
+  .lib-veil-pill {
+    font-family: var(--font-ui);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.54rem;
+    border-radius: 999px;
+  }
+
+  .lib-cat-pill {
+    background: rgba(180, 122, 34, 0.14);
+    color: var(--accent-warm);
+  }
+
+  .lib-cat-pill.cat-dungeon,
+  .lib-cat-pill.cat-spirit {
+    background: rgba(15, 118, 122, 0.14);
+    color: var(--accent);
+  }
+
+  .lib-region-pill {
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    color: var(--ink-subtle);
+  }
+
+  .lib-veil-pill {
+    background: rgba(53, 194, 182, 0.14);
+    border: 1px solid rgba(53, 194, 182, 0.36);
+    color: var(--accent);
+  }
+
+  .lib-card-meta {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    color: var(--ink-subtle);
+  }
+
+  .lib-card-body {
+    flex: 1;
+  }
+
+  .lib-card-body h2 {
+    font-size: 1.32rem;
+    line-height: 1.24;
+    margin-bottom: 0.55rem;
+  }
+
+  .lib-card-body h2 a:hover {
+    color: var(--accent);
+  }
+
+  .lib-card-summary {
+    font-size: 0.94rem;
+    line-height: 1.56;
+    color: var(--ink-muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .lib-card-note {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--ink-subtle);
+    font-style: italic;
+    margin-bottom: 0;
+  }
+
+  .lib-card-footer {
+    margin-top: 0.85rem;
+  }
+
+  .lib-card-link {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .lib-card-link:hover {
+    text-decoration: underline;
+  }
+
+  .lib-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  .lib-empty[hidden] {
+    display: none;
+  }
+
+  .lib-empty p {
+    color: var(--ink-muted);
+    margin: 0.6rem auto 1.25rem;
+    max-width: 44ch;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  @media (max-width: 1080px) {
+    .lib-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lib-toolbar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .lib-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function initLibrary() {
+      const grid = document.getElementById('lib-grid');
+      if (!grid || grid.dataset.bound) return;
+      grid.dataset.bound = '1';
+
+      const tabs = Array.from(document.querySelectorAll('[data-lib-cat]'));
+      const searchInput = document.getElementById('lib-search');
+      const regionSelect = document.getElementById('lib-region');
+      const sightSelect = document.getElementById('lib-sight');
+      const sortSelect = document.getElementById('lib-sort');
+      const countEl = document.getElementById('lib-result-count');
+      const resetBtn = document.getElementById('lib-reset-btn');
+      const emptyEl = document.getElementById('lib-empty');
+      const emptyResetBtn = document.getElementById('lib-empty-reset');
+      const allCards = Array.from(grid.querySelectorAll('[data-lib-card]'));
+
+      let activeCat = 'all';
+
+      function applySort() {
+        const mode = sortSelect ? sortSelect.value : 'featured';
+        const api = window.babaylanSocial;
+
+        const sorted = [...allCards].sort(function (a, b) {
+          if (mode === 'az') {
+            return (a.dataset.entryTitle || '').localeCompare(b.dataset.entryTitle || '');
+          }
+          if (mode === 'loved' && api) {
+            const sa = api.getEntityState(a.dataset.entryId || '');
+            const sb = api.getEntityState(b.dataset.entryId || '');
+            return (sb.counts.heart + sb.counts.like) - (sa.counts.heart + sa.counts.like);
+          }
+          if (mode === 'discussed' && api) {
+            const sa = api.getEntityState(a.dataset.entryId || '');
+            const sb = api.getEntityState(b.dataset.entryId || '');
+            if (sb.counts.comments !== sa.counts.comments) {
+              return sb.counts.comments - sa.counts.comments;
+            }
+            return sb.counts.heart - sa.counts.heart;
+          }
+          return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+        });
+
+        sorted.forEach(function (card) {
+          grid.appendChild(card);
+        });
+      }
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const region = regionSelect ? regionSelect.value : 'all';
+        const sight = sightSelect ? sightSelect.value : 'all';
+        let visible = 0;
+
+        allCards.forEach(function (card) {
+          const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+          const matchRegion = region === 'all' || card.dataset.region === region;
+          const matchSight = sight === 'all' || card.dataset.veil === sight;
+          const matchQuery = !query || (card.dataset.search || '').includes(query);
+          const show = matchCat && matchRegion && matchSight && matchQuery;
+          card.style.display = show ? 'flex' : 'none';
+          if (show) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visible} of ${allCards.length} archive entries`;
+        }
+
+        const dirty = activeCat !== 'all' || region !== 'all' || sight !== 'all' || Boolean(query);
+        if (resetBtn) resetBtn.hidden = !dirty;
+        if (emptyEl) emptyEl.hidden = visible > 0;
+      }
+
+      function resetAll() {
+        activeCat = 'all';
+        tabs.forEach(function (t, i) {
+          t.classList.toggle('is-active', i === 0);
+          t.setAttribute('aria-selected', String(i === 0));
+        });
+        if (searchInput) searchInput.value = '';
+        if (regionSelect) regionSelect.value = 'all';
+        if (sightSelect) sightSelect.value = 'all';
+        if (sortSelect) sortSelect.value = 'featured';
+        applySort();
+        applyFilters();
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeCat = tab.getAttribute('data-lib-cat') || 'all';
+          tabs.forEach(function (t) {
+            const on = t === tab;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', String(on));
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (regionSelect) regionSelect.addEventListener('change', applyFilters);
+      if (sightSelect) sightSelect.addEventListener('change', applyFilters);
+      if (sortSelect) {
+        sortSelect.addEventListener('change', function () {
+          applySort();
+          applyFilters();
+        });
+      }
+      if (resetBtn) resetBtn.addEventListener('click', resetAll);
+      if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+
+      // Handle direct share deep-link (#entry=...)
+      function checkDeepLink() {
+        if (!window.location.hash || !window.location.hash.startsWith('#entry=')) return;
+        const targetId = decodeURIComponent(window.location.hash.slice(7));
+        const card = allCards.find((c) => c.dataset.entryId === targetId);
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('is-highlighted');
+        setTimeout(() => card.classList.remove('is-highlighted'), 2600);
+        if (window.babaylanSocial) {
+          window.babaylanSocial.openCommentsDrawer(
+            targetId,
+            card.dataset.entryTitle || 'Archive Entry',
+            `/library#entry=${encodeURIComponent(targetId)}`
+          );
+        }
+      }
+
+      setTimeout(checkDeepLink, 180);
+    }
+
+    if (!window.__libraryBound) {
+      window.__libraryBound = true;
+      document.addEventListener('astro:page-load', initLibrary);
+    }
+    initLibrary();
+  })();
+</script>

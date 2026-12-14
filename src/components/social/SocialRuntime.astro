@@ -1,0 +1,1084 @@
+---
+const pathOptions = [
+  { slug: 'nakhoda', label: 'Nakhoda · Seafarer' },
+  { slug: 'pahlawan', label: 'Pahlawan · Warrior' },
+  { slug: 'dukun', label: 'Dukun · Sorcerer' },
+  { slug: 'pandai', label: 'Pandai · Smith' },
+  { slug: 'pemburu', label: 'Pemburu · Hunter' },
+  { slug: 'raja', label: 'Raja · Sovereign' },
+];
+---
+
+<!-- ACCOUNT / REGISTRATION MODAL -->
+<div class="social-modal" id="account-modal" role="dialog" aria-modal="true" aria-label="Reader Account" hidden>
+  <div class="social-modal-backdrop" id="account-modal-backdrop"></div>
+  <div class="social-modal-card">
+    <div class="sm-head">
+      <div>
+        <span class="sm-kicker">Nusantara Reader Ledger</span>
+        <h3 id="sm-heading">Join to Comment &amp; React</h3>
+      </div>
+      <button type="button" class="sm-close" id="account-modal-close" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Tabs (when signed out) -->
+    <div class="sm-tabs" id="sm-tabs" role="tablist">
+      <button type="button" class="sm-tab is-active" data-auth-tab="register" role="tab" aria-selected="true">Create Account</button>
+      <button type="button" class="sm-tab" data-auth-tab="signin" role="tab" aria-selected="false">Sign In</button>
+    </div>
+
+    <!-- Register Form -->
+    <form class="sm-form" id="sm-register-form">
+      <div class="sm-field">
+        <label for="reg-name">Display Name</label>
+        <input id="reg-name" type="text" required minlength="2" maxlength="40" placeholder="e.g. Awang of Segara" />
+      </div>
+      <div class="sm-field">
+        <label for="reg-email">Email Address</label>
+        <input id="reg-email" type="email" required placeholder="you@harbour.com" autocomplete="email" />
+      </div>
+      <div class="sm-field">
+        <label for="reg-path">Choose Your Path</label>
+        <select id="reg-path">
+          {pathOptions.map((p) => <option value={p.slug}>{p.label}</option>)}
+        </select>
+      </div>
+      <div class="sm-field">
+        <label for="reg-pass">Passphrase</label>
+        <input id="reg-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+      </div>
+      <p class="sm-error" id="sm-reg-error" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Reader Account</button>
+    </form>
+
+    <!-- Sign In Form -->
+    <form class="sm-form" id="sm-signin-form" hidden>
+      <div class="sm-field">
+        <label for="signin-email">Email or Display Name</label>
+        <input id="signin-email" type="text" required placeholder="you@harbour.com" autocomplete="username" />
+      </div>
+      <div class="sm-field">
+        <label for="signin-pass">Passphrase</label>
+        <input id="signin-pass" type="password" required placeholder="Your passphrase" autocomplete="current-password" />
+      </div>
+      <p class="sm-error" id="sm-signin-error" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In</button>
+    </form>
+
+    <!-- Signed-In Profile View -->
+    <div class="sm-profile" id="sm-profile" hidden>
+      <div class="sm-profile-card">
+        <span class="sm-profile-path" id="sm-prof-path">Nakhoda</span>
+        <h4 id="sm-prof-name">Reader</h4>
+        <p id="sm-prof-email">reader@example.com</p>
+      </div>
+      <div class="sm-profile-stats">
+        <div>
+          <strong id="sm-stat-reactions">0</strong>
+          <span>Reactions</span>
+        </div>
+        <div>
+          <strong id="sm-stat-comments">0</strong>
+          <span>Comments</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="sm-signout-btn" style="width:100%;justify-content:center;">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE-IN DISCUSSION DRAWER (FOR ANY LIST ITEM OR LIBRARY CARD) -->
+<div class="social-drawer-wrap" id="social-comments-drawer" role="dialog" aria-modal="true" aria-label="Item Discussion" hidden>
+  <div class="social-drawer-backdrop" id="sd-backdrop"></div>
+  <aside class="social-drawer">
+    <div class="sd-head">
+      <div>
+        <span class="sm-kicker" id="sd-kicker">Discussion</span>
+        <h3 id="sd-title">Item Title</h3>
+      </div>
+      <button type="button" class="sm-close" id="sd-close" aria-label="Close discussion">✕</button>
+    </div>
+
+    <div class="sd-body">
+      <div class="sd-social-strip" id="sd-social-strip"></div>
+
+      <div class="sd-guest-cta" id="sd-guest-cta">
+        <p>Register or sign in to leave a comment on this entry.</p>
+        <button type="button" class="btn btn-primary" id="sd-open-auth">Register / Sign In</button>
+      </div>
+
+      <form class="sd-form" id="sd-form" hidden>
+        <textarea id="sd-textarea" rows="3" maxlength="2000" placeholder="Add your note or theory..." required></textarea>
+        <div class="sd-form-foot">
+          <span class="sd-as-user" id="sd-as-user"></span>
+          <button type="submit" class="btn btn-primary">Post</button>
+        </div>
+      </form>
+
+      <div class="sd-list" id="sd-list"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- FLOATING SHARE / FEEDBACK TOAST -->
+<div class="social-toast" id="social-toast" role="status" aria-live="polite" hidden></div>
+
+<style>
+  .social-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+  }
+
+  .social-modal[hidden],
+  .social-drawer-wrap[hidden],
+  .social-toast[hidden] {
+    display: none;
+  }
+
+  .social-modal-backdrop,
+  .social-drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 15, 22, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .social-modal-card {
+    position: relative;
+    z-index: 2;
+    width: min(440px, 100%);
+    padding: 1.65rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-lg);
+    color: var(--ink);
+  }
+
+  .sm-head,
+  .sd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .sm-kicker {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    margin-bottom: 0.2rem;
+  }
+
+  .sm-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .sm-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    margin-bottom: 1.25rem;
+  }
+
+  .sm-tabs[hidden],
+  .sm-form[hidden],
+  .sm-profile[hidden] {
+    display: none;
+  }
+
+  .sm-tab {
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .sm-tab.is-active {
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sm-form {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .sm-field {
+    display: grid;
+    gap: 0.32rem;
+  }
+
+  .sm-field label {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .sm-field input,
+  .sm-field select {
+    padding: 0.72rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+  }
+
+  .sm-error {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: #d94352;
+    min-height: 1.1em;
+  }
+
+  .sm-profile-card {
+    padding: 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    margin-bottom: 1rem;
+  }
+
+  .sm-profile-path {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    margin-bottom: 0.3rem;
+  }
+
+  .sm-profile-card h4 {
+    font-size: 1.35rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .sm-profile-card p {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--ink-subtle);
+  }
+
+  .sm-profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .sm-profile-stats div {
+    padding: 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    text-align: center;
+  }
+
+  .sm-profile-stats strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+
+  .sm-profile-stats span {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+
+  /* Slide-in Discussion Drawer */
+  .social-drawer-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .social-drawer {
+    position: relative;
+    z-index: 2;
+    width: min(440px, 100%);
+    height: 100%;
+    background: var(--bg-card);
+    border-left: 1px solid var(--hairline-strong);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+  }
+
+  .sd-head {
+    padding: 1.25rem 1.35rem 1rem;
+    margin: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sd-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.15rem 1.35rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .sd-guest-cta {
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .sd-guest-cta p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .sd-guest-cta[hidden],
+  .sd-form[hidden] {
+    display: none;
+  }
+
+  .sd-form {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .sd-form textarea {
+    width: 100%;
+    padding: 0.78rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    resize: vertical;
+  }
+
+  .sd-form-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .sd-as-user {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .sd-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .sd-list :global(.comment-item) {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+  }
+
+  .sd-list :global(.comment-meta) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+  }
+
+  .sd-list :global(.comment-author) {
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .sd-list :global(.comment-path-pill) {
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.42rem;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    color: var(--accent-warm);
+  }
+
+  .sd-list :global(.comment-time) {
+    color: var(--ink-subtle);
+    font-size: 0.7rem;
+  }
+
+  .sd-list :global(.comment-body) {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.54;
+    color: var(--ink-muted);
+    white-space: pre-wrap;
+  }
+
+  .sd-list :global(.comment-delete) {
+    background: transparent;
+    border: none;
+    color: var(--ink-subtle);
+    font-size: 0.68rem;
+    margin-left: 0.4rem;
+    cursor: pointer;
+  }
+
+  .sd-list :global(.comment-empty) {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+    font-style: italic;
+  }
+
+  .social-toast {
+    position: fixed;
+    bottom: 5.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 120;
+    padding: 0.6rem 1.15rem;
+    border-radius: 999px;
+    background: #0d1f2b;
+    border: 1px solid rgba(240, 188, 104, 0.55);
+    color: #faf6ee;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const KEYS = {
+      users: 'babaylan_users_v1',
+      session: 'babaylan_session_v1',
+      reactions: 'babaylan_reactions_v1',
+      comments: 'babaylan_comments_v1',
+    };
+
+    const PATH_NAMES = {
+      nakhoda: 'Nakhoda',
+      pahlawan: 'Pahlawan',
+      dukun: 'Dukun',
+      pandai: 'Pandai',
+      pemburu: 'Pemburu',
+      raja: 'Raja',
+    };
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function hashSeed(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return 'Just now';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('social-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.hidden = true;
+      }, 2800);
+    }
+
+    // Singleton social store (D1 API-ready adapter; persists locally until Cloudflare D1 binding is enabled)
+    if (!window.babaylanSocial) {
+      window.babaylanSocial = {
+        activeDrawerEntity: null,
+
+        getUser() {
+          const sessionId = readJson(KEYS.session, null);
+          if (!sessionId) return null;
+          const users = readJson(KEYS.users, []);
+          return users.find((u) => u.id === sessionId) || null;
+        },
+
+        register({ name, email, path, password }) {
+          const users = readJson(KEYS.users, []);
+          const cleanEmail = email.trim().toLowerCase();
+          if (users.some((u) => u.email === cleanEmail)) {
+            return { ok: false, error: 'An account with this email is already registered.' };
+          }
+          const user = {
+            id: 'usr_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            name: name.trim(),
+            email: cleanEmail,
+            path: path || 'nakhoda',
+            pass: btoa(unescape(encodeURIComponent(password))),
+            createdAt: new Date().toISOString(),
+          };
+          users.push(user);
+          writeJson(KEYS.users, users);
+          writeJson(KEYS.session, user.id);
+          this.syncAll();
+          return { ok: true, user };
+        },
+
+        signIn({ identifier, password }) {
+          const users = readJson(KEYS.users, []);
+          const needle = identifier.trim().toLowerCase();
+          const encoded = btoa(unescape(encodeURIComponent(password)));
+          const match = users.find(
+            (u) => (u.email === needle || u.name.toLowerCase() === needle) && u.pass === encoded
+          );
+          if (!match) {
+            return { ok: false, error: 'No matching reader account or passphrase found.' };
+          }
+          writeJson(KEYS.session, match.id);
+          this.syncAll();
+          return { ok: true, user: match };
+        },
+
+        signOut() {
+          writeJson(KEYS.session, null);
+          this.syncAll();
+        },
+
+        getEntityState(entityId) {
+          const seed = hashSeed(entityId);
+          const base = {
+            heart: 12 + (seed % 34),
+            like: 8 + ((seed >> 3) % 29),
+            dislike: seed % 3,
+          };
+          const allReact = readJson(KEYS.reactions, {});
+          const mine = allReact[entityId] || { heart: false, like: false, dislike: false };
+          const allComments = readJson(KEYS.comments, {});
+          const comments = allComments[entityId] || [];
+          return {
+            counts: {
+              heart: base.heart + (mine.heart ? 1 : 0),
+              like: base.like + (mine.like ? 1 : 0),
+              dislike: base.dislike + (mine.dislike ? 1 : 0),
+              comments: comments.length,
+            },
+            mine,
+            comments,
+          };
+        },
+
+        toggleReaction(entityId, type) {
+          const allReact = readJson(KEYS.reactions, {});
+          const cur = allReact[entityId] || { heart: false, like: false, dislike: false };
+          cur[type] = !cur[type];
+          // Like & Dislike are mutually exclusive; Heart is independent
+          if (type === 'like' && cur.like) cur.dislike = false;
+          if (type === 'dislike' && cur.dislike) cur.like = false;
+          allReact[entityId] = cur;
+          writeJson(KEYS.reactions, allReact);
+          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
+            window.babaylanAudio.playOrbChime(type === 'heart');
+          }
+          this.syncAll();
+          return this.getEntityState(entityId);
+        },
+
+        addComment(entityId, body) {
+          const user = this.getUser();
+          if (!user) return { ok: false, error: 'Please register or sign in first.' };
+          const text = body.trim();
+          if (!text) return { ok: false, error: 'Comment cannot be empty.' };
+          const allComments = readJson(KEYS.comments, {});
+          const list = allComments[entityId] || [];
+          list.unshift({
+            id: 'cmt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            userId: user.id,
+            authorName: user.name,
+            authorPath: PATH_NAMES[user.path] || 'Wayfarer',
+            body: text,
+            createdAt: new Date().toISOString(),
+          });
+          allComments[entityId] = list;
+          writeJson(KEYS.comments, allComments);
+          this.syncAll();
+          return { ok: true };
+        },
+
+        deleteComment(entityId, commentId) {
+          const user = this.getUser();
+          if (!user) return;
+          const allComments = readJson(KEYS.comments, {});
+          const list = allComments[entityId] || [];
+          allComments[entityId] = list.filter((c) => !(c.id === commentId && c.userId === user.id));
+          writeJson(KEYS.comments, allComments);
+          this.syncAll();
+        },
+
+        async share(title, customUrl) {
+          const url = customUrl
+            ? new URL(customUrl, window.location.origin).href
+            : window.location.href;
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: `${title} — Babaylan Tales`, url });
+              return;
+            }
+          } catch {}
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast(`Copied share link for "${title}"`);
+          } catch {
+            showToast(url);
+          }
+        },
+
+        openAccountModal(tab) {
+          const modal = document.getElementById('account-modal');
+          if (!modal) return;
+          const user = this.getUser();
+          const tabs = document.getElementById('sm-tabs');
+          const regForm = document.getElementById('sm-register-form');
+          const signForm = document.getElementById('sm-signin-form');
+          const prof = document.getElementById('sm-profile');
+          const heading = document.getElementById('sm-heading');
+
+          if (user) {
+            if (heading) heading.textContent = 'Reader Profile';
+            if (tabs) tabs.hidden = true;
+            if (regForm) regForm.hidden = true;
+            if (signForm) signForm.hidden = true;
+            if (prof) prof.hidden = false;
+            const pPath = document.getElementById('sm-prof-path');
+            const pName = document.getElementById('sm-prof-name');
+            const pEmail = document.getElementById('sm-prof-email');
+            const sReact = document.getElementById('sm-stat-reactions');
+            const sCmt = document.getElementById('sm-stat-comments');
+            if (pPath) pPath.textContent = `Path of the ${PATH_NAMES[user.path] || 'Wayfarer'}`;
+            if (pName) pName.textContent = user.name;
+            if (pEmail) pEmail.textContent = user.email;
+
+            const allReact = readJson(KEYS.reactions, {});
+            let rCount = 0;
+            Object.values(allReact).forEach((m) => {
+              if (m.heart) rCount++;
+              if (m.like) rCount++;
+              if (m.dislike) rCount++;
+            });
+            const allComments = readJson(KEYS.comments, {});
+            let cCount = 0;
+            Object.values(allComments).forEach((arr) => {
+              cCount += arr.filter((c) => c.userId === user.id).length;
+            });
+            if (sReact) sReact.textContent = String(rCount);
+            if (sCmt) sCmt.textContent = String(cCount);
+          } else {
+            const mode = tab === 'signin' ? 'signin' : 'register';
+            if (heading) heading.textContent = mode === 'signin' ? 'Welcome Back, Wayfarer' : 'Join to Comment & React';
+            if (tabs) tabs.hidden = false;
+            if (prof) prof.hidden = true;
+            if (regForm) regForm.hidden = mode !== 'register';
+            if (signForm) signForm.hidden = mode !== 'signin';
+            document.querySelectorAll('.sm-tab').forEach((btn) => {
+              const active = btn.getAttribute('data-auth-tab') === mode;
+              btn.classList.toggle('is-active', active);
+              btn.setAttribute('aria-selected', String(active));
+            });
+          }
+          modal.hidden = false;
+        },
+
+        closeAccountModal() {
+          const modal = document.getElementById('account-modal');
+          if (modal) modal.hidden = true;
+        },
+
+        openCommentsDrawer(entityId, title, shareUrl) {
+          this.activeDrawerEntity = { entityId, title, shareUrl };
+          const wrap = document.getElementById('social-comments-drawer');
+          const elTitle = document.getElementById('sd-title');
+          const elKicker = document.getElementById('sd-kicker');
+          if (elTitle) elTitle.textContent = title;
+          if (elKicker) elKicker.textContent = 'Harbour Discussion';
+          this.renderDrawer();
+          if (wrap) wrap.hidden = false;
+        },
+
+        closeCommentsDrawer() {
+          const wrap = document.getElementById('social-comments-drawer');
+          if (wrap) wrap.hidden = true;
+          this.activeDrawerEntity = null;
+        },
+
+        renderCommentsHtml(entityId) {
+          const user = this.getUser();
+          const { comments } = this.getEntityState(entityId);
+          if (!comments.length) {
+            return '<p class="comment-empty">No notes inscribed yet. Be the first wayfarer to leave a comment.</p>';
+          }
+          return comments
+            .map(function (c) {
+              const canDel = user && user.id === c.userId;
+              return `<article class="comment-item">
+                <div class="comment-meta">
+                  <span class="comment-author">
+                    ${escapeHtml(c.authorName)}
+                    <span class="comment-path-pill">${escapeHtml(c.authorPath)}</span>
+                  </span>
+                  <span>
+                    <span class="comment-time">${formatTime(c.createdAt)}</span>
+                    ${canDel ? `<button type="button" class="comment-delete" data-del-comment="${c.id}" data-del-entity="${escapeHtml(entityId)}">Delete</button>` : ''}
+                  </span>
+                </div>
+                <p class="comment-body">${escapeHtml(c.body)}</p>
+              </article>`;
+            })
+            .join('');
+        },
+
+        renderDrawer() {
+          if (!this.activeDrawerEntity) return;
+          const { entityId, title } = this.activeDrawerEntity;
+          const user = this.getUser();
+          const guest = document.getElementById('sd-guest-cta');
+          const form = document.getElementById('sd-form');
+          const asUser = document.getElementById('sd-as-user');
+          const list = document.getElementById('sd-list');
+          const strip = document.getElementById('sd-social-strip');
+
+          if (guest) guest.hidden = Boolean(user);
+          if (form) form.hidden = !user;
+          if (asUser && user) asUser.textContent = `Posting as ${user.name} (${PATH_NAMES[user.path] || 'Wayfarer'})`;
+          if (list) list.innerHTML = this.renderCommentsHtml(entityId);
+
+          if (strip) {
+            const st = this.getEntityState(entityId);
+            strip.innerHTML = `<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button type="button" class="social-btn social-btn-heart" data-drawer-react="heart" aria-pressed="${st.mine.heart}">♥ ${st.counts.heart}</button>
+              <button type="button" class="social-btn social-btn-like" data-drawer-react="like" aria-pressed="${st.mine.like}">Like · ${st.counts.like}</button>
+              <button type="button" class="social-btn social-btn-dislike" data-drawer-react="dislike" aria-pressed="${st.mine.dislike}">Dislike · ${st.counts.dislike}</button>
+              <button type="button" class="social-btn social-btn-share" data-drawer-share>Share ↗</button>
+            </div>`;
+            strip.querySelectorAll('[data-drawer-react]').forEach((b) => {
+              b.addEventListener('click', () => {
+                this.toggleReaction(entityId, b.getAttribute('data-drawer-react'));
+              });
+            });
+            const sh = strip.querySelector('[data-drawer-share]');
+            if (sh) {
+              sh.addEventListener('click', () => this.share(title, this.activeDrawerEntity.shareUrl));
+            }
+          }
+        },
+
+        syncAll() {
+          const user = this.getUser();
+
+          // Sync HUD Account button
+          const hudAccBtn = document.getElementById('global-account-btn');
+          const hudAccLabel = document.getElementById('account-btn-label');
+          if (hudAccBtn && hudAccLabel) {
+            hudAccLabel.textContent = user ? user.name.split(' ')[0] : 'Sign In';
+            hudAccBtn.setAttribute('data-signed-in', user ? '1' : '0');
+          }
+
+          // Sync every SocialBar on page
+          document.querySelectorAll('[data-social-bar]').forEach((bar) => {
+            const id = bar.getAttribute('data-entity-id');
+            if (!id) return;
+            const st = this.getEntityState(id);
+            ['heart', 'like', 'dislike'].forEach((type) => {
+              const btn = bar.querySelector(`[data-react="${type}"]`);
+              const cnt = bar.querySelector(`[data-count="${type}"]`);
+              if (btn) btn.setAttribute('aria-pressed', String(Boolean(st.mine[type])));
+              if (cnt) cnt.textContent = String(st.counts[type]);
+            });
+            const cCnt = bar.querySelector('[data-count="comments"]');
+            if (cCnt) cCnt.textContent = String(st.counts.comments);
+          });
+
+          // Sync inline CommentSection boxes
+          document.querySelectorAll('[data-inline-comment-box]').forEach((box) => {
+            const id = box.getAttribute('data-entity-id');
+            if (!id) return;
+            const st = this.getEntityState(id);
+            const guest = box.querySelector('[data-cs-guest]');
+            const form = box.querySelector('[data-cs-form]');
+            const badge = box.querySelector('[data-cs-user-badge]');
+            const list = box.querySelector('[data-cs-list]');
+            const pill = box.querySelector('[data-cs-count]');
+            if (guest) guest.hidden = Boolean(user);
+            if (form) form.hidden = !user;
+            if (badge && user) badge.textContent = `Commenting as ${user.name} · ${PATH_NAMES[user.path] || 'Wayfarer'}`;
+            if (pill) pill.textContent = `${st.counts.comments} ${st.counts.comments === 1 ? 'comment' : 'comments'}`;
+            if (list) list.innerHTML = this.renderCommentsHtml(id);
+          });
+
+          // Sync open drawer if any
+          if (this.activeDrawerEntity) this.renderDrawer();
+          window.dispatchEvent(new CustomEvent('babaylan-social-change'));
+        },
+      };
+    }
+
+    function bindSocialDom() {
+      const api = window.babaylanSocial;
+      if (!api) return;
+
+      // Global delegated click bindings (safe across Astro ClientRouter transitions)
+      if (!window.__babaylanSocialDelegated) {
+        window.__babaylanSocialDelegated = true;
+
+        document.addEventListener('click', function (e) {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          // Reaction button on any SocialBar
+          const reactBtn = target.closest('[data-social-bar] [data-react]');
+          if (reactBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const bar = reactBtn.closest('[data-social-bar]');
+            const id = bar && bar.getAttribute('data-entity-id');
+            const type = reactBtn.getAttribute('data-react');
+            if (id && type) api.toggleReaction(id, type);
+            return;
+          }
+
+          // Share button on any SocialBar
+          const shareBtn = target.closest('[data-social-bar] [data-share-btn]');
+          if (shareBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const bar = shareBtn.closest('[data-social-bar]');
+            if (bar) {
+              api.share(bar.getAttribute('data-entity-title') || 'Babaylan Tales', bar.getAttribute('data-share-url'));
+            }
+            return;
+          }
+
+          // Comment button on any SocialBar
+          const cmtBtn = target.closest('[data-social-bar] [data-open-comments]');
+          if (cmtBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const bar = cmtBtn.closest('[data-social-bar]');
+            if (!bar) return;
+            if (bar.getAttribute('data-inline-comments') === '1') {
+              const inline = document.getElementById('inline-comments');
+              if (inline) inline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              return;
+            }
+            api.openCommentsDrawer(
+              bar.getAttribute('data-entity-id'),
+              bar.getAttribute('data-entity-title') || 'Entry',
+              bar.getAttribute('data-share-url') || ''
+            );
+            return;
+          }
+
+          // Delete comment
+          const delBtn = target.closest('[data-del-comment]');
+          if (delBtn) {
+            api.deleteComment(delBtn.getAttribute('data-del-entity'), delBtn.getAttribute('data-del-comment'));
+            return;
+          }
+
+          // Auth modal triggers
+          const authTrigger = target.closest('[data-trigger-auth], #global-account-btn, #sd-open-auth');
+          if (authTrigger) {
+            e.preventDefault();
+            const mode = authTrigger.getAttribute('data-trigger-auth') || 'register';
+            api.openAccountModal(mode);
+            return;
+          }
+
+          // Modal tab switch
+          const tabBtn = target.closest('.sm-tab');
+          if (tabBtn) {
+            api.openAccountModal(tabBtn.getAttribute('data-auth-tab'));
+            return;
+          }
+
+          if (target.closest('#account-modal-close, #account-modal-backdrop')) {
+            api.closeAccountModal();
+            return;
+          }
+
+          if (target.closest('#sd-close, #sd-backdrop')) {
+            api.closeCommentsDrawer();
+            return;
+          }
+
+          if (target.closest('#sm-signout-btn')) {
+            api.signOut();
+            api.closeAccountModal();
+            showToast('Signed out of Reader Ledger');
+            return;
+          }
+        });
+
+        document.addEventListener('submit', function (e) {
+          const form = e.target;
+          if (!(form instanceof HTMLFormElement)) return;
+
+          if (form.id === 'sm-register-form') {
+            e.preventDefault();
+            const err = document.getElementById('sm-reg-error');
+            const res = api.register({
+              name: document.getElementById('reg-name').value,
+              email: document.getElementById('reg-email').value,
+              path: document.getElementById('reg-path').value,
+              password: document.getElementById('reg-pass').value,
+            });
+            if (!res.ok) {
+              if (err) err.textContent = res.error;
+              return;
+            }
+            if (err) err.textContent = '';
+            form.reset();
+            api.closeAccountModal();
+            showToast(`Welcome aboard, ${res.user.name}`);
+            return;
+          }
+
+          if (form.id === 'sm-signin-form') {
+            e.preventDefault();
+            const err = document.getElementById('sm-signin-error');
+            const res = api.signIn({
+              identifier: document.getElementById('signin-email').value,
+              password: document.getElementById('signin-pass').value,
+            });
+            if (!res.ok) {
+              if (err) err.textContent = res.error;
+              return;
+            }
+            if (err) err.textContent = '';
+            form.reset();
+            api.closeAccountModal();
+            showToast(`Welcome back, ${res.user.name}`);
+            return;
+          }
+
+          if (form.id === 'sd-form' && api.activeDrawerEntity) {
+            e.preventDefault();
+            const ta = document.getElementById('sd-textarea');
+            const res = api.addComment(api.activeDrawerEntity.entityId, ta ? ta.value : '');
+            if (res.ok && ta) {
+              ta.value = '';
+              showToast('Comment posted');
+            }
+            return;
+          }
+
+          if (form.matches('[data-cs-form]')) {
+            e.preventDefault();
+            const box = form.closest('[data-inline-comment-box]');
+            const ta = form.querySelector('textarea');
+            const id = box && box.getAttribute('data-entity-id');
+            if (id && ta) {
+              const res = api.addComment(id, ta.value);
+              if (res.ok) {
+                ta.value = '';
+                showToast('Comment posted');
+              }
+            }
+          }
+        });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            api.closeAccountModal();
+            api.closeCommentsDrawer();
+          }
+        });
+      }
+
+      api.syncAll();
+    }
+
+    if (!window.__socialRuntimeBound) {
+      window.__socialRuntimeBound = true;
+      document.addEventListener('astro:page-load', bindSocialDom);
+    }
+    bindSocialDom();
+  })();
+</script>

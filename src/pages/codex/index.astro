@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { paths, glossary } from '../../lib/canon';
-import spirits from '../../data/canon/spirits.json';
+import SocialBar from '../../components/social/SocialBar.astro';
+import { paths, glossary, spirits } from '../../lib/canon';
 ---
 
 <BaseLayout
@@ -49,6 +49,13 @@ import spirits from '../../data/canon/spirits.json';
               </div>
             </div>
             <div class="path-vol">{cls.volume}</div>
+            <SocialBar
+              entityId={cls.id}
+              entityType="path"
+              title={`${cls.name} (${cls.english})`}
+              shareUrl="/codex#paths"
+              compact
+            />
           </article>
         ))}
       </div>
@@ -104,6 +111,13 @@ import spirits from '../../data/canon/spirits.json';
             </div>
 
             <p class="spirit-heritage">{sp.heritage}</p>
+            <SocialBar
+              entityId={sp.id}
+              entityType="spirit"
+              title={sp.name}
+              shareUrl={`/library#entry=${encodeURIComponent(sp.id)}`}
+              compact
+            />
           </article>
         ))}
       </div>

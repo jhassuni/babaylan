@@ -1,0 +1,74 @@
+[
+  {
+    "id": "event:last-moon",
+    "slug": "eclipse-of-the-seventh-moon",
+    "name": "The Pukaw — Eclipse of the Seventh Moon",
+    "kind": "Eclipse Rite",
+    "regionId": "region:maharlika",
+    "regionName": "Maharlika",
+    "season": "Eclipse Night",
+    "veilOnly": false,
+    "summary": "When the seventh moon dims above Lake Ranaw, every coast beats gongs, pots, kulintang, and the six Pukaw drum towers in unison so Bakunawa turns back from Langit.",
+    "loreNote": "In Nusantara, an eclipse is never watched in silence—the sea and sky remember who answers the seventh beat."
+  },
+  {
+    "id": "event:nyale-shoals",
+    "slug": "nyale-shoals-lantern-night",
+    "name": "Nyale Shoals Lantern Night",
+    "kind": "Sea Phenomenon",
+    "regionId": "region:sea-road",
+    "regionName": "The Sea Road",
+    "season": "Once Each Lunar Cycle",
+    "veilOnly": false,
+    "summary": "Once a month the reefs of Nyale Shoals glow emerald-gold as sea-worms rise to the surface. Villagers wade out with woven lamps while the distant lanterns of the Drowned Fleet trace safe water.",
+    "loreNote": "Inspired by Lombok's Bau Nyale harvest festival and Visayan soul-boat traditions."
+  },
+  {
+    "id": "event:labuhan-tide",
+    "slug": "labuhan-spring-tide",
+    "name": "The Labuhan Spring Tide",
+    "kind": "Coastal Offering",
+    "regionId": "region:nusa-kawa",
+    "regionName": "Nusa Kawa",
+    "season": "Spring Tide",
+    "veilOnly": false,
+    "summary": "On Pantai Hitam, villagers weave trays of jasmine, turmeric rice, and folded bark-cloth and float them outward on the black surf—honouring the Southern Sea Queen while stowing every thread of green.",
+    "loreNote": "Draws on Javanese south-coast labuhan ceremonies and coastal pantang larang customs."
+  },
+  {
+    "id": "event:bunian-dusk-market",
+    "slug": "bunian-dusk-market",
+    "name": "The Dusk Market of the Orang Bunian",
+    "kind": "Veiled Gathering",
+    "regionId": "region:suwarna-wipa",
+    "regionName": "Suwarna Wipa",
+    "season": "Low-Tide Mangrove Fog",
+    "veilOnly": true,
+    "summary": "When evening mist settles over Kota Emas's mangroves, lanterns flicker along waterways not inked on any mortal chart—where the Hidden Folk barter rare spices, star-charts, and exact promises.",
+    "loreNote": "Every bargain made beneath the mangrove lanterns requires two witnesses and a spoken price."
+  },
+  {
+    "id": "event:thousand-shrines",
+    "slug": "night-of-a-thousand-shrines",
+    "name": "The Night of a Thousand Shrines",
+    "kind": "Mythic Omen",
+    "regionId": "region:nusa-kawa",
+    "regionName": "Nusa Kawa",
+    "season": "Ash-Wind Solstice",
+    "veilOnly": true,
+    "summary": "Across the volcanic plain beneath Gunung Perahu, unseen builders stack carved basalt temples between dusk and first cockcrow—vanishing if a false dawn breaks early.",
+    "loreNote": "Echoes the Central Javanese legend of Roro Jonggrang and Prambanan's overnight temples."
+  },
+  {
+    "id": "event:nabalu-harvest",
+    "slug": "nabalu-harvest-descent",
+    "name": "The Nabalu Harvest Descent",
+    "kind": "Sacred Festival",
+    "regionId": "region:segara-raya",
+    "regionName": "Segara Raya",
+    "season": "Post-Monsoon Harvest",
+    "veilOnly": false,
+    "summary": "When the rice-wine jars open in the uplands of Segara Raya, ancestral spirits descend softly from the granite peak of Gunung Nabalu to bless the longhouses and hear the year's ballads.",
+    "loreNote": "Honors Bornean harvest festivals (Kaamatan / Gawai) and reverence for ancestral summits."
+  }
+]

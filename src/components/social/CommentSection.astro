@@ -1,0 +1,271 @@
+---
+interface Props {
+  entityId: string;
+  entityType: string;
+  title: string;
+}
+
+const { entityId, entityType, title } = Astro.props;
+---
+
+<section
+  class="comment-section card"
+  id="inline-comments"
+  data-inline-comment-box
+  data-entity-id={entityId}
+  data-entity-type={entityType}
+  data-entity-title={title}
+>
+  <div class="cs-head">
+    <div>
+      <span class="eyebrow">Harbour Voices · Reader Discussion</span>
+      <h3>Comments &amp; Notes</h3>
+    </div>
+    <span class="cs-count-pill" data-cs-count>0 comments</span>
+  </div>
+
+  <!-- Signed-out prompt -->
+  <div class="cs-guest-bar" data-cs-guest>
+    <p>
+      Join the Nusantara reader ledger to share theories, notes, and reactions on <strong>{title}</strong>.
+    </p>
+    <div class="cs-guest-actions">
+      <button type="button" class="btn btn-primary" data-trigger-auth="register">Register to Comment</button>
+      <button type="button" class="btn btn-secondary" data-trigger-auth="signin">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Signed-in composer -->
+  <form class="cs-form" data-cs-form hidden>
+    <div class="cs-user-row">
+      <span class="cs-user-badge" data-cs-user-badge>Reader</span>
+      <button type="button" class="cs-switch-btn" data-trigger-auth="account">Account</button>
+    </div>
+    <label class="sr-only" for={`comment-input-${entityId}`}>Add a comment</label>
+    <textarea
+      id={`comment-input-${entityId}`}
+      rows="3"
+      maxlength="2000"
+      placeholder={`Leave a note or reflection on ${title}...`}
+      required
+    ></textarea>
+    <div class="cs-form-foot">
+      <span class="cs-hint">Respectful discussion · spoiler-friendly</span>
+      <button type="submit" class="btn btn-primary">Post Comment</button>
+    </div>
+  </form>
+
+  <!-- Rendered comments list -->
+  <div class="cs-list" data-cs-list></div>
+</section>
+
+<style>
+  .comment-section {
+    margin-top: 2.5rem;
+    padding: clamp(1.5rem, 3.5vw, 2.35rem);
+  }
+
+  .cs-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cs-count-pill {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-subtle);
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+  }
+
+  .cs-guest-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    margin-bottom: 1.5rem;
+  }
+
+  .cs-guest-bar p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    max-width: 48ch;
+  }
+
+  .cs-guest-actions {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .cs-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .cs-form[hidden],
+  .cs-guest-bar[hidden] {
+    display: none;
+  }
+
+  .cs-user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cs-user-badge {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .cs-switch-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-subtle);
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .cs-switch-btn:hover {
+    color: var(--ink);
+  }
+
+  .cs-form textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .cs-form textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .cs-form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .cs-hint {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+
+  .cs-list {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .cs-list :global(.comment-item) {
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+  }
+
+  .cs-list :global(.comment-meta) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+  }
+
+  .cs-list :global(.comment-author) {
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .cs-list :global(.comment-path-pill) {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.16rem 0.46rem;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    color: var(--accent-warm);
+  }
+
+  .cs-list :global(.comment-time) {
+    color: var(--ink-subtle);
+    font-size: 0.72rem;
+  }
+
+  .cs-list :global(.comment-body) {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.58;
+    color: var(--ink-muted);
+    white-space: pre-wrap;
+  }
+
+  .cs-list :global(.comment-delete) {
+    background: transparent;
+    border: none;
+    color: var(--ink-subtle);
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    margin-left: 0.5rem;
+    cursor: pointer;
+  }
+
+  .cs-list :global(.comment-delete:hover) {
+    color: #d94352;
+  }
+
+  .cs-list :global(.comment-empty) {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+    font-style: italic;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+</style>

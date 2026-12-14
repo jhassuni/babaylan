@@ -1,6 +1,6 @@
 ---
 interface Props {
-  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex';
+  activeNav?: 'home' | 'atlas' | 'library' | 'tales' | 'novels' | 'codex';
   overHero?: boolean;
 }
 
@@ -12,7 +12,7 @@ const realms = [
     href: '/',
     short: 'Portal',
     title: 'Sanctuary & Descent',
-    subtitle: 'Kampung Sinag · The Bridge of Blood & Spirit',
+    subtitle: 'Kampung Sinag · Blood & Spirit',
     note: 'Begin at sunlit turquoise shores and descend along the beringin roots into the Ilalim.',
     image: '/images/hero-surface.jpg',
   },
@@ -24,6 +24,15 @@ const realms = [
     subtitle: 'Five Regions · Monsoon Lanes & Deep Thresholds',
     note: 'Explore the five realms of the archipelago, uncover each region’s history, and lift the veil to reveal hidden sanctuaries.',
     image: '/images/nusantara-atlas.jpg',
+  },
+  {
+    id: 'library',
+    href: '/library',
+    short: 'Library',
+    title: 'Nusantara Library',
+    subtitle: 'Places · Sanctuaries · Spirits · Events · Chronicles · Relics',
+    note: 'Browse, search, love, and discuss every catalogued place, sanctuary, spirit, event, tale, and heirloom across the living archive.',
+    image: '/images/realm-atlas.jpg',
   },
   {
     id: 'tales',
@@ -48,8 +57,8 @@ const realms = [
     href: '/codex',
     short: 'Codex',
     title: 'The Living Codex',
-    subtitle: 'Six Paths · Artisanal Arsenal · Glossed Glossary',
-    note: 'Explore the six ancient paths, forged keris blades, and searchable archipelago vocabulary.',
+    subtitle: 'Six Paths · Spirits of Nusantara · Glossary',
+    note: 'Explore the six ancient paths, dual-sight spirits, and searchable archipelago vocabulary.',
     image: '/images/realm-codex.jpg',
   },
 ] as const;
@@ -101,6 +110,21 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
     </button>
 
     <button
+      id="global-account-btn"
+      type="button"
+      class="hud-pill hud-account-btn"
+      data-signed-in="0"
+      aria-label="Reader Account & Registration"
+      title="Register or sign in to comment and save reactions"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span id="account-btn-label">Sign In</span>
+    </button>
+
+    <button
       id="compass-open-btn"
       type="button"
       class="hud-pill hud-compass-btn"
@@ -112,7 +136,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
         <circle cx="12" cy="12" r="9"></circle>
         <polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6" fill="currentColor"></polygon>
       </svg>
-      <span>Compass</span>
+      <span class="compass-label">Compass</span>
     </button>
   </div>
 </div>
@@ -635,9 +659,26 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
       display: none;
     }
 
-    .audio-label {
+    .audio-label,
+    .compass-label {
       display: none;
     }
+  }
+
+  .hud-account-btn[data-signed-in='1'] {
+    border-color: rgba(240, 188, 104, 0.65);
+  }
+
+  .hud-account-btn[data-signed-in='1'] svg {
+    color: #f0bc68;
+  }
+
+  :global(:root[data-sight='babaylan']) .hud-account-btn[data-signed-in='1'] {
+    border-color: rgba(98, 232, 224, 0.65);
+  }
+
+  :global(:root[data-sight='babaylan']) .hud-account-btn[data-signed-in='1'] svg {
+    color: #62e8e0;
   }
 
   .hud-audio-btn .audio-icon-on {

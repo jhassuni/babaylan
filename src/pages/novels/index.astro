@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import CommentSection from '../../components/social/CommentSection.astro';
 import { novels, getRegion } from '../../lib/canon';
 
 const vol1 = novels.volumes[0];
@@ -52,6 +54,13 @@ const upcoming = novels.volumes.slice(1);
             </a>
             <a href="/#newsletter" class="btn btn-warm">Get Launch &amp; Kindle Alert</a>
           </div>
+          <SocialBar
+            entityId="novel:vol-1"
+            entityType="novel"
+            title={`Vol. 1: ${vol1.title}`}
+            shareUrl="/novels#vol-1"
+            inlineComments
+          />
         </div>
       </div>
 
@@ -121,12 +130,25 @@ const upcoming = novels.volumes.slice(1);
               <span>{vol.className}</span>
             </div>
             <h3>{vol.title}</h3>
-            <p style="color:var(--ink-muted);font-size:0.94rem;margin-top:0.6rem;margin-bottom:0;">
+            <p style="color:var(--ink-muted);font-size:0.94rem;margin-top:0.6rem;margin-bottom:0;flex:1;">
               {vol.logline}
             </p>
+            <SocialBar
+              entityId={`novel:vol-${vol.number}`}
+              entityType="novel"
+              title={`Vol. ${vol.number}: ${vol.title}`}
+              shareUrl="/novels"
+              compact
+            />
           </article>
         ))}
       </div>
+
+      <CommentSection
+        entityId="novel:vol-1"
+        entityType="novel"
+        title={`Vol. 1: ${vol1.title}`}
+      />
     </div>
   </section>
 </BaseLayout>
@@ -222,6 +244,8 @@ const upcoming = novels.volumes.slice(1);
 
   .vol-card {
     padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
   }
 
   @media (max-width: 900px) {

@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import CommentSection from '../../components/social/CommentSection.astro';
 import {
   regions,
   getPlacesInRegion,
@@ -52,6 +54,16 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
           ))}
         </div>
       )}
+
+      <div style="max-width:640px;">
+        <SocialBar
+          entityId={region.id}
+          entityType="region"
+          title={region.name}
+          shareUrl={`/atlas/${region.slug}`}
+          inlineComments
+        />
+      </div>
     </div>
   </section>
 
@@ -78,6 +90,13 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
                   <p>{p.gameEra}</p>
                 </div>
               </div>
+              <SocialBar
+                entityId={p.id}
+                entityType="place"
+                title={p.name}
+                shareUrl={`/library#entry=${encodeURIComponent(p.id)}`}
+                compact
+              />
             </article>
           ))}
         </div>
@@ -94,11 +113,24 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
                   </div>
                   <h3>{d.name}</h3>
                   <p style="color:var(--ink-muted);margin-top:0.5rem;">{d.summary}</p>
+                  <SocialBar
+                    entityId={d.id}
+                    entityType="dungeon"
+                    title={d.name}
+                    shareUrl={`/library#entry=${encodeURIComponent(d.id)}`}
+                    compact
+                  />
                 </article>
               ))}
             </div>
           </div>
         )}
+
+        <CommentSection
+          entityId={region.id}
+          entityType="region"
+          title={region.name}
+        />
       </div>
 
       <aside class="dossier-sidebar">
