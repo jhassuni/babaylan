@@ -9,6 +9,7 @@ import {
   spirits,
   events,
   items,
+  people,
   getRegion,
 } from '../../lib/canon';
 
@@ -16,7 +17,7 @@ const allTales = await getCollection('tales');
 
 interface LibraryEntry {
   id: string;
-  category: 'place' | 'dungeon' | 'spirit' | 'event' | 'tale' | 'item';
+  category: 'person' | 'place' | 'dungeon' | 'spirit' | 'event' | 'tale' | 'item';
   categoryLabel: string;
   title: string;
   meta: string;
@@ -48,6 +49,24 @@ const entries: LibraryEntry[] = [
       veilOnly: false,
       href: `/tales/${t.id}`,
       hrefLabel: 'Read Chronicle →',
+      order: order++,
+    };
+  }),
+  ...people.map((pe) => {
+    const region = getRegion(pe.regionId);
+    return {
+      id: pe.id,
+      category: 'person' as const,
+      categoryLabel: 'People',
+      title: pe.name,
+      meta: `${pe.epithet} · ${pe.pathName}`,
+      regionName: pe.regionName,
+      regionSlug: region?.slug ?? 'all',
+      summary: pe.summary,
+      note: pe.loreNote,
+      veilOnly: Boolean(pe.veilOnly),
+      href: region ? `/atlas/${region.slug}` : '/codex',
+      hrefLabel: 'Homeland Shore →',
       order: order++,
     };
   }),
@@ -143,6 +162,7 @@ const entries: LibraryEntry[] = [
 
 const categories = [
   { id: 'all', label: 'All Archive', count: entries.length },
+  { id: 'person', label: 'People', count: people.length },
   { id: 'place', label: 'Places', count: places.length },
   { id: 'dungeon', label: 'Sanctuaries', count: dungeons.length },
   { id: 'spirit', label: 'Spirits & Beasts', count: spirits.length },
@@ -154,7 +174,7 @@ const categories = [
 
 <BaseLayout
   title="Nusantara Library"
-  description="The living archive of Nusantara: search, react, and discuss Places, Sanctuaries, Spirits & Beasts, Events, Chronicles, and Relics."
+  description="The living archive of Nusantara: search, react, and discuss People, Places, Sanctuaries, Spirits & Beasts, Events, Chronicles, and Relics."
   activeNav="library"
 >
   <section class="lib-hero">
@@ -166,11 +186,11 @@ const categories = [
               <span class="live-dot" aria-hidden="true"></span>
               Living Nusantara Archive
             </span>
-            <span class="lib-pill-count">{entries.length} Catalogued Entries · 6 Collections</span>
+            <span class="lib-pill-count" id="lib-total-badge">{entries.length} Catalogued Entries · 7 Collections</span>
           </div>
           <h1>The Nusantara Library</h1>
           <p class="lead lib-lead">
-            Every harbour, hidden Ilalim sanctuary, spirit, coastal omen, chronicle, and named relic gathered into one living ledger. Heart your favorites, share entries, or join the reader ledger to leave theories and notes on any record.
+            Every figure, harbour, hidden Ilalim sanctuary, spirit, coastal omen, chronicle, and named relic gathered into one living ledger. Heart your favorites, share entries, or join the reader ledger to leave theories and notes on any record.
           </p>
         </div>
 
@@ -872,8 +892,94 @@ const categories = [
         }
       }
 
-      // Hydrate any R2-uploaded artwork for Library entries
-      async function hydrateLibraryMedia() {
+      // Hydrate any R2-uploaded artwork AND live Backoffice-published D1 entries
+      async function hydrateLiveCatalogAndMedia() {
+        const esc = (s) =>
+          String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        try {
+          const catRes = await fetch('/api/catalog', { credentials: 'same-origin' });
+          const ct = catRes.headers.get('content-type') || '';
+          if (catRes.ok && ct.includes('application/json')) {
+            const data = await catRes.json();
+            const d1Entries = (data && data.entries) || [];
+            let added = 0;
+
+            d1Entries.forEach(function (entry) {
+              if (!entry || !entry.id) return;
+              if (allCards.some((c) => c.dataset.entryId === entry.id)) return;
+              const art = document.createElement('article');
+              art.className = `card lib-card lib-cat-${entry.category}`;
+              art.id = `card-${entry.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+              art.setAttribute('data-lib-card', '');
+              art.dataset.entryId = entry.id;
+              art.dataset.entryTitle = entry.title;
+              art.dataset.cat = entry.category;
+              art.dataset.region = entry.regionSlug || 'all';
+              art.dataset.veil = entry.veilOnly ? 'spirit' : 'blood';
+              art.dataset.order = String(-1 - added);
+              art.dataset.search = `${entry.title} ${entry.categoryLabel} ${entry.meta} ${entry.regionName} ${entry.summary} ${entry.note || ''}`.toLowerCase();
+
+              art.innerHTML = `
+                <div class="lib-card-media" data-media-slot ${entry.coverUrl ? '' : 'hidden'}>
+                  ${entry.coverUrl ? `<img src="${esc(entry.coverUrl)}" alt="${esc(entry.title)}" loading="lazy" />` : ''}
+                </div>
+                <div class="lib-card-top">
+                  <div class="lib-card-badges">
+                    <span class="lib-cat-pill cat-${esc(entry.category)}">${esc(entry.categoryLabel)}</span>
+                    <span class="lib-region-pill">${esc(entry.regionName || 'Nusantara')}</span>
+                    ${entry.veilOnly ? '<span class="lib-veil-pill">Veiled</span>' : ''}
+                  </div>
+                  <span class="lib-card-meta">${esc(entry.meta || '')}</span>
+                </div>
+                <div class="lib-card-body">
+                  <h2>${entry.href ? `<a href="${esc(entry.href)}">${esc(entry.title)}</a>` : esc(entry.title)}</h2>
+                  <p class="lib-card-summary">${esc(entry.summary)}</p>
+                  ${entry.note ? `<p class="lib-card-note">${esc(entry.note)}</p>` : ''}
+                </div>
+                <div class="lib-card-footer">
+                  ${entry.href ? `<a href="${esc(entry.href)}" class="lib-card-link">${esc(entry.hrefLabel || 'Inspect →')}</a>` : ''}
+                  <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(entry.id)}" data-entity-type="${esc(entry.category)}" data-entity-title="${esc(entry.title)}" data-share-url="/library#entry=${encodeURIComponent(entry.id)}" data-inline-comments="0">
+                    <div class="social-reactions">
+                      <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" title="Heart">♥ <span class="social-count" data-count="heart">0</span></button>
+                      <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" title="Like">Like <span class="social-count" data-count="like">0</span></button>
+                      <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" title="Dislike">Dislike <span class="social-count" data-count="dislike">0</span></button>
+                    </div>
+                    <div class="social-actions">
+                      <button type="button" class="social-btn social-btn-comment" data-open-comments title="Comments">💬 <span class="social-count" data-count="comments">0</span></button>
+                      <button type="button" class="social-btn social-btn-share" data-share-btn title="Share">↗</button>
+                    </div>
+                  </div>
+                </div>`;
+              grid.prepend(art);
+              allCards.unshift(art);
+              added++;
+            });
+
+            if (added > 0) {
+              // Refresh tab counts & hero total badge
+              const countsByCat = {};
+              allCards.forEach((c) => {
+                const cat = c.dataset.cat || '';
+                countsByCat[cat] = (countsByCat[cat] || 0) + 1;
+              });
+              tabs.forEach((t) => {
+                const cat = t.getAttribute('data-lib-cat');
+                const badge = t.querySelector('.lib-tab-count');
+                if (badge) badge.textContent = String(cat === 'all' ? allCards.length : countsByCat[cat] || 0);
+              });
+              const totalBadge = document.getElementById('lib-total-badge');
+              if (totalBadge) totalBadge.textContent = `${allCards.length} Catalogued Entries · 7 Collections`;
+              applyFilters();
+              if (window.babaylanSocial) window.babaylanSocial.hydratePage();
+            }
+          }
+        } catch {}
+
         try {
           const res = await fetch('/api/media', { credentials: 'same-origin' });
           const ct = res.headers.get('content-type') || '';
@@ -887,7 +993,7 @@ const categories = [
             const card = allCards.find((c) => c.dataset.entryId === a.entityId);
             if (!card) return;
             const slot = card.querySelector('[data-media-slot]');
-            if (!slot) return;
+            if (!slot || !slot.hidden) return;
             seen.add(a.entityId);
             const img = document.createElement('img');
             img.src = a.url;
@@ -900,7 +1006,7 @@ const categories = [
         } catch {}
       }
 
-      hydrateLibraryMedia();
+      hydrateLiveCatalogAndMedia();
       setTimeout(checkDeepLink, 180);
     }
 

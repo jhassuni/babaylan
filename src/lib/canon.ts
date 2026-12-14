@@ -7,6 +7,7 @@ import novelsData from '../data/canon/novels.json';
 import spiritsData from '../data/canon/spirits.json';
 import eventsData from '../data/canon/events.json';
 import itemsData from '../data/canon/items.json';
+import peopleData from '../data/canon/people.json';
 
 export type Region = (typeof regionsData)[number];
 export type Place = (typeof placesData)[number];
@@ -16,6 +17,7 @@ export type GlossaryEntry = (typeof glossaryData)[number];
 export type Spirit = (typeof spiritsData)[number];
 export type WorldEvent = (typeof eventsData)[number];
 export type RelicItem = (typeof itemsData)[number];
+export type Person = (typeof peopleData)[number];
 
 export const regions = regionsData;
 export const places = placesData;
@@ -26,6 +28,7 @@ export const novels = novelsData;
 export const spirits = spiritsData;
 export const events = eventsData;
 export const items = itemsData;
+export const people = peopleData;
 
 export const regionById = new Map(regions.map((r) => [r.id, r]));
 export const placeById = new Map(places.map((p) => [p.id, p]));

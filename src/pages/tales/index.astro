@@ -217,6 +217,61 @@ const allTales = await getCollection('tales');
           if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
         });
       });
+
+      // Hydrate any Chronicles published via /admin Backoffice
+      fetch('/api/catalog', { credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data || !Array.isArray(data.entries)) return;
+          const existingIds = new Set(
+            Array.from(grid.querySelectorAll('[data-social-bar]')).map((el) => el.getAttribute('data-entity-id'))
+          );
+          const d1Tales = data.entries.filter((e) => e.category === 'tale' && !existingIds.has(e.id));
+          if (!d1Tales.length) return;
+          const esc = (s) =>
+            String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+          d1Tales.forEach((t) => {
+            const art = document.createElement('article');
+            art.className = 'card card-interactive tale-card';
+            art.setAttribute('data-regions', t.regionId || '');
+            art.innerHTML = `
+              ${
+                t.coverUrl
+                  ? `<a href="${esc(t.href)}" class="tale-card-img"><img src="${esc(t.coverUrl)}" alt="${esc(t.title)}" loading="lazy" /></a>`
+                  : ''
+              }
+              <div class="tale-card-body">
+                <div class="meta-row" style="margin-bottom:0.65rem;">
+                  <span class="tag tag-warm">${esc(t.regionName || 'Nusantara')}</span>
+                  <span class="tag">New Chronicle</span>
+                </div>
+                <h2><a href="${esc(t.href)}">${esc(t.title)}</a></h2>
+                <p class="tale-excerpt">${esc(t.summary)}</p>
+                <div class="tale-foot">
+                  <span>${esc(t.meta || 'Chronicle')}</span>
+                  <a href="${esc(t.href)}" class="read-link">Read Tale →</a>
+                </div>
+                <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(t.id)}" data-entity-type="tale" data-entity-title="${esc(t.title)}" data-share-url="${esc(t.href)}" data-inline-comments="0">
+                  <div class="social-reactions">
+                    <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" title="Heart">♥ <span class="social-count" data-count="heart">0</span></button>
+                    <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" title="Like">Like <span class="social-count" data-count="like">0</span></button>
+                    <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" title="Dislike">Dislike <span class="social-count" data-count="dislike">0</span></button>
+                  </div>
+                  <div class="social-actions">
+                    <button type="button" class="social-btn social-btn-comment" data-open-comments title="Comments">💬 <span class="social-count" data-count="comments">0</span></button>
+                    <button type="button" class="social-btn social-btn-share" data-share-btn title="Share">↗</button>
+                  </div>
+                </div>
+              </div>`;
+            grid.prepend(art);
+          });
+          if (window.babaylanSocial) window.babaylanSocial.hydratePage();
+        })
+        .catch(() => {});
     }
 
     if (!window.__talesFilterBound) {

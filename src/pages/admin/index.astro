@@ -1,0 +1,1861 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { regions } from '../../lib/canon';
+
+const pathOptions = [
+  { slug: 'nakhoda', label: 'Nakhoda (Seafarer)' },
+  { slug: 'pahlawan', label: 'Pahlawan (Warrior)' },
+  { slug: 'dukun', label: 'Dukun (Sorcerer)' },
+  { slug: 'pandai', label: 'Pandai (Smith)' },
+  { slug: 'pemburu', label: 'Pemburu (Hunter)' },
+  { slug: 'raja', label: 'Raja (Sovereign)' },
+];
+---
+
+<BaseLayout
+  title="Sanctuary Backoffice"
+  description="Lorekeeper Backoffice for Babaylan: Blood & Spirit — publish stories, manage world entries, R2 media, invites, and reader moderation."
+  activeNav="library"
+>
+  <section class="bo-wrap">
+    <div class="container">
+      <!-- TOP BANNER -->
+      <div class="bo-head card">
+        <div>
+          <span class="eyebrow">Sanctuary Backoffice · World &amp; Reader Control</span>
+          <h1>Lorekeeper Command</h1>
+          <p class="bo-sub" id="bo-subtitle">
+            Publish new Chronicles, register People, Places, Sanctuaries, Spirits, Events &amp; Relics, manage R2 artwork, and control reader access.
+          </p>
+        </div>
+        <div class="bo-head-meta">
+          <span class="bo-pill" id="bo-role-pill">Checking access…</span>
+          <span class="bo-pill" id="bo-reg-pill">Registration: …</span>
+          <a href="/library" class="btn btn-secondary">View Live Library ↗</a>
+        </div>
+      </div>
+
+      <!-- INVITE BANNER (shown when ?invite=... is in URL) -->
+      <div class="card bo-invite-banner" id="bo-invite-banner" hidden>
+        <div>
+          <span class="eyebrow">Sanctuary Invitation</span>
+          <h2 id="bo-invite-title">You have been invited to join Babaylan Backoffice</h2>
+          <p id="bo-invite-desc" style="color:var(--ink-muted);margin:0.4rem 0 0;"></p>
+        </div>
+        <div id="bo-invite-actions"></div>
+      </div>
+
+      <!-- GATE 1: NOT SIGNED IN -->
+      <div class="card bo-gate" id="bo-gate-guest" hidden>
+        <div class="bo-gate-copy">
+          <h2>Sign In to Enter the Backoffice</h2>
+          <p>
+            Sign in with your Sanctuary Admin or invited Lorekeeper account. If you are setting up the portal for the first time, create your account first and then claim Admin on this page.
+          </p>
+        </div>
+        <div class="bo-gate-btns">
+          <button type="button" class="btn btn-primary" data-trigger-auth="signin">Sign In</button>
+          <button type="button" class="btn btn-secondary" data-trigger-auth="register">Create Account</button>
+        </div>
+      </div>
+
+      <!-- GATE 2: FIRST-TIME ADMIN CLAIM (only visible when 0 admins exist in D1) -->
+      <div class="card bo-gate bo-gate-claim" id="bo-gate-claim" hidden>
+        <div class="bo-gate-copy">
+          <span class="eyebrow">One-Time Setup · Zero Admins Registered Yet</span>
+          <h2>Claim Sanctuary Admin Ownership</h2>
+          <p>
+            No Admin account exists in your database yet. Click below to promote your signed-in account to <strong>Admin</strong>. Once claimed, this one-time setup door locks permanently so only you can invite or promote others.
+          </p>
+        </div>
+        <div class="bo-gate-btns">
+          <button type="button" class="btn btn-warm" id="bo-claim-btn">Claim Sanctuary Admin</button>
+        </div>
+      </div>
+
+      <!-- GATE 3: READER WITHOUT ADMIN/EDITOR ROLE -->
+      <div class="card bo-gate" id="bo-gate-restricted" hidden>
+        <div class="bo-gate-copy">
+          <span class="eyebrow">Restricted Area</span>
+          <h2>Backoffice Is for Admins &amp; Invited Lorekeepers</h2>
+          <p>
+            Your account is currently a <strong>Reader</strong> account (you can react and comment across Nusantara). Have an invite code from the Sanctuary Admin? Redeem it below to unlock collaborator tools.
+          </p>
+        </div>
+        <form class="bo-redeem-form" id="bo-redeem-form">
+          <input id="bo-redeem-input" type="text" placeholder="BBL-XXXX-XXXX" required />
+          <button type="submit" class="btn btn-primary">Redeem Invite</button>
+        </form>
+      </div>
+
+      <!-- MAIN 5-TAB BACKOFFICE WORKSPACE (ADMIN & EDITOR) -->
+      <div id="bo-workspace" hidden>
+        <nav class="bo-tabs" role="tablist" aria-label="Backoffice Sections">
+          <button type="button" class="bo-tab is-active" data-bo-tab="overview" role="tab" aria-selected="true">Overview</button>
+          <button type="button" class="bo-tab" data-bo-tab="stories" role="tab" aria-selected="false">Stories &amp; Chronicles</button>
+          <button type="button" class="bo-tab" data-bo-tab="archive" role="tab" aria-selected="false">World Archive CMS</button>
+          <button type="button" class="bo-tab" data-bo-tab="media" role="tab" aria-selected="false">Media Vault (R2)</button>
+          <button type="button" class="bo-tab" data-bo-tab="access" role="tab" aria-selected="false" id="bo-tab-access-btn">Users, Invites &amp; Control</button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section class="bo-panel" data-bo-panel="overview">
+          <div class="bo-stats-grid" id="bo-stats-grid"></div>
+
+          <div class="bo-quick-row">
+            <button type="button" class="btn btn-primary" data-jump-tab="stories">+ Write New Story</button>
+            <button type="button" class="btn btn-secondary" data-jump-tab="archive">+ Register World Entry</button>
+            <button type="button" class="btn btn-secondary" data-jump-tab="media">Upload R2 Artwork</button>
+            <button type="button" class="btn btn-warm" data-jump-tab="access" id="bo-quick-invite-btn">Manage Invites &amp; Access</button>
+          </div>
+
+          <div class="card bo-section-card">
+            <div class="bo-card-head">
+              <div>
+                <h3>Recent Reader Comments</h3>
+                <span class="bo-muted">Live moderation stream across all Chronicles, Places, People, and Library entries.</span>
+              </div>
+              <button type="button" class="btn btn-secondary" id="bo-refresh-comments">Refresh</button>
+            </div>
+            <div class="bo-comments-feed" id="bo-comments-feed"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: STORIES & CHRONICLES PUBLISHER -->
+        <section class="bo-panel" data-bo-panel="stories" hidden>
+          <div class="bo-split">
+            <div class="card bo-list-pane">
+              <div class="bo-card-head">
+                <h3>Published &amp; Draft Stories</h3>
+                <button type="button" class="btn btn-primary" id="bo-new-story-btn">+ New Story</button>
+              </div>
+              <div class="bo-entry-list" id="bo-stories-list"></div>
+            </div>
+
+            <form class="card bo-editor-pane" id="bo-story-form">
+              <div class="bo-card-head">
+                <h3 id="bo-story-form-title">Compose Chronicle</h3>
+                <span class="bo-muted" id="bo-story-editing-id">New entry</span>
+              </div>
+
+              <input type="hidden" id="st-id" />
+              <div class="bo-form-grid">
+                <div class="bo-field bo-span-2">
+                  <label for="st-title">Story Title</label>
+                  <input id="st-title" type="text" required placeholder="e.g. The Lanterns of Nyale Shoals" />
+                </div>
+                <div class="bo-field bo-span-2">
+                  <label for="st-subtitle">Subtitle</label>
+                  <input id="st-subtitle" type="text" placeholder="Optional evocative line beneath the title" />
+                </div>
+                <div class="bo-field">
+                  <label for="st-region">Region</label>
+                  <select id="st-region">
+                    {regions.map((r) => <option value={r.id}>{r.name}</option>)}
+                  </select>
+                </div>
+                <div class="bo-field">
+                  <label for="st-era">Era Label</label>
+                  <input id="st-era" type="text" value="Age of the Waking Drums" />
+                </div>
+                <div class="bo-field">
+                  <label for="st-novel">Connected Volume / Chapter</label>
+                  <input id="st-novel" type="text" placeholder="e.g. Vol. 1, Ch. 8 — Nyale Shoals" />
+                </div>
+                <div class="bo-field">
+                  <label for="st-status">Visibility</label>
+                  <select id="st-status">
+                    <option value="published">Published (Live on /tales &amp; /library)</option>
+                    <option value="draft">Draft (Backoffice Only)</option>
+                  </select>
+                </div>
+                <div class="bo-field bo-span-2">
+                  <label for="st-cover">Cover Image (R2 Key or Direct Upload)</label>
+                  <div class="bo-inline-upload">
+                    <input id="st-cover" type="text" placeholder="/media/... or upload directly →" />
+                    <label class="btn btn-secondary bo-file-label">
+                      Upload Image
+                      <input type="file" id="st-cover-file" accept="image/*" hidden />
+                    </label>
+                  </div>
+                </div>
+                <div class="bo-field bo-span-2">
+                  <label for="st-excerpt">Short Excerpt (shown on cards)</label>
+                  <textarea id="st-excerpt" rows="2" required placeholder="2–3 captivating sentences inviting the reader in..."></textarea>
+                </div>
+                <div class="bo-field bo-span-2">
+                  <div class="bo-md-bar">
+                    <label for="st-body">Story Prose (Markdown supported: ## headings, *italics*, **bold**, > quotes)</label>
+                    <div class="bo-md-tabs">
+                      <button type="button" class="bo-mini-tab is-active" data-md-mode="write">Write</button>
+                      <button type="button" class="bo-mini-tab" data-md-mode="preview">Preview</button>
+                    </div>
+                  </div>
+                  <textarea id="st-body" rows="12" placeholder="Write the full chronicle here..."></textarea>
+                  <div class="bo-md-preview prose" id="st-body-preview" hidden></div>
+                </div>
+              </div>
+
+              <p class="bo-form-msg" id="bo-story-msg" aria-live="polite"></p>
+              <div class="bo-form-actions">
+                <button type="submit" class="btn btn-primary" id="bo-story-save-btn">Save Story</button>
+                <button type="button" class="btn btn-secondary" id="bo-story-clear-btn">Clear Form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 3: WORLD ARCHIVE CMS -->
+        <section class="bo-panel" data-bo-panel="archive" hidden>
+          <div class="bo-subtabs" id="bo-archive-subtabs" role="tablist">
+            <button type="button" class="bo-subtab is-active" data-arch-type="people">People</button>
+            <button type="button" class="bo-subtab" data-arch-type="places">Places</button>
+            <button type="button" class="bo-subtab" data-arch-type="dungeons">Sanctuaries (Dungeons)</button>
+            <button type="button" class="bo-subtab" data-arch-type="monsters">Spirits &amp; Beasts</button>
+            <button type="button" class="bo-subtab" data-arch-type="events">Events</button>
+            <button type="button" class="bo-subtab" data-arch-type="items">Relics &amp; Items</button>
+          </div>
+
+          <div class="bo-split">
+            <div class="card bo-list-pane">
+              <div class="bo-card-head">
+                <h3 id="bo-arch-list-heading">People in Database</h3>
+                <button type="button" class="btn btn-primary" id="bo-new-arch-btn">+ New Entry</button>
+              </div>
+              <div class="bo-entry-list" id="bo-arch-list"></div>
+            </div>
+
+            <form class="card bo-editor-pane" id="bo-arch-form">
+              <div class="bo-card-head">
+                <h3 id="bo-arch-form-title">Register New Person</h3>
+                <span class="bo-muted" id="bo-arch-editing-id">New entry</span>
+              </div>
+
+              <input type="hidden" id="ar-id" />
+              <div class="bo-form-grid">
+                <div class="bo-field bo-span-2">
+                  <label for="ar-name">Name</label>
+                  <input id="ar-name" type="text" required placeholder="e.g. Captain Awang, Istana Karang, Bakunawa..." />
+                </div>
+                <div class="bo-field">
+                  <label for="ar-region">Region</label>
+                  <select id="ar-region">
+                    {regions.map((r) => <option value={r.id}>{r.name}</option>)}
+                  </select>
+                </div>
+                <div class="bo-field">
+                  <label for="ar-status">Visibility</label>
+                  <select id="ar-status">
+                    <option value="published">Published (Live in /library)</option>
+                    <option value="draft">Draft (Work-in-progress)</option>
+                  </select>
+                </div>
+
+                <!-- Dynamic contextual fields -->
+                <div class="bo-field" data-show-for="people,monsters">
+                  <label for="ar-epithet">Title / Epithet</label>
+                  <input id="ar-epithet" type="text" placeholder="e.g. Keeper of the Seventh Drum" />
+                </div>
+                <div class="bo-field" data-show-for="places,dungeons,monsters,events,items">
+                  <label for="ar-kind">Category / Kind</label>
+                  <input id="ar-kind" type="text" placeholder="e.g. Harbour, Relic, Spirit, Coastal Rite" />
+                </div>
+                <div class="bo-field" data-show-for="people,items">
+                  <label for="ar-path">Associated Path</label>
+                  <select id="ar-path">
+                    <option value="">All / None</option>
+                    {pathOptions.map((p) => <option value={p.slug}>{p.label}</option>)}
+                  </select>
+                </div>
+                <div class="bo-field" data-show-for="people">
+                  <label for="ar-era">Era</label>
+                  <input id="ar-era" type="text" value="Age of the Waking Drums" />
+                </div>
+                <div class="bo-field" data-show-for="dungeons">
+                  <label for="ar-layer">Ilalim Layer</label>
+                  <input id="ar-layer" type="text" placeholder="e.g. Ugat, Latian, Bulkan, Mutiara" />
+                </div>
+                <div class="bo-field" data-show-for="monsters">
+                  <label for="ar-pron">Pronunciation</label>
+                  <input id="ar-pron" type="text" placeholder="e.g. KAH-preh" />
+                </div>
+                <div class="bo-field" data-show-for="events">
+                  <label for="ar-season">Season / Timing</label>
+                  <input id="ar-season" type="text" placeholder="e.g. Eclipse Night, Spring Tide" />
+                </div>
+
+                <div class="bo-field bo-span-2">
+                  <label for="ar-cover">Artwork Image (R2 Upload or Key)</label>
+                  <div class="bo-inline-upload">
+                    <input id="ar-cover" type="text" placeholder="/media/... or upload directly →" />
+                    <label class="btn btn-secondary bo-file-label">
+                      Upload Image
+                      <input type="file" id="ar-cover-file" accept="image/*" hidden />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="bo-field bo-span-2">
+                  <label for="ar-summary" id="ar-summary-label">Summary / Description</label>
+                  <textarea id="ar-summary" rows="3" required placeholder="Concise public description shown on the Library card..."></textarea>
+                </div>
+
+                <div class="bo-field bo-span-2">
+                  <label for="ar-note" id="ar-note-label">Lore Note / Deeper Insight</label>
+                  <textarea id="ar-note" rows="2" placeholder="Optional folklore inspiration, spirit etiquette, or quiet note..."></textarea>
+                </div>
+
+                <div class="bo-field bo-span-2">
+                  <label class="bo-check">
+                    <input type="checkbox" id="ar-veil" />
+                    <span>Veiled Entry (belongs to the Spirit / Babaylan Sight layer)</span>
+                  </label>
+                </div>
+              </div>
+
+              <p class="bo-form-msg" id="bo-arch-msg" aria-live="polite"></p>
+              <div class="bo-form-actions">
+                <button type="submit" class="btn btn-primary" id="bo-arch-save-btn">Save Entry</button>
+                <button type="button" class="btn btn-secondary" id="bo-arch-clear-btn">Clear Form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 4: MEDIA VAULT (R2 babaylan-media) -->
+        <section class="bo-panel" data-bo-panel="media" hidden>
+          <div class="bo-split bo-split-media">
+            <form class="card bo-editor-pane" id="bo-media-form">
+              <h3>Upload to R2 (`babaylan-media`)</h3>
+              <p class="bo-muted" style="margin-bottom:1rem;">Images (JPG, PNG, WebP, AVIF, GIF ≤ 10 MB) or Blender `.glb` (≤ 25 MB).</p>
+              <div class="bo-field">
+                <label for="med-type">Collection Type</label>
+                <select id="med-type">
+                  <option value="tale">Chronicle / Story</option>
+                  <option value="person">Person</option>
+                  <option value="place">Place</option>
+                  <option value="dungeon">Sanctuary</option>
+                  <option value="spirit">Spirit &amp; Beast</option>
+                  <option value="event">Event</option>
+                  <option value="item">Relic &amp; Item</option>
+                  <option value="post">General Post</option>
+                </select>
+              </div>
+              <div class="bo-field" style="margin-top:0.75rem;">
+                <label for="med-entity">Entity ID (e.g. person:captain-awang or place:kampung-sinag)</label>
+                <input id="med-entity" type="text" required value="person:captain-awang" />
+              </div>
+              <div class="bo-field" style="margin-top:0.75rem;">
+                <label for="med-alt">Caption / Alt Text</label>
+                <input id="med-alt" type="text" placeholder="Artwork description" />
+              </div>
+              <div class="bo-field" style="margin-top:0.75rem;">
+                <label for="med-file">Select File</label>
+                <input id="med-file" type="file" accept="image/*,.glb" required />
+              </div>
+              <p class="bo-form-msg" id="bo-media-msg" aria-live="polite"></p>
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Upload Asset</button>
+            </form>
+
+            <div class="card bo-list-pane">
+              <div class="bo-card-head">
+                <h3>R2 Gallery</h3>
+                <button type="button" class="btn btn-secondary" id="bo-media-refresh">Refresh</button>
+              </div>
+              <div class="bo-media-grid" id="bo-media-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: USERS, INVITES & ACCESS CONTROL (ADMIN ONLY) -->
+        <section class="bo-panel" data-bo-panel="access" hidden>
+          <div class="bo-access-grid">
+            <!-- Registration Control -->
+            <div class="card bo-section-card">
+              <h3>Public Registration Policy</h3>
+              <p class="bo-muted" style="margin:0.35rem 0 1rem;">
+                Choose who is allowed to register new accounts on babaylantales.com. Existing accounts and valid Invite Links always continue working.
+              </p>
+              <div class="bo-reg-options" role="radiogroup" aria-label="Public registration mode">
+                <button type="button" class="bo-reg-btn" data-reg-mode="open">
+                  <strong>Open</strong>
+                  <span>Anyone can register as a Reader to comment</span>
+                </button>
+                <button type="button" class="bo-reg-btn" data-reg-mode="invite_only">
+                  <strong>Invite-Only</strong>
+                  <span>Only people with an Invite Code can register</span>
+                </button>
+                <button type="button" class="bo-reg-btn" data-reg-mode="closed">
+                  <strong>Closed</strong>
+                  <span>All public sign-ups paused (invites still work)</span>
+                </button>
+              </div>
+              <p class="bo-form-msg" id="bo-settings-msg" aria-live="polite"></p>
+            </div>
+
+            <!-- Invite Collaborators -->
+            <div class="card bo-section-card">
+              <h3>Invite a Collaborator</h3>
+              <p class="bo-muted" style="margin:0.35rem 0 1rem;">
+                Generate a single-use invite link so another writer or editor can help publish stories and register world entries.
+              </p>
+              <form class="bo-invite-form" id="bo-create-invite-form">
+                <div class="bo-field">
+                  <label for="inv-role">Role</label>
+                  <select id="inv-role">
+                    <option value="editor">Lorekeeper Editor (Can publish &amp; upload)</option>
+                    <option value="admin">Co-Admin (Full Backoffice control)</option>
+                    <option value="reader">Reader (Comment access only)</option>
+                  </select>
+                </div>
+                <div class="bo-field">
+                  <label for="inv-email">Lock to Email (Optional)</label>
+                  <input id="inv-email" type="email" placeholder="collaborator@example.com" />
+                </div>
+                <div class="bo-field">
+                  <label for="inv-days">Expires In (Days)</label>
+                  <input id="inv-days" type="number" min="1" max="30" value="7" />
+                </div>
+                <button type="submit" class="btn btn-warm">Generate Invite Link</button>
+              </form>
+              <div class="bo-invite-created" id="bo-invite-created" hidden></div>
+              <div class="bo-invites-list" id="bo-invites-list"></div>
+            </div>
+          </div>
+
+          <!-- Registered Users Directory -->
+          <div class="card bo-section-card" style="margin-top:1.35rem;">
+            <div class="bo-card-head">
+              <div>
+                <h3>Registered Accounts</h3>
+                <span class="bo-muted">Promote writers, demote roles, or suspend spammers (immediately revokes sessions).</span>
+              </div>
+              <button type="button" class="btn btn-secondary" id="bo-users-refresh">Refresh</button>
+            </div>
+            <div class="bo-table-wrap">
+              <table class="bo-table">
+                <thead>
+                  <tr>
+                    <th>Reader</th>
+                    <th>Path</th>
+                    <th>Activity</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bo-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .bo-wrap {
+    padding-block: clamp(1.2rem, 3vw, 2.2rem) clamp(5rem, 9vw, 7rem);
+  }
+
+  .bo-head {
+    padding: clamp(1.4rem, 3vw, 2.15rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    margin-bottom: 1.35rem;
+    background:
+      radial-gradient(circle at 90% 15%, rgba(214, 152, 56, 0.14), transparent 44%),
+      var(--bg-card);
+  }
+
+  .bo-sub {
+    margin: 0.45rem 0 0;
+    color: var(--ink-muted);
+    max-width: 62ch;
+    font-size: 0.96rem;
+  }
+
+  .bo-head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .bo-pill {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.36rem 0.78rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink-muted);
+  }
+
+  .bo-pill.is-admin {
+    border-color: rgba(214, 146, 46, 0.65);
+    color: var(--accent-warm);
+    background: rgba(214, 146, 46, 0.12);
+  }
+
+  .bo-pill.is-editor {
+    border-color: rgba(53, 194, 182, 0.6);
+    color: var(--accent);
+    background: rgba(15, 118, 122, 0.12);
+  }
+
+  .bo-gate,
+  .bo-invite-banner {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .bo-gate-claim {
+    border-color: rgba(214, 146, 46, 0.55);
+  }
+
+  .bo-gate-copy {
+    max-width: 60ch;
+  }
+
+  .bo-gate-copy p {
+    color: var(--ink-muted);
+    margin: 0.5rem 0 0;
+  }
+
+  .bo-gate-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .bo-redeem-form {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .bo-redeem-form input {
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    min-width: 210px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Navigation Tabs */
+  .bo-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .bo-tab {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    transition: all 180ms ease;
+  }
+
+  .bo-tab:hover {
+    border-color: var(--accent-warm);
+    color: var(--ink);
+  }
+
+  .bo-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fbf7ee;
+  }
+
+  :global(:root[data-sight='babaylan']) .bo-tab.is-active {
+    color: #06131a;
+  }
+
+  /* Stats & Quick Actions */
+  .bo-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .bo-stats-grid :global(.bo-stat) {
+    padding: 1.1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    border: 1px solid var(--hairline);
+  }
+
+  .bo-stats-grid :global(.bo-stat strong) {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+
+  .bo-stats-grid :global(.bo-stat span) {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+
+  .bo-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .bo-section-card,
+  .bo-list-pane,
+  .bo-editor-pane {
+    padding: 1.45rem;
+  }
+
+  .bo-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .bo-muted {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  /* Split CMS Layout */
+  .bo-split {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.38fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .bo-split-media {
+    grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  }
+
+  .bo-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .bo-subtab {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink-muted);
+  }
+
+  .bo-subtab.is-active {
+    background: var(--accent-warm);
+    border-color: var(--accent-warm);
+    color: #0b171f;
+  }
+
+  .bo-entry-list {
+    display: grid;
+    gap: 0.65rem;
+    max-height: 680px;
+    overflow-y: auto;
+  }
+
+  .bo-entry-list :global(.bo-row) {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .bo-entry-list :global(.bo-row-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .bo-entry-list :global(.bo-row strong) {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    color: var(--ink);
+  }
+
+  .bo-entry-list :global(.bo-badge) {
+    font-family: var(--font-ui);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    background: rgba(15, 118, 122, 0.14);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .bo-entry-list :global(.bo-badge.is-draft) {
+    background: rgba(186, 121, 34, 0.16);
+    color: var(--accent-warm);
+  }
+
+  .bo-entry-list :global(.bo-row-meta) {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+
+  .bo-entry-list :global(.bo-row-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  /* Forms */
+  .bo-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+
+  .bo-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .bo-field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .bo-field label {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .bo-field input[type='text'],
+  .bo-field input[type='email'],
+  .bo-field input[type='number'],
+  .bo-field select,
+  .bo-field textarea {
+    width: 100%;
+    padding: 0.64rem 0.82rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+  }
+
+  .bo-field textarea {
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .bo-inline-upload {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .bo-file-label {
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0.58rem 0.85rem;
+    font-size: 0.78rem;
+  }
+
+  .bo-check {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .bo-md-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .bo-md-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .bo-mini-tab {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.24rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink-muted);
+  }
+
+  .bo-mini-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fbf7ee;
+  }
+
+  .bo-md-preview {
+    min-height: 240px;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+  }
+
+  .bo-form-msg {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    min-height: 1.2em;
+    margin: 0.8rem 0 0.65rem;
+    color: var(--accent);
+  }
+
+  .bo-form-msg.is-error {
+    color: #d94352;
+  }
+
+  .bo-form-actions {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  /* Access Control & Users */
+  .bo-access-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .bo-reg-options {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .bo-reg-btn {
+    text-align: left;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    display: grid;
+    gap: 0.2rem;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .bo-reg-btn strong {
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+  }
+
+  .bo-reg-btn span {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .bo-reg-btn.is-active {
+    border-color: var(--accent);
+    background: rgba(15, 118, 122, 0.12);
+  }
+
+  .bo-invite-form {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 90px auto;
+    gap: 0.65rem;
+    align-items: end;
+  }
+
+  .bo-invite-created {
+    margin-top: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: rgba(15, 118, 122, 0.12);
+    border: 1px solid rgba(53, 194, 182, 0.45);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+  }
+
+  .bo-invites-list {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .bo-invites-list :global(.inv-item) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+  }
+
+  .bo-table-wrap {
+    overflow-x: auto;
+  }
+
+  .bo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    text-align: left;
+  }
+
+  .bo-table th {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .bo-table td {
+    padding: 0.78rem 0.85rem;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+
+  .bo-comments-feed {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .bo-comments-feed :global(.mod-comment) {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .bo-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .bo-media-grid :global(.med-card) {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  .bo-media-grid :global(.med-card img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .bo-media-grid :global(.med-meta) {
+    padding: 0.65rem 0.75rem;
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  :global(.bo-mini-btn) {
+    font-family: var(--font-ui);
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 0.28rem 0.58rem;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  :global(.bo-mini-btn.is-danger) {
+    color: #d94352;
+  }
+
+  @media (max-width: 980px) {
+    .bo-split,
+    .bo-split-media,
+    .bo-access-grid,
+    .bo-invite-form,
+    .bo-form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = String(md || '').split('\n');
+      let out = [];
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        let html = esc(line)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>');
+        if (line.startsWith('### ')) out.push(`<h3>${html.slice(4)}</h3>`);
+        else if (line.startsWith('## ')) out.push(`<h2>${html.slice(3)}</h2>`);
+        else if (line.startsWith('> ')) out.push(`<blockquote><p>${html.slice(2)}</p></blockquote>`);
+        else if (line === '---') out.push('<hr />');
+        else out.push(`<p>${html}</p>`);
+      }
+      return out.join('\n') || '<p style="opacity:0.6;">Nothing written yet…</p>';
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(opts && opts.headers ? opts.headers : {}) },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function initBackoffice() {
+      const root = document.getElementById('bo-workspace');
+      if (!root || root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const rolePill = document.getElementById('bo-role-pill');
+      const regPill = document.getElementById('bo-reg-pill');
+      const gateGuest = document.getElementById('bo-gate-guest');
+      const gateClaim = document.getElementById('bo-gate-claim');
+      const gateRestricted = document.getElementById('bo-gate-restricted');
+      const inviteBanner = document.getElementById('bo-invite-banner');
+      const tabAccessBtn = document.getElementById('bo-tab-access-btn');
+      const quickInviteBtn = document.getElementById('bo-quick-invite-btn');
+
+      let currentUser = null;
+      let currentArchType = 'people';
+      let cachedStories = [];
+      let cachedArch = [];
+
+      const ARCH_LABELS = {
+        people: 'People',
+        places: 'Places',
+        dungeons: 'Sanctuaries',
+        monsters: 'Spirits & Beasts',
+        events: 'Events',
+        items: 'Relics & Items',
+      };
+
+      const ARCH_SINGULAR = {
+        people: 'Person',
+        places: 'Place',
+        dungeons: 'Sanctuary',
+        monsters: 'Spirit or Beast',
+        events: 'Event',
+        items: 'Relic or Item',
+      };
+
+      // Check URL ?invite=...
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlInviteCode = (urlParams.get('invite') || '').trim();
+
+      async function checkUrlInvite() {
+        if (!urlInviteCode || !inviteBanner) return;
+        const r = await api(`/api/invites/check?code=${encodeURIComponent(urlInviteCode)}`, { method: 'GET' });
+        const titleEl = document.getElementById('bo-invite-title');
+        const descEl = document.getElementById('bo-invite-desc');
+        const actionsEl = document.getElementById('bo-invite-actions');
+        if (!r.ok || !r.data.valid) {
+          inviteBanner.hidden = false;
+          if (titleEl) titleEl.textContent = 'Invite Link Expired or Already Used';
+          if (descEl) descEl.textContent = 'Ask the Sanctuary Admin to generate a fresh invite link.';
+          return;
+        }
+        inviteBanner.hidden = false;
+        const roleLabel = r.data.role === 'admin' ? 'Co-Admin' : r.data.role === 'editor' ? 'Lorekeeper Editor' : 'Reader';
+        if (titleEl) titleEl.textContent = `Invited as ${roleLabel}`;
+        if (descEl) {
+          descEl.textContent = r.data.emailHint
+            ? `Reserved for ${r.data.emailHint}. Create an account or sign in to accept.`
+            : `Single-use invite (${urlInviteCode}). Create an account or sign in to activate your ${roleLabel} access.`;
+        }
+        if (actionsEl) {
+          if (currentUser) {
+            actionsEl.innerHTML = `<button type="button" class="btn btn-warm" id="bo-accept-url-invite">Accept ${esc(roleLabel)} Invite</button>`;
+            const btn = document.getElementById('bo-accept-url-invite');
+            if (btn) {
+              btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                const acc = await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: urlInviteCode }) });
+                if (acc.ok) {
+                  window.history.replaceState({}, '', '/admin');
+                  inviteBanner.hidden = true;
+                  await boot();
+                } else {
+                  btn.disabled = false;
+                  if (descEl) descEl.textContent = acc.data.error || 'Could not accept invite.';
+                }
+              });
+            }
+          } else {
+            actionsEl.innerHTML = `<button type="button" class="btn btn-warm" id="bo-register-with-invite">Create Account with Invite</button>`;
+            const btn = document.getElementById('bo-register-with-invite');
+            if (btn) {
+              btn.addEventListener('click', () => {
+                if (window.babaylanSocial) {
+                  window.babaylanSocial.pendingInviteCode = urlInviteCode;
+                  window.babaylanSocial.openAccountModal('register');
+                }
+              });
+            }
+          }
+        }
+      }
+
+      async function boot() {
+        let me = { ok: false, data: {} };
+        try {
+          me = await api('/api/auth/me', { method: 'GET' });
+        } catch {}
+        currentUser = me.ok ? me.data.user || null : null;
+        const regMode = (me.ok && me.data.registrationMode) || 'open';
+        const hasAdmin = me.ok ? Boolean(me.data.hasAdmin) : true;
+
+        if (regPill) {
+          const map = { open: 'Registration: Open', invite_only: 'Registration: Invite-Only', closed: 'Registration: Closed' };
+          regPill.textContent = map[regMode] || 'Registration: Open';
+        }
+
+        if (rolePill) {
+          rolePill.classList.remove('is-admin', 'is-editor');
+          if (!currentUser) {
+            rolePill.textContent = 'Not Signed In';
+          } else if (currentUser.role === 'admin') {
+            rolePill.textContent = `Admin · ${currentUser.name}`;
+            rolePill.classList.add('is-admin');
+          } else if (currentUser.role === 'editor') {
+            rolePill.textContent = `Lorekeeper Editor · ${currentUser.name}`;
+            rolePill.classList.add('is-editor');
+          } else {
+            rolePill.textContent = `Reader · ${currentUser.name}`;
+          }
+        }
+
+        if (gateGuest) gateGuest.hidden = Boolean(currentUser);
+        if (gateClaim) gateClaim.hidden = !(currentUser && currentUser.role === 'reader' && !hasAdmin);
+        if (gateRestricted) gateRestricted.hidden = !(currentUser && currentUser.role === 'reader' && hasAdmin);
+
+        const allowed = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+        root.hidden = !allowed;
+
+        if (tabAccessBtn) tabAccessBtn.hidden = !(currentUser && currentUser.role === 'admin');
+        if (quickInviteBtn) quickInviteBtn.hidden = !(currentUser && currentUser.role === 'admin');
+
+        await checkUrlInvite();
+
+        if (allowed) {
+          await Promise.all([loadOverview(), loadComments(), loadStories(), loadArchive(currentArchType), loadMedia()]);
+          if (currentUser.role === 'admin') {
+            await Promise.all([loadUsers(), loadInvites()]);
+          }
+        }
+      }
+
+      // Tabs switching
+      function switchTab(tabId) {
+        document.querySelectorAll('[data-bo-tab]').forEach((b) => {
+          const on = b.getAttribute('data-bo-tab') === tabId;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        document.querySelectorAll('[data-bo-panel]').forEach((p) => {
+          p.hidden = p.getAttribute('data-bo-panel') !== tabId;
+        });
+      }
+
+      document.querySelectorAll('[data-bo-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchTab(b.getAttribute('data-bo-tab')));
+      });
+      document.querySelectorAll('[data-jump-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchTab(b.getAttribute('data-jump-tab')));
+      });
+
+      // Claim first Admin
+      const claimBtn = document.getElementById('bo-claim-btn');
+      if (claimBtn) {
+        claimBtn.addEventListener('click', async () => {
+          claimBtn.disabled = true;
+          const r = await api('/api/admin/claim', { method: 'POST' });
+          if (r.ok) {
+            if (window.babaylanSocial) await window.babaylanSocial.hydratePage();
+            await boot();
+          } else {
+            claimBtn.disabled = false;
+            alert(r.data.error || 'Could not claim Admin.');
+          }
+        });
+      }
+
+      // Redeem invite for signed-in Reader
+      const redeemForm = document.getElementById('bo-redeem-form');
+      if (redeemForm) {
+        redeemForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const input = document.getElementById('bo-redeem-input');
+          const r = await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: input.value }) });
+          if (r.ok) {
+            input.value = '';
+            if (window.babaylanSocial) await window.babaylanSocial.hydratePage();
+            await boot();
+          } else {
+            alert(r.data.error || 'Invalid invite code.');
+          }
+        });
+      }
+
+      // Overview Stats
+      async function loadOverview() {
+        const r = await api('/api/admin/overview', { method: 'GET' });
+        if (!r.ok) return;
+        const c = r.data.counts;
+        const grid = document.getElementById('bo-stats-grid');
+        if (grid) {
+          const cards = [
+            ['Chronicles (D1)', c.quests],
+            ['People (D1)', c.people],
+            ['Places (D1)', c.places],
+            ['Sanctuaries (D1)', c.dungeons],
+            ['Spirits (D1)', c.monsters],
+            ['Events (D1)', c.events],
+            ['Items (D1)', c.items],
+            ['Registered Users', c.users],
+            ['Reader Comments', c.comments],
+            ['R2 Media Assets', c.media],
+          ];
+          grid.innerHTML = cards
+            .map(([label, val]) => `<div class="bo-stat"><strong>${val}</strong><span>${label}</span></div>`)
+            .join('');
+        }
+        syncRegButtons(r.data.registrationMode);
+      }
+
+      function syncRegButtons(mode) {
+        document.querySelectorAll('[data-reg-mode]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-reg-mode') === mode);
+        });
+        if (regPill) {
+          const map = { open: 'Registration: Open', invite_only: 'Registration: Invite-Only', closed: 'Registration: Closed' };
+          regPill.textContent = map[mode] || 'Registration: Open';
+        }
+      }
+
+      // Comments Moderation Stream
+      async function loadComments() {
+        const r = await api('/api/admin/comments', { method: 'GET' });
+        const feed = document.getElementById('bo-comments-feed');
+        if (!r.ok || !feed) return;
+        const list = r.data.comments || [];
+        if (!list.length) {
+          feed.innerHTML = '<p class="bo-muted" style="margin:0;">No reader comments yet.</p>';
+          return;
+        }
+        feed.innerHTML = list
+          .map(
+            (c) => `<div class="mod-comment">
+              <div>
+                <div style="font-family:var(--font-ui);font-size:0.78rem;margin-bottom:0.25rem;">
+                  <strong>${esc(c.display_name)}</strong>
+                  <span class="bo-muted">on <code>${esc(c.entity_id)}</code></span>
+                </div>
+                <p style="margin:0;font-size:0.9rem;color:var(--ink-muted);">${esc(c.body)}</p>
+              </div>
+              <button type="button" class="bo-mini-btn is-danger" data-mod-del="${esc(c.id)}">Delete</button>
+            </div>`
+          )
+          .join('');
+      }
+
+      document.getElementById('bo-comments-feed')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-mod-del]');
+        if (!btn) return;
+        await api(`/api/social/comments/${encodeURIComponent(btn.getAttribute('data-mod-del'))}`, { method: 'DELETE' });
+        await Promise.all([loadComments(), loadOverview()]);
+      });
+      document.getElementById('bo-refresh-comments')?.addEventListener('click', loadComments);
+
+      // Direct inline R2 image upload helper
+      async function uploadInlineFile(fileInput, targetInput, entityType, entityId, msgEl) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('entityType', entityType);
+        fd.append('entityId', entityId || `${entityType}:draft`);
+        if (msgEl) msgEl.textContent = 'Uploading image to R2…';
+        const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          targetInput.value = data.asset.url;
+          if (msgEl) msgEl.textContent = `Uploaded to R2: ${data.asset.url}`;
+          loadMedia();
+        } else if (msgEl) {
+          msgEl.classList.add('is-error');
+          msgEl.textContent = data.error || 'Upload failed.';
+        }
+        fileInput.value = '';
+      }
+
+      // =====================================================================
+      // TAB 2: STORIES PUBLISHER
+      // =====================================================================
+      async function loadStories() {
+        const r = await api('/api/admin/entries?type=quests', { method: 'GET' });
+        const list = document.getElementById('bo-stories-list');
+        if (!r.ok || !list) return;
+        cachedStories = r.data.entries || [];
+        if (!cachedStories.length) {
+          list.innerHTML = '<p class="bo-muted" style="margin:0;">No stories published via Backoffice yet. Compose your first one on the right!</p>';
+          return;
+        }
+        list.innerHTML = cachedStories
+          .map(
+            (s) => `<div class="bo-row">
+              <div class="bo-row-top">
+                <strong>${esc(s.title)}</strong>
+                <span class="bo-badge ${s.status === 'draft' ? 'is-draft' : ''}">${esc(s.status)}</span>
+              </div>
+              <div class="bo-row-meta">${esc(s.era_label || 'Chronicle')} · <code>${esc(s.slug)}</code></div>
+              <div class="bo-row-actions">
+                <button type="button" class="bo-mini-btn" data-edit-story="${esc(s.id)}">Edit</button>
+                <a class="bo-mini-btn" href="/tales/read?slug=${encodeURIComponent(s.slug)}" target="_blank">Open ↗</a>
+                <button type="button" class="bo-mini-btn is-danger" data-del-story="${esc(s.id)}">Delete</button>
+              </div>
+            </div>`
+          )
+          .join('');
+      }
+
+      function clearStoryForm() {
+        document.getElementById('bo-story-form')?.reset();
+        document.getElementById('st-id').value = '';
+        document.getElementById('bo-story-form-title').textContent = 'Compose Chronicle';
+        document.getElementById('bo-story-editing-id').textContent = 'New entry';
+        document.getElementById('bo-story-msg').textContent = '';
+      }
+
+      document.getElementById('bo-new-story-btn')?.addEventListener('click', clearStoryForm);
+      document.getElementById('bo-story-clear-btn')?.addEventListener('click', clearStoryForm);
+
+      document.getElementById('bo-stories-list')?.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit-story]');
+        if (editBtn) {
+          const item = cachedStories.find((x) => x.id === editBtn.getAttribute('data-edit-story'));
+          if (!item) return;
+          document.getElementById('st-id').value = item.id;
+          document.getElementById('st-title').value = item.title || '';
+          document.getElementById('st-subtitle').value = item.subtitle || '';
+          document.getElementById('st-region').value = item.region_id || 'region:maharlika';
+          document.getElementById('st-era').value = item.era_label || 'Age of the Waking Drums';
+          document.getElementById('st-novel').value = item.novel_tie || '';
+          document.getElementById('st-status').value = item.status || 'published';
+          document.getElementById('st-cover').value = item.coverUrl || '';
+          document.getElementById('st-excerpt').value = item.excerpt || '';
+          document.getElementById('st-body').value = item.body_md || '';
+          document.getElementById('bo-story-form-title').textContent = `Editing: ${item.title}`;
+          document.getElementById('bo-story-editing-id').textContent = item.id;
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-story]');
+        if (delBtn && confirm('Delete this story permanently from D1?')) {
+          await api(`/api/admin/entries/quests/${encodeURIComponent(delBtn.getAttribute('data-del-story'))}`, { method: 'DELETE' });
+          await Promise.all([loadStories(), loadOverview()]);
+        }
+      });
+
+      document.getElementById('st-cover-file')?.addEventListener('change', (e) => {
+        uploadInlineFile(
+          e.target,
+          document.getElementById('st-cover'),
+          'tale',
+          document.getElementById('st-id').value || 'tale:story-cover',
+          document.getElementById('bo-story-msg')
+        );
+      });
+
+      // Markdown Write/Preview toggle
+      document.querySelectorAll('[data-md-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-md-mode');
+          document.querySelectorAll('[data-md-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          const ta = document.getElementById('st-body');
+          const pv = document.getElementById('st-body-preview');
+          if (mode === 'preview') {
+            if (pv) {
+              pv.innerHTML = renderSimpleMarkdown(ta.value);
+              pv.hidden = false;
+            }
+            if (ta) ta.hidden = true;
+          } else {
+            if (pv) pv.hidden = true;
+            if (ta) ta.hidden = false;
+          }
+        });
+      });
+
+      document.getElementById('bo-story-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('bo-story-msg');
+        msg.classList.remove('is-error');
+        msg.textContent = 'Saving chronicle…';
+        const payload = {
+          type: 'quests',
+          id: document.getElementById('st-id').value || undefined,
+          title: document.getElementById('st-title').value,
+          subtitle: document.getElementById('st-subtitle').value,
+          regionId: document.getElementById('st-region').value,
+          eraLabel: document.getElementById('st-era').value,
+          novelTie: document.getElementById('st-novel').value,
+          status: document.getElementById('st-status').value,
+          coverR2Key: document.getElementById('st-cover').value,
+          excerpt: document.getElementById('st-excerpt').value,
+          bodyMd: document.getElementById('st-body').value,
+        };
+        const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
+        if (!r.ok) {
+          msg.classList.add('is-error');
+          msg.textContent = r.data.error || 'Could not save story.';
+          return;
+        }
+        msg.textContent = `Saved! Live link: /tales/read?slug=${r.data.slug}`;
+        document.getElementById('st-id').value = r.data.id;
+        document.getElementById('bo-story-editing-id').textContent = r.data.id;
+        await Promise.all([loadStories(), loadOverview()]);
+      });
+
+      // =====================================================================
+      // TAB 3: WORLD ARCHIVE CMS (People, Places, Sanctuaries, Spirits, Events, Items)
+      // =====================================================================
+      function syncArchiveFields(type) {
+        currentArchType = type;
+        document.getElementById('bo-arch-list-heading').textContent = `${ARCH_LABELS[type]} in Database`;
+        document.getElementById('bo-arch-form-title').textContent = `Register New ${ARCH_SINGULAR[type]}`;
+        document.querySelectorAll('[data-show-for]').forEach((el) => {
+          const allowed = (el.getAttribute('data-show-for') || '').split(',');
+          el.hidden = !allowed.includes(type);
+        });
+        document.getElementById('ar-summary-label').textContent =
+          type === 'monsters' ? 'Mortal Rumor (Sunlit Sight)' : 'Summary / Description';
+        document.getElementById('ar-note-label').textContent =
+          type === 'monsters' ? 'Spirit Etiquette (Babaylan Sight)' : 'Lore Note / Folklore Inspiration';
+      }
+
+      function clearArchForm() {
+        document.getElementById('bo-arch-form')?.reset();
+        document.getElementById('ar-id').value = '';
+        document.getElementById('bo-arch-editing-id').textContent = 'New entry';
+        document.getElementById('bo-arch-msg').textContent = '';
+        syncArchiveFields(currentArchType);
+      }
+
+      async function loadArchive(type) {
+        syncArchiveFields(type);
+        const r = await api(`/api/admin/entries?type=${encodeURIComponent(type)}`, { method: 'GET' });
+        const list = document.getElementById('bo-arch-list');
+        if (!r.ok || !list) return;
+        cachedArch = r.data.entries || [];
+        if (!cachedArch.length) {
+          list.innerHTML = `<p class="bo-muted" style="margin:0;">No custom ${esc(ARCH_LABELS[type])} saved in D1 yet. Add one on the right—it will merge live into /library!</p>`;
+          return;
+        }
+        list.innerHTML = cachedArch
+          .map(
+            (e) => `<div class="bo-row">
+              <div class="bo-row-top">
+                <strong>${esc(e.name)}</strong>
+                <span class="bo-badge ${e.status === 'draft' ? 'is-draft' : ''}">${esc(e.status)}</span>
+              </div>
+              <div class="bo-row-meta"><code>${esc(e.id)}</code>${e.veil_only ? ' · Veiled' : ''}</div>
+              <div class="bo-row-actions">
+                <button type="button" class="bo-mini-btn" data-edit-arch="${esc(e.id)}">Edit</button>
+                <button type="button" class="bo-mini-btn is-danger" data-del-arch="${esc(e.id)}">Delete</button>
+              </div>
+            </div>`
+          )
+          .join('');
+      }
+
+      document.querySelectorAll('[data-arch-type]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-arch-type]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          clearArchForm();
+          loadArchive(btn.getAttribute('data-arch-type'));
+        });
+      });
+
+      document.getElementById('bo-new-arch-btn')?.addEventListener('click', clearArchForm);
+      document.getElementById('bo-arch-clear-btn')?.addEventListener('click', clearArchForm);
+
+      document.getElementById('bo-arch-list')?.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit-arch]');
+        if (editBtn) {
+          const item = cachedArch.find((x) => x.id === editBtn.getAttribute('data-edit-arch'));
+          if (!item) return;
+          document.getElementById('ar-id').value = item.id;
+          document.getElementById('ar-name').value = item.name || '';
+          document.getElementById('ar-region').value = item.region_id || 'region:maharlika';
+          document.getElementById('ar-status').value = item.status || 'published';
+          document.getElementById('ar-epithet').value = item.epithet || '';
+          document.getElementById('ar-kind').value = item.kind || '';
+          document.getElementById('ar-path').value = item.path_slug || '';
+          document.getElementById('ar-era').value = item.era_label || 'Age of the Waking Drums';
+          document.getElementById('ar-layer').value = item.ilalim_layer || '';
+          document.getElementById('ar-pron').value = item.pronunciation || '';
+          document.getElementById('ar-season').value = item.season || '';
+          document.getElementById('ar-cover').value = item.coverUrl || '';
+          document.getElementById('ar-summary').value = item.summary || item.mortal_rumor || '';
+          document.getElementById('ar-note').value = item.lore_note || item.folklore_note || item.spirit_etiquette || item.first_age || '';
+          document.getElementById('ar-veil').checked = Boolean(item.veil_only);
+          document.getElementById('bo-arch-form-title').textContent = `Editing: ${item.name}`;
+          document.getElementById('bo-arch-editing-id').textContent = item.id;
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-arch]');
+        if (delBtn && confirm('Delete this entry permanently from D1?')) {
+          await api(`/api/admin/entries/${currentArchType}/${encodeURIComponent(delBtn.getAttribute('data-del-arch'))}`, { method: 'DELETE' });
+          await Promise.all([loadArchive(currentArchType), loadOverview()]);
+        }
+      });
+
+      document.getElementById('ar-cover-file')?.addEventListener('change', (e) => {
+        uploadInlineFile(
+          e.target,
+          document.getElementById('ar-cover'),
+          currentArchType,
+          document.getElementById('ar-id').value || `${currentArchType}:entry`,
+          document.getElementById('bo-arch-msg')
+        );
+      });
+
+      document.getElementById('bo-arch-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('bo-arch-msg');
+        msg.classList.remove('is-error');
+        msg.textContent = 'Saving to D1…';
+        const payload = {
+          type: currentArchType,
+          id: document.getElementById('ar-id').value || undefined,
+          name: document.getElementById('ar-name').value,
+          regionId: document.getElementById('ar-region').value,
+          status: document.getElementById('ar-status').value,
+          epithet: document.getElementById('ar-epithet').value,
+          kind: document.getElementById('ar-kind').value,
+          pathSlug: document.getElementById('ar-path').value,
+          eraLabel: document.getElementById('ar-era').value,
+          ilalimLayer: document.getElementById('ar-layer').value,
+          pronunciation: document.getElementById('ar-pron').value,
+          season: document.getElementById('ar-season').value,
+          coverR2Key: document.getElementById('ar-cover').value,
+          summary: document.getElementById('ar-summary').value,
+          loreNote: document.getElementById('ar-note').value,
+          veilOnly: document.getElementById('ar-veil').checked,
+        };
+        const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
+        if (!r.ok) {
+          msg.classList.add('is-error');
+          msg.textContent = r.data.error || 'Could not save entry.';
+          return;
+        }
+        msg.textContent = `Saved (${r.data.id})! Published items appear live in /library.`;
+        clearArchForm();
+        await Promise.all([loadArchive(currentArchType), loadOverview()]);
+      });
+
+      // =====================================================================
+      // TAB 4: MEDIA VAULT (R2)
+      // =====================================================================
+      async function loadMedia() {
+        const r = await api('/api/media', { method: 'GET' });
+        const grid = document.getElementById('bo-media-grid');
+        if (!r.ok || !grid) return;
+        const assets = r.data.assets || [];
+        if (!assets.length) {
+          grid.innerHTML = '<p class="bo-muted" style="margin:0;">No R2 assets uploaded yet.</p>';
+          return;
+        }
+        grid.innerHTML = assets
+          .map(
+            (a) => `<div class="med-card">
+              ${
+                (a.contentType || '').startsWith('image/')
+                  ? `<img src="${esc(a.url)}" alt="${esc(a.altText || a.entityId)}" loading="lazy" />`
+                  : `<div style="aspect-ratio:16/10;display:grid;place-items:center;background:#0b1a23;color:#f0bc68;">3D Asset (.glb)</div>`
+              }
+              <div class="med-meta">
+                <strong style="color:var(--accent-warm);word-break:break-all;">${esc(a.entityId)}</strong>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <button type="button" class="bo-mini-btn" data-copy="${esc(a.url)}">Copy URL</button>
+                  <button type="button" class="bo-mini-btn is-danger" data-del-med="${esc(a.id)}">Delete</button>
+                </div>
+              </div>
+            </div>`
+          )
+          .join('');
+      }
+
+      document.getElementById('bo-media-refresh')?.addEventListener('click', loadMedia);
+      document.getElementById('bo-media-grid')?.addEventListener('click', async (e) => {
+        const cp = e.target.closest('[data-copy]');
+        if (cp) {
+          await navigator.clipboard.writeText(new URL(cp.getAttribute('data-copy'), window.location.origin).href);
+          cp.textContent = 'Copied!';
+          setTimeout(() => (cp.textContent = 'Copy URL'), 1400);
+          return;
+        }
+        const del = e.target.closest('[data-del-med]');
+        if (del) {
+          await api(`/api/media/${encodeURIComponent(del.getAttribute('data-del-med'))}`, { method: 'DELETE' });
+          await Promise.all([loadMedia(), loadOverview()]);
+        }
+      });
+
+      document.getElementById('bo-media-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = document.getElementById('med-file').files[0];
+        const msg = document.getElementById('bo-media-msg');
+        if (!file) return;
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('entityType', document.getElementById('med-type').value);
+        fd.append('entityId', document.getElementById('med-entity').value);
+        fd.append('altText', document.getElementById('med-alt').value);
+        msg.classList.remove('is-error');
+        msg.textContent = 'Uploading to babaylan-media…';
+        const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          msg.classList.add('is-error');
+          msg.textContent = data.error || 'Upload failed.';
+          return;
+        }
+        msg.textContent = `Uploaded: ${data.asset.url}`;
+        e.target.reset();
+        await Promise.all([loadMedia(), loadOverview()]);
+      });
+
+      // =====================================================================
+      // TAB 5: USERS, INVITES & REGISTRATION CONTROL (ADMIN ONLY)
+      // =====================================================================
+      document.querySelectorAll('[data-reg-mode]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.getAttribute('data-reg-mode');
+          const msg = document.getElementById('bo-settings-msg');
+          const r = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ registrationMode: mode }) });
+          if (r.ok) {
+            syncRegButtons(mode);
+            if (msg) msg.textContent = `Registration policy updated to: ${mode.replace('_', ' ')}`;
+          }
+        });
+      });
+
+      async function loadInvites() {
+        const r = await api('/api/admin/invites', { method: 'GET' });
+        const wrap = document.getElementById('bo-invites-list');
+        if (!r.ok || !wrap) return;
+        const list = r.data.invites || [];
+        if (!list.length) {
+          wrap.innerHTML = '<p class="bo-muted" style="margin:0;">No invites created yet.</p>';
+          return;
+        }
+        wrap.innerHTML = list
+          .map((inv) => {
+            const state = inv.revoked_at ? 'Revoked' : inv.used_at ? 'Used' : 'Active';
+            const fullUrl = `${window.location.origin}/admin?invite=${encodeURIComponent(inv.code)}`;
+            return `<div class="inv-item">
+              <div>
+                <strong><code>${esc(inv.code)}</code></strong> · <span>${esc(inv.role)}</span>
+                ${inv.email ? `<span class="bo-muted"> (${esc(inv.email)})</span>` : ''}
+                <span class="bo-muted"> · ${state}</span>
+              </div>
+              <div style="display:flex;gap:0.35rem;">
+                ${state === 'Active' ? `<button type="button" class="bo-mini-btn" data-copy-inv="${esc(fullUrl)}">Copy Link</button>` : ''}
+                ${state === 'Active' ? `<button type="button" class="bo-mini-btn is-danger" data-revoke-inv="${esc(inv.id)}">Revoke</button>` : ''}
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
+
+      document.getElementById('bo-create-invite-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const r = await api('/api/admin/invites', {
+          method: 'POST',
+          body: JSON.stringify({
+            role: document.getElementById('inv-role').value,
+            email: document.getElementById('inv-email').value,
+            expiresDays: Number(document.getElementById('inv-days').value || 7),
+          }),
+        });
+        if (!r.ok) return;
+        const fullUrl = `${window.location.origin}${r.data.invite.url}`;
+        const box = document.getElementById('bo-invite-created');
+        if (box) {
+          box.hidden = false;
+          box.innerHTML = `<strong>Invite Created!</strong> Share this link: <br/><code style="word-break:break-all;">${esc(fullUrl)}</code>`;
+        }
+        try { await navigator.clipboard.writeText(fullUrl); } catch {}
+        document.getElementById('inv-email').value = '';
+        await loadInvites();
+      });
+
+      document.getElementById('bo-invites-list')?.addEventListener('click', async (e) => {
+        const cp = e.target.closest('[data-copy-inv]');
+        if (cp) {
+          await navigator.clipboard.writeText(cp.getAttribute('data-copy-inv'));
+          cp.textContent = 'Copied!';
+          setTimeout(() => (cp.textContent = 'Copy Link'), 1400);
+          return;
+        }
+        const rv = e.target.closest('[data-revoke-inv]');
+        if (rv) {
+          await api(`/api/admin/invites/${encodeURIComponent(rv.getAttribute('data-revoke-inv'))}`, { method: 'DELETE' });
+          await loadInvites();
+        }
+      });
+
+      async function loadUsers() {
+        const r = await api('/api/admin/users', { method: 'GET' });
+        const tbody = document.getElementById('bo-users-tbody');
+        if (!r.ok || !tbody) return;
+        tbody.innerHTML = (r.data.users || [])
+          .map(
+            (u) => `<tr>
+              <td><strong>${esc(u.display_name)}</strong><br/><span class="bo-muted">${esc(u.email)}</span></td>
+              <td>${esc(u.path_slug)}</td>
+              <td>${u.comment_count} comments · ${u.reaction_count} reactions</td>
+              <td>
+                <select class="bo-role-select" data-user-role="${esc(u.id)}" style="padding:0.35rem 0.5rem;border-radius:6px;background:var(--bg-surface);color:var(--ink);border:1px solid var(--hairline-strong);">
+                  <option value="reader" ${u.role === 'reader' ? 'selected' : ''}>Reader</option>
+                  <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Editor</option>
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
+              </td>
+              <td>
+                <button type="button" class="bo-mini-btn ${u.is_banned ? '' : 'is-danger'}" data-toggle-ban="${esc(u.id)}" data-banned="${u.is_banned ? '1' : '0'}">
+                  ${u.is_banned ? 'Restore' : 'Suspend'}
+                </button>
+              </td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      document.getElementById('bo-users-refresh')?.addEventListener('click', loadUsers);
+      document.getElementById('bo-users-tbody')?.addEventListener('change', async (e) => {
+        const sel = e.target.closest('[data-user-role]');
+        if (!sel) return;
+        const r = await api(`/api/admin/users/${encodeURIComponent(sel.getAttribute('data-user-role'))}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ role: sel.value }),
+        });
+        if (!r.ok) {
+          alert(r.data.error || 'Could not update role.');
+          await loadUsers();
+        }
+      });
+
+      document.getElementById('bo-users-tbody')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-toggle-ban]');
+        if (!btn) return;
+        const nextBanned = btn.getAttribute('data-banned') !== '1';
+        const r = await api(`/api/admin/users/${encodeURIComponent(btn.getAttribute('data-toggle-ban'))}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ isBanned: nextBanned }),
+        });
+        if (!r.ok) alert(r.data.error || 'Could not update status.');
+        await loadUsers();
+      });
+
+      window.addEventListener('babaylan-social-change', () => {
+        const latest = window.babaylanSocial && window.babaylanSocial.getUser();
+        const prevId = currentUser ? currentUser.id : null;
+        const nextId = latest ? latest.id : null;
+        if (prevId !== nextId) boot();
+      });
+
+      boot();
+    }
+
+    if (!window.__backofficeBound) {
+      window.__backofficeBound = true;
+      document.addEventListener('astro:page-load', initBackoffice);
+    }
+    initBackoffice();
+  })();
+</script>

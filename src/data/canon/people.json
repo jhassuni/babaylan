@@ -1,0 +1,80 @@
+[
+  {
+    "id": "person:captain-awang",
+    "slug": "captain-awang",
+    "name": "Captain Awang",
+    "epithet": "The Young Nakhoda of the Unmapped Chart",
+    "pathName": "Nakhoda (Seafarer)",
+    "regionId": "region:maharlika",
+    "regionName": "Maharlika",
+    "era": "Age of the First Voyages",
+    "veilOnly": false,
+    "summary": "Barely into his twenties when he inherited a salt-stained bark-cloth star chart and a cracked bamboo sea-flute, Awang sailed across the five seas settling debts mortal captains refused to name.",
+    "loreNote": "Protagonist of Volume 1: The Map That Should Not Exist. Decades later, dockhands across Nusantara still hum his fifth off-key note for safe passage."
+  },
+  {
+    "id": "person:drumkeeper-sula",
+    "slug": "drumkeeper-sula",
+    "name": "Drumkeeper Sula",
+    "epithet": "Watcher of the First Pukaw Tower",
+    "pathName": "Dukun (Sorcerer)",
+    "regionId": "region:maharlika",
+    "regionName": "Maharlika",
+    "era": "Age of the Waking Drums",
+    "veilOnly": false,
+    "summary": "Keeper of the great wooden drum tower woven into Kampung Sinag's beringin canopy. Sula listens to the subtle tremor of the deep roots long before storm clouds cross the horizon.",
+    "loreNote": "Teaches young travellers that the first beat of the Pukaw is never struck in panic—it is struck in remembrance."
+  },
+  {
+    "id": "person:berong",
+    "slug": "berong-of-sinag",
+    "name": "Berong",
+    "epithet": "Harbour Broker of Kampung Sinag",
+    "pathName": "Raja (Sovereign)",
+    "regionId": "region:maharlika",
+    "regionName": "Maharlika",
+    "era": "Age of the First Voyages",
+    "veilOnly": false,
+    "summary": "A sharp-eyed harbour broker whose tallies record every cargo of clove, resin, and unspoken favour crossing Maharlika's southern pier.",
+    "loreNote": "Never refuses a bargain—only insists the price be spoken where both the tide and the beringin can hear."
+  },
+  {
+    "id": "person:ukang",
+    "slug": "ukang-the-ferryman",
+    "name": "Ukang",
+    "epithet": "Reef-Guide of the Narrow Strait",
+    "pathName": "Pemburu (Hunter)",
+    "regionId": "region:sea-road",
+    "regionName": "The Sea Road",
+    "era": "Age of the First Voyages",
+    "veilOnly": false,
+    "summary": "A quiet outrigger guide who reads submerged coral heads by the shift of swell colour alone, steering vessels cleanly through the shifting shoals between Maharlika and Segara Raya.",
+    "loreNote": "Swears the Sea Road only narrows for captains who lie about what waits in their hold."
+  },
+  {
+    "id": "person:empu-darma",
+    "slug": "empu-darma",
+    "name": "Empu Darma",
+    "epithet": "Master Smith of the Ash-Year Forge",
+    "pathName": "Pandai (Smith)",
+    "regionId": "region:nusa-kawa",
+    "regionName": "Nusa Kawa",
+    "era": "Age of the Waking Drums",
+    "veilOnly": true,
+    "summary": "An heirloom keris-smith whose volcanic hearth burns beside Gunung Perahu's cooled lava channels—folding river iron and meteoric sand only for bearers willing to name their blade's oath.",
+    "loreNote": "Says a true keris is forged twice: once in ash and water, and once when its bearer chooses mercy over pride."
+  },
+  {
+    "id": "person:dayang-kalas",
+    "slug": "dayang-kalas",
+    "name": "Dayang Kalas",
+    "epithet": "Spice Envoy of Maluku",
+    "pathName": "Raja (Sovereign)",
+    "regionId": "region:maluku",
+    "regionName": "Maluku",
+    "era": "Age of the Waking Drums",
+    "veilOnly": false,
+    "summary": "Steward of the pearl-and-nutmeg treaties linking the eastern volcanic islands with the distant straits of Suwarna Wipa, known for settling blood feuds with a single ledger and a bowl of clove tea.",
+    "loreNote": "Guards the eastern pearl-ledgers that track which moons still gleam beneath the deep outer sea."
+  }
+]

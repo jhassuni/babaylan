@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   path_slug     TEXT NOT NULL DEFAULT 'nakhoda', -- nakhoda | pahlawan | dukun | pandai | pemburu | raja
-  role          TEXT NOT NULL DEFAULT 'reader',  -- reader | lorekeeper | admin
+  role          TEXT NOT NULL DEFAULT 'reader',  -- reader | editor | admin
+  is_banned     INTEGER NOT NULL DEFAULT 0,
   avatar_r2_key TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
@@ -203,3 +204,46 @@ CREATE TABLE IF NOT EXISTS media_assets (
 );
 
 CREATE INDEX IF NOT EXISTS idx_media_entity ON media_assets(entity_type, entity_id);
+
+-- -----------------------------------------------------------------------------
+-- 5. PEOPLE (Characters, Captains, Elders & Figures)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS people (
+  id            TEXT PRIMARY KEY,              -- e.g. 'person:captain-awang'
+  slug          TEXT NOT NULL UNIQUE,
+  region_id     TEXT REFERENCES regions(id) ON DELETE SET NULL,
+  name          TEXT NOT NULL,
+  epithet       TEXT,
+  path_slug     TEXT,
+  era_label     TEXT,
+  veil_only     INTEGER NOT NULL DEFAULT 0,
+  summary       TEXT NOT NULL,
+  lore_note     TEXT,
+  cover_r2_key  TEXT,
+  status        TEXT NOT NULL DEFAULT 'published', -- draft | published
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- -----------------------------------------------------------------------------
+-- 6. BACKOFFICE INVITES & SITE SETTINGS
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS invites (
+  id          TEXT PRIMARY KEY,
+  code        TEXT NOT NULL UNIQUE,
+  email       TEXT,                            -- Optional: restrict invite to specific email
+  role        TEXT NOT NULL DEFAULT 'editor',  -- editor | admin | reader
+  created_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  used_by     TEXT REFERENCES users(id) ON DELETE SET NULL,
+  used_at     TEXT,
+  expires_at  TEXT NOT NULL,
+  revoked_at  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+INSERT OR IGNORE INTO site_settings (key, value) VALUES ('registration_mode', 'open');

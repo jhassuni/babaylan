@@ -63,14 +63,14 @@ const entryGroups = [
       <!-- Auth Gate -->
       <div class="card studio-gate" id="studio-auth-gate">
         <div>
-          <h3>Sign In to Upload Artwork</h3>
+          <h3>Restricted to Sanctuary Admins &amp; Invited Lorekeepers</h3>
           <p style="margin:0.35rem 0 0;color:var(--ink-muted);font-size:0.94rem;">
-            Sign in with your account to upload images, copy direct `/media/...` links, or remove entries.
+            Media uploads now live inside the full <strong>Sanctuary Backoffice (/admin)</strong> and require an Admin or Editor role.
           </p>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" data-trigger-auth="signin">Sign In</button>
-          <button type="button" class="btn btn-secondary" data-trigger-auth="register">Create Account</button>
+          <a href="/admin" class="btn btn-primary">Open Sanctuary Backoffice →</a>
+          <button type="button" class="btn btn-secondary" data-trigger-auth="signin">Sign In</button>
         </div>
       </div>
 
@@ -413,8 +413,9 @@ const entryGroups = [
 
       function syncAuthVisibility() {
         const user = window.babaylanSocial && window.babaylanSocial.getUser();
-        if (gate) gate.hidden = Boolean(user);
-        if (workspace) workspace.hidden = !user;
+        const allowed = Boolean(user && (user.role === 'admin' || user.role === 'editor'));
+        if (gate) gate.hidden = allowed;
+        if (workspace) workspace.hidden = !allowed;
       }
 
       async function checkHealth() {

@@ -47,6 +47,10 @@ const pathOptions = [
         <label for="reg-pass">Passphrase</label>
         <input id="reg-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
       </div>
+      <div class="sm-field" id="sm-invite-field" hidden>
+        <label for="reg-invite">Invite Code</label>
+        <input id="reg-invite" type="text" placeholder="BBL-XXXX-XXXX" />
+      </div>
       <p class="sm-error" id="sm-reg-error" aria-live="polite"></p>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Reader Account</button>
     </form>
@@ -83,7 +87,7 @@ const pathOptions = [
         </div>
       </div>
       <div style="display:grid;gap:0.55rem;">
-        <a href="/studio" class="btn btn-primary" style="width:100%;justify-content:center;">Open Media Studio →</a>
+        <a href="/admin" class="btn btn-primary" id="sm-backoffice-link" style="width:100%;justify-content:center;" hidden>Open Sanctuary Backoffice →</a>
         <button type="button" class="btn btn-secondary" id="sm-signout-btn" style="width:100%;justify-content:center;">Sign Out</button>
       </div>
     </div>
@@ -582,6 +586,9 @@ const pathOptions = [
       window.babaylanSocial = {
         mode: 'api', // switches automatically to 'local' only if Worker /api/* is absent (e.g. plain astro preview)
         currentUser: null,
+        registrationMode: 'open',
+        hasAdmin: true,
+        pendingInviteCode: '',
         summaryCache: {},
         commentsCache: {},
         activeDrawerEntity: null,
@@ -647,7 +654,11 @@ const pathOptions = [
             ]);
 
             this.mode = 'api';
-            this.currentUser = meRes.ok ? meRes.data.user || null : null;
+            if (meRes.ok && meRes.data) {
+              this.currentUser = meRes.data.user || null;
+              this.registrationMode = meRes.data.registrationMode || 'open';
+              this.hasAdmin = Boolean(meRes.data.hasAdmin);
+            }
             if (sumRes.ok && sumRes.data && sumRes.data.items) {
               Object.assign(this.summaryCache, sumRes.data.items);
             }
@@ -685,17 +696,18 @@ const pathOptions = [
           return this.commentsCache[entityId] || [];
         },
 
-        async register({ name, email, path, password }) {
+        async register({ name, email, path, password, inviteCode }) {
           if (this.mode === 'api') {
             try {
               const res = await apiRequest('/api/auth/register', {
                 method: 'POST',
-                body: JSON.stringify({ name, email, path, password }),
+                body: JSON.stringify({ name, email, path, password, inviteCode: inviteCode || '' }),
               });
               if (!res.ok || !res.data.ok) {
                 return { ok: false, error: (res.data && res.data.error) || 'Could not create account.' };
               }
               this.currentUser = res.data.user;
+              this.pendingInviteCode = '';
               await this.hydratePage();
               return { ok: true, user: this.currentUser };
             } catch (err) {
@@ -939,7 +951,11 @@ const pathOptions = [
           if (this.mode === 'api') {
             try {
               const meRes = await apiRequest('/api/auth/me', { method: 'GET' });
-              if (meRes.ok) this.currentUser = meRes.data.user || null;
+              if (meRes.ok && meRes.data) {
+                this.currentUser = meRes.data.user || null;
+                this.registrationMode = meRes.data.registrationMode || 'open';
+                this.hasAdmin = Boolean(meRes.data.hasAdmin);
+              }
             } catch {}
           }
           const user = this.getUser();
@@ -948,6 +964,9 @@ const pathOptions = [
           const signForm = document.getElementById('sm-signin-form');
           const prof = document.getElementById('sm-profile');
           const heading = document.getElementById('sm-heading');
+          const boLink = document.getElementById('sm-backoffice-link');
+          const inviteField = document.getElementById('sm-invite-field');
+          const inviteInput = document.getElementById('reg-invite');
 
           if (user) {
             if (heading) heading.textContent = 'Reader Profile';
@@ -960,9 +979,22 @@ const pathOptions = [
             const pEmail = document.getElementById('sm-prof-email');
             const sReact = document.getElementById('sm-stat-reactions');
             const sCmt = document.getElementById('sm-stat-comments');
-            if (pPath) pPath.textContent = `Path of the ${PATH_NAMES[user.path] || 'Wayfarer'}`;
+            const roleTag = user.role === 'admin' ? ' · Admin' : user.role === 'editor' ? ' · Lorekeeper' : '';
+            if (pPath) pPath.textContent = `Path of the ${PATH_NAMES[user.path] || 'Wayfarer'}${roleTag}`;
             if (pName) pName.textContent = user.name;
             if (pEmail) pEmail.textContent = user.email;
+
+            if (boLink) {
+              if (user.role === 'admin' || user.role === 'editor') {
+                boLink.textContent = 'Open Sanctuary Backoffice →';
+                boLink.hidden = false;
+              } else if (!this.hasAdmin) {
+                boLink.textContent = 'Claim Sanctuary Admin (/admin) →';
+                boLink.hidden = false;
+              } else {
+                boLink.hidden = true;
+              }
+            }
 
             if (this.mode === 'api' && user.stats) {
               if (sReact) sReact.textContent = String(user.stats.reactions || 0);
@@ -990,6 +1022,9 @@ const pathOptions = [
             if (prof) prof.hidden = true;
             if (regForm) regForm.hidden = mode !== 'register';
             if (signForm) signForm.hidden = mode !== 'signin';
+            const showInvite = Boolean(this.pendingInviteCode) || this.registrationMode === 'invite_only' || this.registrationMode === 'closed';
+            if (inviteField) inviteField.hidden = !showInvite;
+            if (inviteInput && this.pendingInviteCode) inviteInput.value = this.pendingInviteCode;
             document.querySelectorAll('.sm-tab').forEach((btn) => {
               const active = btn.getAttribute('data-auth-tab') === mode;
               btn.classList.toggle('is-active', active);
@@ -1234,11 +1269,13 @@ const pathOptions = [
             const err = document.getElementById('sm-reg-error');
             const btn = form.querySelector('button[type="submit"]');
             if (btn) btn.disabled = true;
+            const invEl = document.getElementById('reg-invite');
             const res = await api.register({
               name: document.getElementById('reg-name').value,
               email: document.getElementById('reg-email').value,
               path: document.getElementById('reg-path').value,
               password: document.getElementById('reg-pass').value,
+              inviteCode: invEl ? invEl.value : '',
             });
             if (btn) btn.disabled = false;
             if (!res.ok) {

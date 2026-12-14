@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import CommentSection from '../../components/social/CommentSection.astro';
+---
+
+<BaseLayout
+  title="Chronicle Reader"
+  description="Read stories and chronicles published across the living archive of Nusantara."
+  activeNav="tales"
+>
+  <div class="read-progress-track" aria-hidden="true">
+    <div class="read-progress-bar" id="dyn-progress-bar"></div>
+  </div>
+
+  <article class="tale-article" id="dyn-article">
+    <header class="tale-header">
+      <div class="container-narrow">
+        <a href="/tales" class="back-link">← All Tales &amp; Chronicles</a>
+
+        <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
+          <span class="tag tag-warm" id="dyn-region-tag">Nusantara</span>
+          <span class="tag" id="dyn-era-tag">Chronicle</span>
+          <span class="tag tag-accent" id="dyn-draft-tag" hidden>Draft Preview</span>
+        </div>
+
+        <h1 id="dyn-title">Loading Chronicle…</h1>
+        <p class="lead" id="dyn-subtitle" style="margin-top:0.65rem;"></p>
+
+        <div class="reader-bar">
+          <p class="gloss-hint" id="dyn-tie-hint">Published directly to the living Nusantara archive.</p>
+          <div class="reader-controls" role="group" aria-label="Reading text size">
+            <span class="reader-ctrl-label">Text</span>
+            <button type="button" class="reader-btn" data-dyn-scale="0.92">A−</button>
+            <button type="button" class="reader-btn is-active" data-dyn-scale="1">A</button>
+            <button type="button" class="reader-btn" data-dyn-scale="1.14">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container" id="dyn-cover-wrap" style="margin-top:2rem;" hidden>
+        <div class="tale-hero-img">
+          <img id="dyn-cover-img" src="" alt="" />
+        </div>
+      </div>
+    </header>
+
+    <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
+      <div class="prose" id="dyn-prose">
+        <p style="color:var(--ink-subtle);">Fetching chronicle from the harbour ledger…</p>
+      </div>
+
+      <div id="dyn-social-wrap" hidden>
+        <SocialBar entityId="tale:loading" entityType="tale" title="Chronicle" shareUrl="/tales" inlineComments />
+        <CommentSection entityId="tale:loading" entityType="tale" title="Chronicle" />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .read-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 80;
+    pointer-events: none;
+  }
+
+  .read-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-warm), var(--accent));
+  }
+
+  .tale-header {
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+  }
+
+  .back-link {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .reader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .gloss-hint {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--ink-subtle);
+    margin: 0;
+  }
+
+  .reader-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .reader-ctrl-label {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-right: 0.25rem;
+  }
+
+  .reader-btn {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.56rem;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+  }
+
+  .reader-btn.is-active {
+    border-color: var(--accent-warm);
+    color: var(--ink);
+    background: var(--bg-elevated);
+  }
+
+  .tale-hero-img {
+    max-width: 980px;
+    margin-inline: auto;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    aspect-ratio: 16 / 9;
+  }
+
+  .tale-hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMd(md) {
+      const lines = String(md || '').split('\n');
+      const out = [];
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        let html = esc(line)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>');
+        if (line.startsWith('### ')) out.push(`<h3>${html.slice(4)}</h3>`);
+        else if (line.startsWith('## ')) out.push(`<h2>${html.slice(3)}</h2>`);
+        else if (line.startsWith('> ')) out.push(`<blockquote><p>${html.slice(2)}</p></blockquote>`);
+        else if (line === '---') out.push('<hr />');
+        else out.push(`<p>${html}</p>`);
+      }
+      return out.join('\n');
+    }
+
+    async function initDynStory() {
+      const titleEl = document.getElementById('dyn-title');
+      if (!titleEl || titleEl.dataset.bound) return;
+      titleEl.dataset.bound = '1';
+
+      const params = new URLSearchParams(window.location.search);
+      const slug = (params.get('slug') || '').trim();
+      const prose = document.getElementById('dyn-prose');
+
+      if (!slug) {
+        titleEl.textContent = 'Chronicle Not Specified';
+        if (prose) prose.innerHTML = '<p>Return to <a href="/tales">Tales &amp; Chronicles</a> to select a story.</p>';
+        return;
+      }
+
+      // Text scale controls
+      document.querySelectorAll('[data-dyn-scale]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.getAttribute('data-dyn-scale') || '1';
+          if (prose) prose.style.fontSize = `${(1.12 * Number(s)).toFixed(3)}rem`;
+          document.querySelectorAll('[data-dyn-scale]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+
+      if (!window.__dynScrollBound) {
+        window.__dynScrollBound = true;
+        window.addEventListener(
+          'scroll',
+          () => {
+            const b = document.getElementById('dyn-progress-bar');
+            if (!b) return;
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+            b.style.width = `${pct.toFixed(1)}%`;
+          },
+          { passive: true }
+        );
+      }
+
+      try {
+        const res = await fetch(`/api/stories/${encodeURIComponent(slug)}`, { credentials: 'same-origin' });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.story) {
+          titleEl.textContent = 'Chronicle Not Found';
+          if (prose) prose.innerHTML = '<p>This chronicle may be a private draft or has not been published yet.</p>';
+          return;
+        }
+        const st = data.story;
+        document.title = `${st.title} · Babaylan: Blood & Spirit`;
+        titleEl.textContent = st.title;
+        document.getElementById('dyn-subtitle').textContent = st.subtitle || st.excerpt || '';
+        document.getElementById('dyn-region-tag').textContent = st.regionName || 'Nusantara';
+        document.getElementById('dyn-era-tag').textContent = st.eraLabel || 'Chronicle';
+        if (st.status === 'draft') document.getElementById('dyn-draft-tag').hidden = false;
+        if (st.novelTie) document.getElementById('dyn-tie-hint').textContent = `Connected Volume Beat: ${st.novelTie}`;
+        if (st.coverUrl) {
+          const wrap = document.getElementById('dyn-cover-wrap');
+          const img = document.getElementById('dyn-cover-img');
+          img.src = st.coverUrl;
+          img.alt = st.title;
+          wrap.hidden = false;
+        }
+        if (prose) {
+          prose.innerHTML = renderMd(st.bodyMd || st.excerpt || '');
+        }
+
+        const socialWrap = document.getElementById('dyn-social-wrap');
+        if (socialWrap) {
+          const bar = socialWrap.querySelector('[data-social-bar]');
+          const cmt = socialWrap.querySelector('[data-inline-comment-box]');
+          const sharePath = `/tales/read?slug=${encodeURIComponent(st.slug)}`;
+          if (bar) {
+            bar.setAttribute('data-entity-id', st.id);
+            bar.setAttribute('data-entity-title', st.title);
+            bar.setAttribute('data-share-url', sharePath);
+          }
+          if (cmt) {
+            cmt.setAttribute('data-entity-id', st.id);
+            cmt.setAttribute('data-entity-title', st.title);
+          }
+          socialWrap.hidden = false;
+          if (window.babaylanSocial) window.babaylanSocial.hydratePage();
+        }
+      } catch {
+        titleEl.textContent = 'Unable to Load Chronicle';
+        if (prose) prose.innerHTML = '<p>Could not reach the Nusantara archive database.</p>';
+      }
+    }
+
+    if (!window.__dynStoryBound) {
+      window.__dynStoryBound = true;
+      document.addEventListener('astro:page-load', initDynStory);
+    }
+    initDynStory();
+  })();
+</script>
