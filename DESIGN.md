@@ -1,4 +1,4 @@
-# Babaylan World (`babaylanworld.com`) — Design Reference
+# Babaylan Tales (`babaylantales.com`) — Design Reference
 
 Synced with the Notion **Web Portal** design bible and **Babaylan — The Core Concept (Consciousness & Union)**.
 

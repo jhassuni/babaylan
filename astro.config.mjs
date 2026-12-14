@@ -4,6 +4,6 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://babaylanworld.com',
+  site: 'https://babaylantales.com',
   integrations: [mdx(), sitemap()],
 });

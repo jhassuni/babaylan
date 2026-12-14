@@ -1,4 +1,4 @@
-# Babaylan World (`babaylanworld.com`)
+# Babaylan Tales (`babaylantales.com`)
 
 The official web portal, interactive **Atlas of Nusantara**, **Quest Chronicles**, and **Six-Volume Novel Hub** for ***Babaylan: Blood & Spirit***.
 
@@ -22,7 +22,6 @@ npm run preview  # Preview the production build locally
 
 ## Deploying to Cloudflare Pages
 
-1. Push this repository to GitHub (`jhassuni/babaylanworld`).
-2. In Cloudflare Pages → **Create a project → Connect to Git** → select `babaylanworld`.
-3. Build command: `npm run build` · Build output directory: `dist`.
-4. Attach custom domain `babaylanworld.com` via Cloudflare DNS.
+1. Connect GitHub repository **`jhassuni/babaylan`** in Cloudflare Pages (**Create a project → Connect to Git**).
+2. Build command: `npm run build` · Build output directory: `dist`.
+3. Attach custom domain **`babaylantales.com`** via Cloudflare DNS.
