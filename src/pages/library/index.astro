@@ -9,6 +9,7 @@ import {
   events,
   items,
   people,
+  glossary,
   getRegion,
 } from '../../lib/canon';
 
@@ -155,8 +156,8 @@ const entries: WorldEntry[] = [
     tags: ['Spirit', s.region].filter(Boolean),
     linkedEntries: defaultLinks[s.id] || [],
     coverUrl: '',
-    href: `/codex#spirits`,
-    hrefLabel: 'Open in Codex',
+    href: `/atlas/${s.regionSlug}`,
+    hrefLabel: `Explore ${s.region}`,
   })),
   ...events.map((e) => {
     const reg = getRegion(e.regionId);
@@ -204,8 +205,36 @@ const entries: WorldEntry[] = [
       tags: ['Relic', it.kind].filter(Boolean),
       linkedEntries: defaultLinks[it.id] || [],
       coverUrl: '',
-      href: '/codex',
-      hrefLabel: 'View Tradition',
+      href: reg ? `/atlas/${reg.slug}` : '',
+      hrefLabel: reg ? `Origin: ${reg.name}` : '',
+    };
+  }),
+  ...glossary.map((g) => {
+    const slug = g.term
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return {
+      id: `glossary:${slug}`,
+      _table: 'world_entries',
+      slug,
+      category: 'glossary',
+      categorySlug: 'glossary',
+      categoryLabel: g.category,
+      title: g.term,
+      subtitle: `${g.category} · /${g.pronunciation}/`,
+      meta: g.category,
+      regionId: 'all',
+      regionName: 'Nusantara',
+      regionSlug: 'all',
+      summary: g.gloss,
+      note: g.note,
+      veilOnly: false,
+      tags: ['Glossary', g.category].filter(Boolean),
+      linkedEntries: [],
+      coverUrl: '',
+      href: '',
+      hrefLabel: '',
     };
   }),
 ];
@@ -218,26 +247,27 @@ const initialCounts = {
   spirit: spirits.length,
   event: events.length,
   item: items.length,
+  glossary: glossary.length,
 };
 
 const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout
-  title="The World of Nusantara"
-  description="Compendium of people, places, veiled sanctuaries, spirits, events, and relics across the Nusantara archipelago."
+  title="Library — The World of Nusantara"
+  description="Library of people, places, veiled sanctuaries, spirits, events, relics, and archipelago glossary across Nusantara."
   activeNav="library"
 >
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">World Compendium · People · Places · Sanctuaries · Spirits · Events · Relics</span>
+      <span class="eyebrow">Library · People · Places · Sanctuaries · Spirits · Events · Relics · Glossary</span>
       <h1 id="lib-page-title">The World of Nusantara</h1>
       <p class="lead" id="lib-page-subtitle" style="max-width:66ch;margin-top:0.8rem;">
-        Every figure, harbour, veiled threshold, spirit, omen, and relic shaping the archipelago — each entry cross-linked to the tales and regions where it appears.
+        Every figure, harbour, veiled threshold, spirit, omen, relic, and Nusantara term — cross-linked directly to the tales and coasts where it lives.
       </p>
 
       <!-- CATEGORY TABS (RECONCILED WITH D1 TAXONOMIES) -->
-      <div class="lib-tabs" id="lib-tabs" role="tablist" aria-label="World categories">
+      <div class="lib-tabs" id="lib-tabs" role="tablist" aria-label="Library categories">
         <button type="button" class="lib-tab is-active" data-cat="all">
           All Entries <span class="tab-count">{initialCounts.all}</span>
         </button>
@@ -258,6 +288,9 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
         </button>
         <button type="button" class="lib-tab" data-cat="item">
           Relics &amp; Items <span class="tab-count">{initialCounts.item}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="glossary">
+          Glossary <span class="tab-count">{initialCounts.glossary}</span>
         </button>
       </div>
 
@@ -369,11 +402,13 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
               </div>
             )}
 
-            <div class="lib-card-actions">
-              <a href={entry.href} class="lib-go-link">
-                {entry.hrefLabel} →
-              </a>
-            </div>
+            {entry.href && entry.hrefLabel && (
+              <div class="lib-card-actions">
+                <a href={entry.href} class="lib-go-link">
+                  {entry.hrefLabel} →
+                </a>
+              </div>
+            )}
 
             <SocialBar
               entityId={entry.id}
@@ -846,9 +881,13 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
                 .join('')}</div>`
             : ''
         }
-        <div class="lib-card-actions">
-          <a href="${esc(entry.href || '/atlas')}" class="lib-go-link">${esc((entry.hrefLabel || 'Explore in Atlas').replace(/\s*→\s*$/, ''))} →</a>
-        </div>
+        ${
+          entry.href && entry.hrefLabel
+            ? `<div class="lib-card-actions">
+                <a href="${esc(entry.href)}" class="lib-go-link">${esc(entry.hrefLabel.replace(/\s*→\s*$/, ''))} →</a>
+              </div>`
+            : ''
+        }
         ${buildSocialBarHtml(entry.id, entry.category || 'world', entry.title, shareUrl)}
       `;
       return article;
@@ -889,6 +928,7 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
           { key: 'spirit', label: 'Spirits & Beasts', slug: 'monsters' },
           { key: 'event', label: 'Events & Omens', slug: 'events' },
           { key: 'item', label: 'Relics & Items', slug: 'items' },
+          { key: 'glossary', label: 'Glossary', slug: 'glossary' },
         ];
         const customCats = Array.isArray(data.categories)
           ? data.categories.filter(

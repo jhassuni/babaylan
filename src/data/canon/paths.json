@@ -6,7 +6,6 @@
     "english": "Seafarer",
     "role": "Navigator · Captain of the Monsoon Lanes",
     "homeland": "Segara Raya",
-    "volume": "Vol. 1 — The Map That Should Not Exist",
     "weapons": ["Kampilan", "Parang", "Cracked Sea-Flute"],
     "summary": "Ship-captains, chart-readers, and sea-bargainers who know every monsoon lane, reef lien, and harbor taboo across Nusantara."
   },
@@ -17,7 +16,6 @@
     "english": "Warrior",
     "role": "Shield-Bearer · Oath-Bound Champion",
     "homeland": "Maharlika",
-    "volume": "Vol. 2 — The Oath You Did Not Choose",
     "weapons": ["Kampilan", "Kalasag (Shield)", "Sibat (Spear)"],
     "summary": "Oath-bound champions of the coastal villages who stand between the drum tower and the rising dark."
   },
@@ -28,7 +26,6 @@
     "english": "Sorcerer",
     "role": "Spirit-Mediator · Keeper of Rites & Remedies",
     "homeland": "Maharlika",
-    "volume": "Vol. 3 — The Spirits Who Stopped Answering",
     "weapons": ["Anting-anting (Charm)", "Kris-staff", "Jamu & Ritual Chants"],
     "summary": "Spirit-mediators, herbalists, and chanters who negotiate directly with anito, diwata, and the silent courts beneath the roots."
   },
@@ -39,7 +36,6 @@
     "english": "Smith",
     "role": "Master Forger · Keeper of Caldera Fire",
     "homeland": "Nusa Kawa",
-    "volume": "Vol. 4 — The Blade That Remembers",
     "weapons": ["Keris (Wavy Dagger)", "Panabas", "Volcanic Hammer"],
     "summary": "Master artisans who quench iron in caldera fire and know that every forged blade carries a memory—and a price."
   },
@@ -50,7 +46,6 @@
     "english": "Hunter",
     "role": "Tracker · Reader of Omens & Trails",
     "homeland": "Maharlika",
-    "volume": "Vol. 5 — The Prey That Is Not an Animal",
     "weapons": ["Sumpit (Blowgun)", "Pana / Busur (Bow)", "Badik"],
     "summary": "Trackers of the misted terraces and river-islands who read omen-birds, spirit trails, and trickster snares."
   },
@@ -61,7 +56,6 @@
     "english": "King",
     "role": "Sovereign · Witness & Keeper of Oaths",
     "homeland": "Suwarna Wipa",
-    "volume": "Vol. 6 — The Throne You Do Not Deserve",
     "weapons": ["Royal Keris", "Banners & Decrees", "Barung"],
     "summary": "Exiled scions and rightful magistrates who wield oath, witness, and the weight of lineage to rally villages and spirits alike."
   }

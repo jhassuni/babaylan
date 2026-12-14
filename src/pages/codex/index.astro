@@ -1,179 +1,56 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialBar from '../../components/social/SocialBar.astro';
-import { paths, glossary, spirits } from '../../lib/canon';
+import { paths, regions } from '../../lib/canon';
 ---
 
 <BaseLayout
-  title="The Living Codex"
-  description="The Six Paths of Nusantara, Dual-Sight Spirits of Nusantara folklore, artisanal island weapons, and searchable Glossed Glossary."
+  title="Codex — The Six Paths"
+  description="The Six Ancestral Paths of Nusantara: Nakhoda, Pahlawan, Dukun, Pandai, Pemburu, and Raja."
   activeNav="codex"
 >
   <section class="section-tight">
     <div class="container">
-      <span class="eyebrow">The Living Codex · Paths, Spirits &amp; Vocabulary</span>
-      <h1>The Codex of Babaylan</h1>
-      <p class="lead" style="max-width:65ch;margin-top:0.8rem;">
-        Every path, weapon, ritual, and spirit across Nusantara follows one rule: <em>native name first, English gloss second</em>. Browse the six paths, lift the veil on Nusantara’s spirits, or search any word you encountered in the stories.
+      <span class="eyebrow">The Codex · Six Ancestral Bearings</span>
+      <h1>The Six Paths</h1>
+      <p class="lead" style="max-width:64ch;margin-top:0.8rem;">
+        Before awakening to Babaylan, travellers walk one of six ancient callings across Nusantara—each rooted in its own shore, craft, and discipline.
       </p>
-      <div class="codex-jumps">
-        <a href="#paths" class="tag">The Six Paths</a>
-        <a href="#spirits" class="tag tag-warm">Spirits of Nusantara</a>
-        <a href="#glossary" class="tag tag-accent">Words of Nusantara</a>
-      </div>
     </div>
   </section>
 
-  <!-- THE SIX PATHS -->
-  <section class="section-tight" id="paths">
+  <section class="section-tight" id="paths" style="padding-top:0.5rem;">
     <div class="container">
-      <span class="eyebrow">Six Ancestral Paths · One Shared Awakening</span>
-      <h2 style="margin-bottom:1.75rem;">The Six Paths</h2>
-
       <div class="paths-grid">
-        {paths.map((cls) => (
-          <article class="card path-card">
-            <div class="meta-row" style="margin-bottom:0.55rem;">
-              <span class="tag tag-warm">{cls.english}</span>
-              <span>{cls.homeland}</span>
-            </div>
-            <h3>{cls.name}</h3>
-            <p class="path-role">{cls.role}</p>
-            <p style="font-size:0.94rem;color:var(--ink-muted);margin-bottom:1rem;flex:1;">
-              {cls.summary}
-            </p>
-            <div class="path-weapons">
-              <span class="mini-label">Artisanal Arsenal</span>
-              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.35rem;">
-                {cls.weapons.map((w) => <span class="tag">{w}</span>)}
+        {paths.map((cls) => {
+          const homelandSlug = regions.find((r) => r.name === cls.homeland)?.slug ?? 'maharlika';
+          return (
+            <article class="card path-card">
+              <div class="meta-row" style="margin-bottom:0.55rem;">
+                <span class="tag tag-warm">{cls.english}</span>
+                <a href={`/atlas/${homelandSlug}`} class="tag tag-accent">{cls.homeland}</a>
               </div>
-            </div>
-            <div class="path-vol">{cls.volume}</div>
-            <SocialBar
-              entityId={cls.id}
-              entityType="path"
-              title={`${cls.name} (${cls.english})`}
-              shareUrl="/codex#paths"
-              compact
-            />
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <div class="container"><div class="woven-divider"></div></div>
-
-  <!-- DUAL-SIGHT SPIRITS OF NUSANTARA -->
-  <section class="section" id="spirits">
-    <div class="container">
-      <div class="spirits-head">
-        <div>
-          <span class="eyebrow">Folklore Rendered With Warmth · Dual Sight</span>
-          <h2>Spirits of Nusantara</h2>
-          <p class="lead" style="max-width:62ch;margin-top:0.65rem;margin-bottom:0;">
-            By day, coastal villagers speak in wary rumor. Lift the veil—globally or on any single card—to learn the courtesy, offering, and etiquette that turns dread into respect.
-          </p>
-        </div>
-      </div>
-
-      <div class="spirits-grid">
-        {spirits.map((sp) => (
-          <article class="card spirit-card" data-spirit-card>
-            <div class="spirit-top">
-              <div>
-                <div class="meta-row" style="margin-bottom:0.45rem;">
-                  <a href={`/atlas/${sp.regionSlug}`} class="tag tag-accent">{sp.region}</a>
-                  <span class="gloss-pron">/{sp.pronunciation}/</span>
+              <h2>{cls.name}</h2>
+              <p class="path-role">{cls.role}</p>
+              <p style="font-size:0.94rem;color:var(--ink-muted);margin-bottom:1.1rem;flex:1;">
+                {cls.summary}
+              </p>
+              <div class="path-weapons">
+                <span class="mini-label">Signature Craft &amp; Arms</span>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
+                  {cls.weapons.map((w) => <span class="tag">{w}</span>)}
                 </div>
-                <h3>{sp.name}</h3>
-                <p class="spirit-epithet">{sp.epithet}</p>
               </div>
-              <button
-                type="button"
-                class="spirit-peek-btn"
-                aria-pressed="false"
-                title="Peek beneath the veil on this spirit"
-              >
-                <span class="peek-label-day">Lift Veil</span>
-                <span class="peek-label-night">Mortal Rumor</span>
-              </button>
-            </div>
-
-            <div class="spirit-face spirit-face-rumor">
-              <span class="spirit-face-kicker">Sunlit Sight · Village Rumor</span>
-              <p>{sp.mortalRumor}</p>
-            </div>
-
-            <div class="spirit-face spirit-face-etiquette">
-              <span class="spirit-face-kicker spirit-kicker-veil">Babaylan Sight · Spirit Etiquette</span>
-              <p>{sp.spiritEtiquette}</p>
-            </div>
-
-            <p class="spirit-heritage">{sp.heritage}</p>
-            <SocialBar
-              entityId={sp.id}
-              entityType="spirit"
-              title={sp.name}
-              shareUrl={`/library#entry=${encodeURIComponent(sp.id)}`}
-              compact
-            />
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <div class="container"><div class="woven-divider"></div></div>
-
-  <!-- SEARCHABLE GLOSSED GLOSSARY -->
-  <section class="section" id="glossary">
-    <div class="container">
-      <div class="glossary-head">
-        <div>
-          <span class="eyebrow">Glossed Glossary · Pronunciation &amp; Meaning</span>
-          <h2>Words of Nusantara</h2>
-        </div>
-        <div class="glossary-search-wrap">
-          <label for="glossary-search" class="sr-only">Search glossary terms</label>
-          <input
-            id="glossary-search"
-            type="search"
-            placeholder="Filter terms (e.g. perahu, Ilalim, keris, Pukaw)..."
-          />
-        </div>
-      </div>
-
-      <div class="glossary-grid" id="glossary-grid">
-        {glossary.map((g) => (
-          <article
-            class="card glossary-card"
-            data-search={`${g.term} ${g.gloss} ${g.category} ${g.note}`.toLowerCase()}
-          >
-            <div class="glossary-top">
-              <h3>{g.term}</h3>
-              <span class="gloss-pron">/{g.pronunciation}/</span>
-            </div>
-            <div class="meta-row" style="margin-bottom:0.65rem;">
-              <span class="tag tag-accent">{g.category}</span>
-            </div>
-            <p class="glossary-def">{g.gloss}</p>
-            <p class="glossary-note">{g.note}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CULTURAL CARE NOTE -->
-  <section class="section-tight" style="padding-top:0;">
-    <div class="container">
-      <div class="card culture-note">
-        <span class="eyebrow">Cultural Care &amp; Living Tradition</span>
-        <h3>Honoring the Heritage Behind the Fantasy</h3>
-        <p style="color:var(--ink-muted);max-width:74ch;margin-top:0.65rem;margin-bottom:0;">
-          <em>Babaylan: Blood &amp; Spirit</em> draws inspiration from the shared precolonial maritime heritage of the Malay and Austronesian world—spanning traditions across the Philippines, Malaysia, Indonesia, Borneo, Sulawesi, and Maluku. Nusantara is a fictional composite archipelago with no modern country names; deities and sacred living practices are witnessed with dignity, never reduced to disposable loot or parody, and real-world traditions are credited openly.
-        </p>
+              <SocialBar
+                entityId={cls.id}
+                entityType="path"
+                title={`${cls.name} (${cls.english})`}
+                shareUrl="/codex#paths"
+                compact
+              />
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -184,13 +61,6 @@ import { paths, glossary, spirits } from '../../lib/canon';
     scroll-margin-top: 5.5rem;
   }
 
-  .codex-jumps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-top: 1.25rem;
-  }
-
   .paths-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -198,9 +68,14 @@ import { paths, glossary, spirits } from '../../lib/canon';
   }
 
   .path-card {
-    padding: 1.55rem;
+    padding: 1.6rem;
     display: flex;
     flex-direction: column;
+  }
+
+  .path-card h2 {
+    font-size: 1.45rem;
+    margin: 0;
   }
 
   .path-role {
@@ -208,7 +83,7 @@ import { paths, glossary, spirits } from '../../lib/canon';
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--accent);
-    margin: 0.25rem 0 0.75rem;
+    margin: 0.3rem 0 0.8rem;
   }
 
   .mini-label {
@@ -220,257 +95,15 @@ import { paths, glossary, spirits } from '../../lib/canon';
     color: var(--ink-subtle);
   }
 
-  .path-vol {
-    margin-top: 1.15rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--hairline);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--accent-warm);
-    font-weight: 600;
-  }
-
-  /* Dual-Sight Spirits of Nusantara */
-  .spirits-head {
-    margin-bottom: 1.85rem;
-  }
-
-  .spirits-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.35rem;
-  }
-
-  .spirit-card {
-    padding: 1.55rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    transition: border-color 280ms ease, background-color 320ms ease;
-  }
-
-  .spirit-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .spirit-epithet {
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent-warm);
-    margin: 0.2rem 0 0;
-  }
-
-  .spirit-peek-btn {
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.36rem 0.72rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
-    color: var(--ink);
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: border-color 200ms ease, background-color 200ms ease;
-  }
-
-  .spirit-peek-btn:hover {
-    border-color: var(--accent);
-  }
-
-  .spirit-face {
-    padding: 1rem 1.1rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline);
-  }
-
-  .spirit-face p {
-    margin: 0.35rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.62;
-    color: var(--ink);
-  }
-
-  .spirit-face-kicker {
-    font-family: var(--font-ui);
-    font-size: 0.67rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--accent-warm);
-  }
-
-  .spirit-kicker-veil {
-    color: var(--accent);
-  }
-
-  /* Default (Sunlit Sight): show Rumor, hide Etiquette */
-  .spirit-face-etiquette,
-  .peek-label-night {
-    display: none;
-  }
-
-  /* Global Babaylan Sight OR local card flip shows Etiquette */
-  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .spirit-face-rumor,
-  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .spirit-face-rumor,
-  :global(:root:not([data-sight])) .spirit-card.is-flipped .spirit-face-rumor {
-    display: none;
-  }
-
-  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .spirit-face-etiquette,
-  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .spirit-face-etiquette,
-  :global(:root:not([data-sight])) .spirit-card.is-flipped .spirit-face-etiquette {
-    display: block;
-    border-color: rgba(53, 194, 182, 0.42);
-  }
-
-  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .peek-label-day,
-  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .peek-label-day,
-  :global(:root:not([data-sight])) .spirit-card.is-flipped .peek-label-day {
-    display: none;
-  }
-
-  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .peek-label-night,
-  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .peek-label-night,
-  :global(:root:not([data-sight])) .spirit-card.is-flipped .peek-label-night {
-    display: inline;
-  }
-
-  .spirit-heritage {
-    margin: auto 0 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--hairline);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--ink-subtle);
-  }
-
-  .glossary-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.25rem;
-    margin-bottom: 1.85rem;
-  }
-
-  .glossary-search-wrap input {
-    width: min(360px, 85vw);
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-card);
-    color: var(--ink);
-    font-family: var(--font-ui);
-    font-size: 0.88rem;
-  }
-
-  .glossary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.15rem;
-  }
-
-  .glossary-card {
-    padding: 1.4rem;
-  }
-
-  .glossary-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .gloss-pron {
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--ink-subtle);
-  }
-
-  .glossary-def {
-    font-weight: 600;
-    font-size: 0.98rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .glossary-note {
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-    margin-bottom: 0;
-  }
-
-  .culture-note {
-    padding: clamp(1.75rem, 4vw, 2.65rem);
-    background: var(--bg-elevated);
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-  }
-
   @media (max-width: 960px) {
     .paths-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
-  @media (max-width: 720px) {
-    .paths-grid,
-    .spirits-grid,
-    .glossary-grid {
+  @media (max-width: 680px) {
+    .paths-grid {
       grid-template-columns: 1fr;
     }
   }
 </style>
-
-<script is:inline>
-  (function () {
-    function initCodex() {
-      const input = document.getElementById('glossary-search');
-      if (input && !input.dataset.bound) {
-        input.dataset.bound = '1';
-        const cards = document.querySelectorAll('.glossary-card');
-        input.addEventListener('input', function () {
-          const q = input.value.trim().toLowerCase();
-          cards.forEach(function (card) {
-            const hay = card.getAttribute('data-search') || '';
-            card.style.display = !q || hay.includes(q) ? 'block' : 'none';
-          });
-        });
-      }
-
-      document.querySelectorAll('[data-spirit-card]').forEach(function (card) {
-        const btn = card.querySelector('.spirit-peek-btn');
-        if (!btn || btn.dataset.bound) return;
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', function () {
-          const flipped = card.classList.toggle('is-flipped');
-          btn.setAttribute('aria-pressed', String(flipped));
-          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
-            window.babaylanAudio.playOrbChime(flipped);
-          }
-        });
-      });
-    }
-
-    if (!window.__codexPageLoadBound) {
-      window.__codexPageLoadBound = true;
-      document.addEventListener('astro:page-load', initCodex);
-    }
-    initCodex();
-  })();
-</script>

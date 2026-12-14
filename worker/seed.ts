@@ -4,6 +4,7 @@ import dungeonsSeed from '../src/data/canon/dungeons.json';
 import spiritsSeed from '../src/data/canon/spirits.json';
 import eventsSeed from '../src/data/canon/events.json';
 import itemsSeed from '../src/data/canon/items.json';
+import glossarySeed from '../src/data/canon/glossary.json';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -156,9 +157,8 @@ export async function seedInitialCms(db: D1Database): Promise<void> {
   const check = await db
     .prepare(`SELECT value FROM site_settings WHERE key = 'cms_seeded_v2' LIMIT 1`)
     .first<{ value: string }>();
-  if (check?.value === '1') return;
-
-  const stmts: D1PreparedStatement[] = [];
+  if (check?.value !== '1') {
+    const stmts: D1PreparedStatement[] = [];
 
   // 1. Default Editable Page Headers
   const pageDefaults: Array<[string, string]> = [
@@ -437,8 +437,53 @@ export async function seedInitialCms(db: D1Database): Promise<void> {
     db.prepare(`INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES ('cms_seeded_v2', '1', datetime('now'))`)
   );
 
-  // Batch in chunks of 40 statements for D1 reliability
-  for (let i = 0; i < stmts.length; i += 40) {
-    await db.batch(stmts.slice(i, i + 40));
+    // Batch in chunks of 40 statements for D1 reliability
+    for (let i = 0; i < stmts.length; i += 40) {
+      await db.batch(stmts.slice(i, i + 40));
+    }
+  }
+
+  const glossCheck = await db
+    .prepare(`SELECT value FROM site_settings WHERE key = 'cms_seeded_glossary_v1' LIMIT 1`)
+    .first<{ value: string }>();
+  if (glossCheck?.value !== '1') {
+    const gStmts: D1PreparedStatement[] = [];
+    gStmts.push(
+      db.prepare(
+        `INSERT OR IGNORE INTO taxonomies (id, kind, scope, slug, name, description, sort_order)
+         VALUES ('tax_cat_glossary', 'category', 'library', 'glossary', 'Glossary', 'Archipelago terms, pronunciations, and cultural meanings', 70)`
+      )
+    );
+    for (const g of glossarySeed) {
+      const slug = g.term
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      gStmts.push(
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO world_entries
+             (id, slug, category_slug, region_id, name, subtitle, veil_only, summary, lore_note, tags, linked_entries, status)
+             VALUES (?, ?, 'glossary', NULL, ?, ?, 0, ?, ?, ?, '[]', 'published')`
+          )
+          .bind(
+            `glossary:${slug}`,
+            slug,
+            g.term,
+            `${g.category} · /${g.pronunciation}/`,
+            g.gloss,
+            g.note,
+            JSON.stringify(['Glossary', g.category])
+          )
+      );
+    }
+    gStmts.push(
+      db.prepare(
+        `INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES ('cms_seeded_glossary_v1', '1', datetime('now'))`
+      )
+    );
+    for (let i = 0; i < gStmts.length; i += 40) {
+      await db.batch(gStmts.slice(i, i + 40));
+    }
   }
 }

@@ -1216,7 +1216,9 @@ const pathOptions = [
           const authTrigger = target.closest('[data-trigger-auth], #global-account-btn, #sd-open-auth');
           if (authTrigger) {
             e.preventDefault();
-            const mode = authTrigger.getAttribute('data-trigger-auth') || 'register';
+            const mode =
+              authTrigger.getAttribute('data-trigger-auth') ||
+              (authTrigger.id === 'global-account-btn' ? 'signin' : 'register');
             api.openAccountModal(mode);
             return;
           }
@@ -1348,11 +1350,13 @@ const pathOptions = [
       api.hydratePage();
     }
 
-    window.BabaylanSocial = api;
+    window.BabaylanSocial = window.babaylanSocial;
     if (!window.__socialRuntimeBound) {
       window.__socialRuntimeBound = true;
       document.addEventListener('astro:page-load', bindSocialDom);
-      document.addEventListener('babaylan:hydrate-social', () => api.hydratePage());
+      document.addEventListener('babaylan:hydrate-social', () => {
+        if (window.babaylanSocial) window.babaylanSocial.hydratePage();
+      });
     }
     bindSocialDom();
   })();

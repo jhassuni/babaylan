@@ -9,6 +9,12 @@ import { regions, paths } from '../../lib/canon';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin — Babaylan</title>
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script is:inline>
       (function () {
         try {
@@ -19,40 +25,55 @@ import { regions, paths } from '../../lib/canon';
         }
       })();
     </script>
-    <style>
+    <style is:global>
       :root,
       :root[data-sight='babaylan'] {
         color-scheme: dark;
-        --bg-page: #050f16;
-        --bg-panel: #0a1822;
-        --bg-surface: #0f2230;
-        --bg-soft: #0d1d29;
-        --ink: #f0ebe0;
-        --ink-muted: #b6b0a2;
-        --ink-subtle: #7f878d;
-        --accent: #4cc2b5;
-        --accent-warm: #e4b55b;
-        --danger: #e25d67;
-        --hairline: rgba(240, 235, 224, 0.11);
-        --hairline-strong: rgba(240, 235, 224, 0.22);
-        --shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+        --bg-canvas: #0b0f14;
+        --bg-surface: #111720;
+        --bg-elevated: #161e29;
+        --bg-hover: #1c2633;
+        --ink: #eef1f5;
+        --ink-muted: #9ca8b8;
+        --ink-subtle: #687586;
+        --accent: #36bfb1;
+        --accent-ink: #041315;
+        --accent-soft: rgba(54, 191, 177, 0.14);
+        --warm: #e0ae52;
+        --warm-soft: rgba(224, 174, 82, 0.14);
+        --green: #2ec486;
+        --green-soft: rgba(46, 196, 134, 0.14);
+        --danger: #e56473;
+        --danger-soft: rgba(229, 100, 115, 0.14);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --hairline-strong: rgba(255, 255, 255, 0.16);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px rgba(0, 0, 0, 0.32);
+        --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-editorial: 'Newsreader', Georgia, serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       }
 
       :root[data-sight='day'] {
         color-scheme: light;
-        --bg-page: #f4efe6;
-        --bg-panel: #fbf8f2;
+        --bg-canvas: #f6f4ef;
         --bg-surface: #ffffff;
-        --bg-soft: #efe9dc;
-        --ink: #1e2328;
-        --ink-muted: #4b525a;
-        --ink-subtle: #737a82;
-        --accent: #0f6f66;
-        --accent-warm: #9e6a14;
-        --danger: #b72b38;
-        --hairline: rgba(30, 35, 40, 0.11);
-        --hairline-strong: rgba(30, 35, 40, 0.22);
-        --shadow: 0 18px 42px rgba(25, 22, 16, 0.1);
+        --bg-elevated: #faf9f5;
+        --bg-hover: #efece4;
+        --ink: #171d24;
+        --ink-muted: #535c68;
+        --ink-subtle: #818a96;
+        --accent: #0e7a70;
+        --accent-ink: #ffffff;
+        --accent-soft: rgba(14, 122, 112, 0.1);
+        --warm: #b07419;
+        --warm-soft: rgba(176, 116, 25, 0.11);
+        --green: #1f8f5f;
+        --green-soft: rgba(31, 143, 95, 0.1);
+        --danger: #c93848;
+        --danger-soft: rgba(201, 56, 72, 0.1);
+        --hairline: rgba(23, 29, 36, 0.08);
+        --hairline-strong: rgba(23, 29, 36, 0.16);
+        --shadow-card: 0 1px 3px rgba(23, 29, 36, 0.06), 0 12px 28px rgba(23, 29, 36, 0.06);
       }
 
       *,
@@ -66,9 +87,10 @@ import { regions, paths } from '../../lib/canon';
         margin: 0;
         padding: 0;
         min-height: 100%;
-        background: var(--bg-page);
+        background: var(--bg-canvas);
         color: var(--ink);
-        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-family: var(--font-ui);
+        font-size: 14px;
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
       }
@@ -86,115 +108,184 @@ import { regions, paths } from '../../lib/canon';
         text-decoration: underline;
       }
 
+      button,
       input,
       textarea,
-      select,
-      button {
+      select {
         font-family: inherit;
       }
 
-      input,
-      textarea,
-      select {
+      /* FORM CONTROLS */
+      .cms-input,
+      .cms-select,
+      .cms-textarea {
         width: 100%;
-        padding: 0.58rem 0.78rem;
-        border-radius: 8px;
+        padding: 0.58rem 0.82rem;
+        border-radius: 9px;
         border: 1px solid var(--hairline-strong);
-        background-color: var(--bg-surface);
+        background-color: var(--bg-elevated);
         color: var(--ink);
-        font-size: 0.87rem;
+        font-size: 0.88rem;
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
       }
 
-      select {
+      .cms-input::placeholder,
+      .cms-textarea::placeholder {
+        color: var(--ink-subtle);
+      }
+
+      .cms-input:focus,
+      .cms-select:focus,
+      .cms-textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .cms-textarea {
+        resize: vertical;
+        line-height: 1.6;
+      }
+
+      .cms-select {
         appearance: none;
-        padding-right: 2.1rem;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        padding-right: 2.2rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%238d99a8' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: right 0.72rem center;
         cursor: pointer;
       }
 
-      :root[data-sight='babaylan'] select option,
-      :root[data-sight='babaylan'] select optgroup {
-        background-color: #0f2230;
-        color: #f0ebe0;
+      :root[data-sight='babaylan'] .cms-select option,
+      :root[data-sight='babaylan'] .cms-select optgroup {
+        background-color: #161e29;
+        color: #eef1f5;
       }
 
-      :root[data-sight='day'] select option,
-      :root[data-sight='day'] select optgroup {
+      :root[data-sight='day'] .cms-select option,
+      :root[data-sight='day'] .cms-select optgroup {
         background-color: #ffffff;
-        color: #1e2328;
+        color: #171d24;
       }
 
-      input:focus,
-      textarea:focus,
-      select:focus {
+      /* SERIF EDITORIAL CANVAS INPUTS */
+      .editorial-title-input {
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid var(--hairline);
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--font-editorial);
+        font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+        font-weight: 500;
+        line-height: 1.22;
+        padding: 0.2rem 0 0.6rem;
+        letter-spacing: -0.015em;
+      }
+
+      .editorial-title-input:focus {
         outline: none;
-        border-color: var(--accent);
+        border-bottom-color: var(--accent);
       }
 
-      textarea {
-        resize: vertical;
-        line-height: 1.55;
+      .editorial-sub-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        font-family: var(--font-editorial);
+        font-size: 1.08rem;
+        font-style: italic;
+        padding: 0.35rem 0;
       }
 
-      /* BUTTONS */
+      .editorial-sub-input:focus {
+        outline: none;
+        color: var(--ink);
+      }
+
+      /* BUTTON SYSTEM */
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.4rem;
-        padding: 0.58rem 1rem;
-        border-radius: 8px;
+        gap: 0.42rem;
+        padding: 0.56rem 0.96rem;
+        border-radius: 9px;
         border: 1px solid var(--hairline-strong);
-        background: var(--bg-surface);
+        background: var(--bg-elevated);
         color: var(--ink);
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         font-weight: 600;
+        line-height: 1.2;
         cursor: pointer;
-        transition: border-color 0.18s, background-color 0.18s, opacity 0.18s;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
       }
 
       .btn:hover {
-        border-color: var(--accent);
+        background: var(--bg-hover);
+        border-color: var(--hairline-strong);
+        text-decoration: none;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
       }
 
       .btn:disabled {
-        opacity: 0.55;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
       .btn-primary {
         background: var(--accent);
-        color: #041216;
+        color: var(--accent-ink);
         border-color: transparent;
       }
 
       .btn-primary:hover {
-        opacity: 0.92;
+        background: var(--accent);
+        filter: brightness(1.07);
       }
 
       .btn-warm {
-        background: var(--accent-warm);
-        color: #1c1304;
+        background: var(--warm);
+        color: #161005;
         border-color: transparent;
       }
 
+      .btn-ghost {
+        background: transparent;
+        border-color: var(--hairline);
+        color: var(--ink-muted);
+      }
+
+      .btn-ghost:hover {
+        background: var(--bg-hover);
+        color: var(--ink);
+        border-color: var(--hairline-strong);
+      }
+
       .btn-sm {
-        padding: 0.34rem 0.65rem;
+        padding: 0.36rem 0.7rem;
         font-size: 0.76rem;
-        border-radius: 6px;
+        border-radius: 7px;
       }
 
       .btn-danger {
         color: var(--danger);
+        border-color: transparent;
+        background: transparent;
       }
 
       .btn-danger:hover {
-        border-color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(229, 100, 115, 0.3);
+        color: var(--danger);
       }
 
-      /* STANDALONE LOGIN SCREEN (MINIMAL, NO CHROME) */
+      /* MINIMAL STANDALONE AUTH SCREEN */
       .auth-screen {
         min-height: 100vh;
         display: grid;
@@ -205,38 +296,38 @@ import { regions, paths } from '../../lib/canon';
       .auth-card {
         width: 100%;
         max-width: 380px;
-        padding: 2rem 1.85rem;
-        background: var(--bg-panel);
+        padding: 2.1rem 1.95rem;
+        background: var(--bg-surface);
         border: 1px solid var(--hairline-strong);
-        border-radius: 14px;
-        box-shadow: var(--shadow);
+        border-radius: 16px;
+        box-shadow: var(--shadow-card);
       }
 
       .auth-card h1 {
-        margin: 0 0 1.25rem;
-        font-size: 1.35rem;
+        margin: 0 0 1.35rem;
+        font-size: 1.4rem;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
       }
 
       .auth-form {
         display: grid;
-        gap: 0.9rem;
+        gap: 0.95rem;
       }
 
       .auth-form label {
         display: grid;
-        gap: 0.32rem;
-        font-size: 0.76rem;
+        gap: 0.34rem;
+        font-size: 0.77rem;
         font-weight: 600;
         color: var(--ink-muted);
       }
 
       .auth-msg {
-        margin: 0.75rem 0 0;
+        margin: 0.85rem 0 0;
         font-size: 0.8rem;
         color: var(--danger);
-        min-height: 1.1em;
+        min-height: 1.15em;
       }
 
       .auth-msg.is-ok {
@@ -245,19 +336,20 @@ import { regions, paths } from '../../lib/canon';
 
       .auth-actions-row {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.6rem;
         margin-top: 1rem;
       }
 
-      /* LOGGED-IN WORKSPACE SHELL */
+      /* WORKSPACE SHELL */
       .cms-shell {
         display: grid;
-        grid-template-columns: 245px minmax(0, 1fr);
+        grid-template-columns: 244px minmax(0, 1fr);
         min-height: 100vh;
       }
 
       .cms-sidebar {
-        background: var(--bg-panel);
+        background: var(--bg-surface);
         border-right: 1px solid var(--hairline);
         padding: 1.25rem 0.9rem;
         display: flex;
@@ -270,48 +362,77 @@ import { regions, paths } from '../../lib/canon';
       }
 
       .cms-brand {
-        padding: 0.25rem 0.45rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
+        padding: 0.2rem 0.45rem;
       }
 
-      .cms-brand strong {
-        font-size: 1rem;
-        letter-spacing: -0.01em;
+      .cms-brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 700;
+        font-size: 0.98rem;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .cms-brand-gem {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--accent-soft);
+        border: 1px solid rgba(54, 191, 177, 0.32);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        font-size: 0.82rem;
       }
 
       .cms-nav {
         display: grid;
-        gap: 0.28rem;
+        gap: 0.24rem;
       }
 
       .cms-nav-btn {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 0.68rem;
         width: 100%;
         padding: 0.58rem 0.78rem;
-        border-radius: 8px;
+        border-radius: 9px;
         border: 1px solid transparent;
         background: transparent;
         color: var(--ink-muted);
-        font-size: 0.85rem;
+        font-size: 0.86rem;
         font-weight: 600;
         text-align: left;
         cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .cms-nav-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        opacity: 0.78;
       }
 
       .cms-nav-btn:hover {
         color: var(--ink);
-        background: var(--bg-soft);
+        background: var(--bg-elevated);
       }
 
       .cms-nav-btn.is-active {
-        background: var(--bg-surface);
+        background: var(--accent-soft);
         color: var(--accent);
-        border-color: var(--hairline-strong);
+        border-color: rgba(54, 191, 177, 0.25);
+      }
+
+      .cms-nav-btn.is-active svg {
+        opacity: 1;
       }
 
       .cms-sidebar-foot {
@@ -319,100 +440,408 @@ import { regions, paths } from '../../lib/canon';
         padding-top: 1rem;
         border-top: 1px solid var(--hairline);
         display: grid;
-        gap: 0.5rem;
+        gap: 0.55rem;
       }
 
-      .cms-user-chip {
-        font-size: 0.76rem;
-        color: var(--ink-muted);
-        padding: 0.35rem 0.45rem;
+      .cms-user-card {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.4rem;
+        gap: 0.65rem;
+        padding: 0.55rem 0.6rem;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline);
       }
 
-      .cms-role-pill {
-        font-size: 0.66rem;
+      .cms-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--warm-soft);
+        color: var(--warm);
+        font-weight: 700;
+        font-size: 0.78rem;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .cms-user-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .cms-user-name {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cms-user-role {
+        font-size: 0.67rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        padding: 0.14rem 0.48rem;
-        border-radius: 999px;
-        background: rgba(76, 194, 181, 0.14);
         color: var(--accent);
       }
 
+      .cms-foot-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+      }
+
+      /* MAIN CONTENT AREA */
       .cms-main {
-        padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3rem;
+        padding: clamp(1.35rem, 3vw, 2.4rem) clamp(1.1rem, 3.5vw, 2.8rem) 4rem;
+        max-width: 1360px;
+        width: 100%;
+        margin: 0 auto;
         min-width: 0;
       }
 
-      .cms-panel-head {
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .panel-title-group {
+        display: flex;
+        align-items: baseline;
+        gap: 0.65rem;
+      }
+
+      .panel-title-group h2 {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .count-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ink-subtle);
+        padding: 0.14rem 0.55rem;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        border: 1px solid var(--hairline);
+      }
+
+      .surface-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        padding: 1.35rem;
+        box-shadow: var(--shadow-card);
+      }
+
+      /* DASHBOARD STATS */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .stat-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 13px;
+        padding: 1.05rem 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .stat-card strong {
+        display: block;
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.75rem;
+        color: var(--ink-subtle);
+        font-weight: 500;
+      }
+
+      .stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .quick-actions-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.85rem;
-        margin-bottom: 1.25rem;
-      }
-
-      .cms-panel-head h2 {
-        margin: 0;
-        font-size: 1.4rem;
-      }
-
-      .card {
-        background: var(--bg-panel);
+        padding: 0.9rem 1.15rem;
+        margin-bottom: 1.5rem;
+        background: var(--bg-surface);
         border: 1px solid var(--hairline);
         border-radius: 12px;
-        padding: 1.25rem;
       }
 
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 0.75rem;
-        margin-bottom: 1.25rem;
-      }
-
-      .stat-box {
-        background: var(--bg-panel);
-        border: 1px solid var(--hairline);
-        border-radius: 10px;
-        padding: 0.85rem 1rem;
-        display: grid;
-        gap: 0.15rem;
-      }
-
-      .stat-box strong {
-        font-size: 1.45rem;
-        color: var(--accent-warm);
-        line-height: 1.1;
-      }
-
-      .stat-box span {
-        font-size: 0.74rem;
-        color: var(--ink-subtle);
-      }
-
-      .cms-grid-2 {
-        display: grid;
-        grid-template-columns: minmax(290px, 0.92fr) minmax(320px, 1.35fr);
-        gap: 1.25rem;
-        align-items: start;
-      }
-
-      .cms-equal-2 {
+      .dash-grid-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 1.25rem;
         align-items: start;
       }
 
-      .form-stack {
+      /* SEGMENTED CONTROLS & FILTER BARS */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .pill-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.38rem;
+        margin-bottom: 1rem;
+      }
+
+      .pill-tab {
+        padding: 0.42rem 0.82rem;
+        border-radius: 999px;
+        border: 1px solid var(--hairline);
+        background: var(--bg-surface);
+        color: var(--ink-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 140ms ease;
+      }
+
+      .pill-tab:hover {
+        color: var(--ink);
+        border-color: var(--hairline-strong);
+      }
+
+      .pill-tab.is-active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(54, 191, 177, 0.35);
+      }
+
+      .seg-group {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 9px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline);
+        gap: 2px;
+      }
+
+      .seg-btn {
+        padding: 0.34rem 0.72rem;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .seg-btn:hover {
+        color: var(--ink);
+      }
+
+      .seg-btn.is-active {
+        background: var(--bg-hover);
+        color: var(--ink);
+      }
+
+      /* EDITORIAL LIST ROWS */
+      .editorial-list {
         display: grid;
-        gap: 0.8rem;
+        gap: 0.55rem;
+      }
+
+      .entry-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .entry-row:hover {
+        border-color: var(--hairline-strong);
+        background: var(--bg-elevated);
+      }
+
+      .row-thumb {
+        width: 56px;
+        height: 42px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--hairline);
+        background: var(--bg-elevated);
+        display: grid;
+        place-items: center;
+        color: var(--accent-warm);
+        font-family: var(--font-editorial);
+        font-size: 1.05rem;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .row-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .row-body {
+        min-width: 0;
+      }
+
+      .row-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .row-sub {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.22rem;
+        font-size: 0.75rem;
+        color: var(--ink-subtle);
+      }
+
+      .row-mono {
+        font-family: var(--font-mono);
+        font-size: 0.71rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.36rem;
+        padding: 0.22rem 0.62rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        border: 1px solid var(--hairline);
+        background: var(--bg-elevated);
+        color: var(--ink-muted);
+      }
+
+      .status-pill::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .status-pill.is-published {
+        color: var(--green);
+        background: var(--green-soft);
+        border-color: rgba(46, 196, 134, 0.25);
+      }
+
+      .status-pill.is-draft {
+        color: var(--warm);
+        background: var(--warm-soft);
+        border-color: rgba(224, 174, 82, 0.25);
+      }
+
+      .status-pill.is-hidden {
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(229, 100, 115, 0.25);
+      }
+
+      .row-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      /* FOCUSED 2-COLUMN EDITOR WORKSPACE */
+      .editor-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        padding: 0.75rem 1.05rem;
+        margin-bottom: 1.25rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        position: sticky;
+        top: 0.75rem;
+        z-index: 20;
+        box-shadow: var(--shadow-card);
+      }
+
+      .editor-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 1.35rem;
+        align-items: start;
+      }
+
+      .editor-canvas,
+      .editor-inspector {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .field-label {
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .field-label > span {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-muted);
       }
 
       .form-2col {
@@ -421,129 +850,144 @@ import { regions, paths } from '../../lib/canon';
         gap: 0.75rem;
       }
 
-      .field-label {
-        display: grid;
-        gap: 0.3rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--ink-muted);
-      }
-
-      .toolbar-row {
+      .md-toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.55rem;
-        margin-bottom: 0.85rem;
-      }
-
-      .entry-list {
-        display: grid;
-        gap: 0.55rem;
-        max-height: 700px;
-        overflow-y: auto;
-        padding-right: 0.15rem;
-      }
-
-      :global(.cms-row) {
-        padding: 0.75rem 0.85rem;
-        border-radius: 9px;
-        border: 1px solid var(--hairline);
-        background: var(--bg-soft);
-        display: grid;
-        gap: 0.38rem;
-      }
-
-      :global(.cms-row-top) {
-        display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-      }
-
-      :global(.cms-row-meta) {
-        font-size: 0.73rem;
-        color: var(--ink-subtle);
-      }
-
-      :global(.cms-row-actions) {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        margin-top: 0.25rem;
-      }
-
-      :global(.status-badge) {
-        font-size: 0.66rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 0.14rem 0.48rem;
-        border-radius: 999px;
+        gap: 0.3rem;
+        padding: 0.4rem 0.55rem;
+        border-radius: 9px 9px 0 0;
         border: 1px solid var(--hairline-strong);
+        border-bottom: none;
+        background: var(--bg-elevated);
       }
 
-      :global(.status-badge.is-published) {
-        color: var(--accent);
-        border-color: var(--accent);
+      .md-tool-btn {
+        padding: 0.28rem 0.55rem;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
       }
 
-      :global(.status-badge.is-draft) {
-        color: var(--accent-warm);
-        border-color: var(--accent-warm);
+      .md-tool-btn:hover {
+        background: var(--bg-hover);
+        color: var(--ink);
       }
 
-      :global(.status-badge.is-hidden) {
-        color: var(--danger);
-        border-color: var(--danger);
+      .md-editor-area {
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        min-height: 360px;
       }
 
-      .upload-inline {
+      .md-preview-pane {
+        min-height: 360px;
+        padding: 1.25rem;
+        border-radius: 9px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg-elevated);
+        font-family: var(--font-editorial);
+        font-size: 1.06rem;
+        line-height: 1.72;
+        color: var(--ink);
+      }
+
+      .md-preview-pane h2,
+      .md-preview-pane h3 {
+        margin-top: 1.2em;
+        margin-bottom: 0.4em;
+      }
+
+      .md-preview-pane blockquote {
+        margin: 1rem 0;
+        padding-left: 1rem;
+        border-left: 2px solid var(--warm);
+        color: var(--ink-muted);
+        font-style: italic;
+      }
+
+      .cover-preview-box {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--hairline);
+        background: var(--bg-elevated);
+        margin-bottom: 0.55rem;
+        aspect-ratio: 16 / 9;
+      }
+
+      .cover-preview-box.is-book {
+        aspect-ratio: 2 / 3;
+        max-width: 185px;
+      }
+
+      .cover-preview-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .upload-row {
         display: flex;
         gap: 0.45rem;
         align-items: center;
       }
 
-      .upload-btn {
-        flex-shrink: 0;
+      .upload-trigger {
         display: inline-flex;
         align-items: center;
-        padding: 0.52rem 0.75rem;
-        border-radius: 8px;
+        gap: 0.35rem;
+        padding: 0.54rem 0.8rem;
+        border-radius: 9px;
         border: 1px dashed var(--hairline-strong);
-        background: var(--bg-soft);
+        background: var(--bg-elevated);
         color: var(--accent);
-        font-size: 0.76rem;
+        font-size: 0.77rem;
         font-weight: 600;
         cursor: pointer;
+        white-space: nowrap;
       }
 
-      .links-builder {
-        padding: 0.75rem;
-        border-radius: 9px;
+      .upload-trigger:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* LINKS BUILDER */
+      .links-well {
+        padding: 0.9rem;
+        border-radius: 11px;
+        background: var(--bg-elevated);
         border: 1px solid var(--hairline);
-        background: var(--bg-soft);
         display: grid;
-        gap: 0.55rem;
+        gap: 0.6rem;
       }
 
       .links-chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.35rem;
+        gap: 0.4rem;
       }
 
-      :global(.link-pill) {
+      .link-chip {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.22rem 0.55rem;
+        gap: 0.4rem;
+        padding: 0.25rem 0.6rem;
         border-radius: 999px;
-        border: 1px solid var(--hairline-strong);
         background: var(--bg-surface);
+        border: 1px solid var(--hairline-strong);
         font-size: 0.74rem;
+        color: var(--ink);
       }
 
-      :global(.link-pill button) {
+      .link-chip button {
         border: none;
         background: transparent;
         color: var(--danger);
@@ -553,77 +997,138 @@ import { regions, paths } from '../../lib/canon';
         line-height: 1;
       }
 
-      .md-preview {
-        min-height: 220px;
-        max-height: 460px;
-        overflow-y: auto;
-        padding: 0.9rem;
-        border-radius: 8px;
-        border: 1px solid var(--hairline-strong);
-        background: var(--bg-surface);
-        font-size: 0.92rem;
-        line-height: 1.65;
-      }
-
-      .media-grid {
+      /* NOVEL SHOWCASE CARDS */
+      .novels-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-        gap: 0.8rem;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 1.1rem;
+        margin-bottom: 1.5rem;
       }
 
-      :global(.media-card) {
+      .book-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 1.15rem;
+        padding: 1.15rem;
+        background: var(--bg-surface);
         border: 1px solid var(--hairline);
+        border-radius: 14px;
+        align-items: start;
+      }
+
+      .book-cover {
+        width: 112px;
+        aspect-ratio: 2 / 3;
         border-radius: 9px;
         overflow: hidden;
-        background: var(--bg-soft);
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg-elevated);
       }
 
-      :global(.media-card img) {
+      .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .book-meta {
+        min-width: 0;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .book-meta h3 {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+
+      .book-desc {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* MEDIA GRID */
+      .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 0.9rem;
+      }
+
+      .media-card {
+        border: 1px solid var(--hairline);
+        border-radius: 11px;
+        overflow: hidden;
+        background: var(--bg-surface);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .media-card img {
         width: 100%;
         aspect-ratio: 16 / 10;
         object-fit: cover;
         display: block;
       }
 
-      :global(.media-meta) {
-        padding: 0.55rem;
-        font-size: 0.72rem;
+      .media-meta {
+        padding: 0.65rem 0.75rem;
         display: grid;
-        gap: 0.35rem;
+        gap: 0.45rem;
+        font-size: 0.74rem;
       }
 
+      /* TABLES */
       .table-wrap {
         overflow-x: auto;
       }
 
-      table {
+      .cms-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.82rem;
+        font-size: 0.84rem;
       }
 
-      th,
-      td {
-        padding: 0.6rem 0.55rem;
+      .cms-table th,
+      .cms-table td {
+        padding: 0.72rem 0.65rem;
         border-bottom: 1px solid var(--hairline);
         text-align: left;
       }
 
-      th {
-        font-size: 0.71rem;
+      .cms-table th {
+        font-size: 0.7rem;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.07em;
         color: var(--ink-subtle);
       }
 
-      .status-msg {
-        margin: 0.45rem 0 0;
-        font-size: 0.79rem;
-        color: var(--accent);
-        min-height: 1.1em;
+      /* TOAST */
+      .cms-toast {
+        position: fixed;
+        right: 1.4rem;
+        bottom: 1.4rem;
+        z-index: 90;
+        padding: 0.68rem 1rem;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline-strong);
+        box-shadow: var(--shadow-card);
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 600;
       }
 
-      .status-msg.is-error {
+      .cms-toast.is-error {
+        border-color: var(--danger);
         color: var(--danger);
       }
 
@@ -634,14 +1139,24 @@ import { regions, paths } from '../../lib/canon';
 
       .mobile-topbar {
         display: none;
-        padding: 0.75rem 1rem;
-        background: var(--bg-panel);
+        padding: 0.8rem 1.1rem;
+        background: var(--bg-surface);
         border-bottom: 1px solid var(--hairline);
         align-items: center;
         justify-content: space-between;
       }
 
-      @media (max-width: 960px) {
+      @media (max-width: 1040px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .editor-grid,
+        .dash-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 860px) {
         .cms-shell {
           grid-template-columns: 1fr;
         }
@@ -656,8 +1171,15 @@ import { regions, paths } from '../../lib/canon';
         .cms-sidebar.is-open {
           display: flex;
         }
-        .cms-grid-2,
-        .cms-equal-2,
+        .entry-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .row-thumb {
+          display: none;
+        }
+        .novels-grid {
+          grid-template-columns: 1fr;
+        }
         .form-2col {
           grid-template-columns: 1fr;
         }
@@ -673,39 +1195,37 @@ import { regions, paths } from '../../lib/canon';
         <form id="adm-login-form" class="auth-form">
           <label>
             <span>Email or Username</span>
-            <input type="text" id="auth-identifier" autocomplete="username" required />
+            <input type="text" id="auth-identifier" class="cms-input" autocomplete="username" required />
           </label>
           <label>
             <span>Passphrase</span>
-            <input type="password" id="auth-password" autocomplete="current-password" required />
+            <input type="password" id="auth-password" class="cms-input" autocomplete="current-password" required />
           </label>
           <button type="submit" class="btn btn-primary" id="auth-submit-btn">Sign In</button>
         </form>
 
-        <!-- First-time setup OR Invite registration (shown only when empty DB or valid ?invite=) -->
         <form id="adm-setup-form" class="auth-form" hidden>
           <label>
             <span>Name</span>
-            <input type="text" id="setup-name" required minlength="2" maxlength="40" />
+            <input type="text" id="setup-name" class="cms-input" required minlength="2" maxlength="40" />
           </label>
           <label>
             <span>Email</span>
-            <input type="email" id="setup-email" required />
+            <input type="email" id="setup-email" class="cms-input" required />
           </label>
           <label>
             <span>Passphrase</span>
-            <input type="password" id="setup-password" required minlength="6" />
+            <input type="password" id="setup-password" class="cms-input" required minlength="6" />
           </label>
           <button type="submit" class="btn btn-primary" id="setup-submit-btn">Create Account</button>
-          <button type="button" class="btn btn-sm" id="setup-to-login-btn">Use Existing Account</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="setup-to-login-btn">Use Existing Account</button>
         </form>
 
-        <!-- Signed in without CMS permissions -->
         <div id="adm-role-gate" hidden>
           <div class="auth-actions-row">
             <button type="button" class="btn btn-warm" id="adm-claim-btn" hidden>Initialize Admin</button>
             <button type="button" class="btn btn-primary" id="adm-accept-invite-btn" hidden>Accept Invite</button>
-            <button type="button" class="btn" id="adm-gate-signout">Sign Out</button>
+            <button type="button" class="btn btn-ghost" id="adm-gate-signout">Sign Out</button>
           </div>
         </div>
 
@@ -713,754 +1233,792 @@ import { regions, paths } from '../../lib/canon';
       </div>
     </main>
 
-    <!-- FULL WORDPRESS-STYLE CMS WORKSPACE -->
+    <!-- LOGGED-IN CMS WORKSPACE -->
     <div id="adm-workspace" hidden>
       <div class="mobile-topbar">
-        <strong>Babaylan CMS</strong>
+        <span class="cms-brand-mark"><span class="cms-brand-gem">◆</span> Babaylan CMS</span>
         <button type="button" class="btn btn-sm" id="adm-mobile-menu-btn">Menu</button>
       </div>
 
       <div class="cms-shell">
         <aside class="cms-sidebar" id="adm-sidebar">
           <div class="cms-brand">
-            <strong>Babaylan CMS</strong>
-            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Site ↗</a>
+            <span class="cms-brand-mark"><span class="cms-brand-gem">◆</span> Babaylan</span>
+            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Site ↗</a>
           </div>
 
-          <nav class="cms-nav" role="tablist" aria-label="CMS Sections">
-            <button type="button" class="cms-nav-btn is-active" data-tab="dashboard">Dashboard</button>
-            <button type="button" class="cms-nav-btn" data-tab="world">World of Nusantara</button>
-            <button type="button" class="cms-nav-btn" data-tab="tales">Tales</button>
-            <button type="button" class="cms-nav-btn" data-tab="novels">Novels &amp; Chapters</button>
-            <button type="button" class="cms-nav-btn" data-tab="taxonomies">Categories &amp; Tags</button>
-            <button type="button" class="cms-nav-btn" data-tab="media">Media</button>
-            <button type="button" class="cms-nav-btn" data-tab="access" id="nav-access-btn" hidden>Users &amp; Invites</button>
+          <nav class="cms-nav" role="tablist" aria-label="CMS Navigation">
+            <button type="button" class="cms-nav-btn is-active" data-tab="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Library</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="tales">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Tales</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="novels">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Novels</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="taxonomies">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>Taxonomy</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="media">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Media</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab="access" id="nav-access-btn" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Access</span>
+            </button>
           </nav>
 
           <div class="cms-sidebar-foot">
-            <div class="cms-user-chip">
-              <span id="cms-user-name">Admin</span>
-              <span class="cms-role-pill" id="cms-role-pill">Admin</span>
+            <div class="cms-user-card">
+              <div class="cms-avatar" id="cms-avatar-initials">A</div>
+              <div class="cms-user-meta">
+                <span class="cms-user-name" id="cms-user-name">Admin</span>
+                <span class="cms-user-role" id="cms-role-pill">Admin</span>
+              </div>
             </div>
-            <button type="button" class="btn btn-sm" id="adm-theme-btn">Toggle Light / Dark</button>
-            <button type="button" class="btn btn-sm btn-danger" id="adm-logout-btn">Sign Out</button>
+            <div class="cms-foot-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="adm-theme-btn">Theme</button>
+              <button type="button" class="btn btn-ghost btn-sm btn-danger" id="adm-logout-btn">Sign Out</button>
+            </div>
           </div>
         </aside>
 
         <main class="cms-main">
           <!-- TAB 1: DASHBOARD -->
           <section data-panel="dashboard">
-            <div class="cms-panel-head">
-              <h2>Dashboard</h2>
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Dashboard</h2>
+              </div>
+            </div>
+
+            <div class="quick-actions-bar">
+              <span class="muted">Quick Create</span>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button type="button" class="btn btn-sm" data-quick="new-library">+ Library Entry</button>
+                <button type="button" class="btn btn-primary btn-sm" data-quick="new-tale">+ Write Tale</button>
+                <button type="button" class="btn btn-sm" data-quick="new-chapter">+ Write Chapter</button>
+              </div>
             </div>
 
             <div class="stats-grid" id="dash-stats"></div>
 
-            <div class="cms-equal-2">
-              <div class="card">
-                <h3 style="margin-top:0;">Page Titles &amp; Intro Copy</h3>
-                <form id="page-settings-form" class="form-stack">
+            <div class="dash-grid-2">
+              <div class="surface-card">
+                <h3 style="margin:0 0 1rem;font-size:1.05rem;">Page Titles &amp; Intro Copy</h3>
+                <form id="page-settings-form" style="display:grid;gap:0.85rem;">
                   <label class="field-label">
-                    <span>World Page Title</span>
-                    <input type="text" id="set-lib-title" placeholder="The World of Nusantara" />
+                    <span>Library Page Title</span>
+                    <input type="text" id="set-lib-title" class="cms-input" placeholder="The World of Nusantara" />
                   </label>
                   <label class="field-label">
-                    <span>World Page Subtitle</span>
-                    <textarea id="set-lib-sub" rows="2"></textarea>
+                    <span>Library Page Subtitle</span>
+                    <textarea id="set-lib-sub" class="cms-textarea" rows="2"></textarea>
                   </label>
                   <label class="field-label">
                     <span>Tales Page Title</span>
-                    <input type="text" id="set-tales-title" placeholder="Tales & Chronicles" />
+                    <input type="text" id="set-tales-title" class="cms-input" placeholder="Tales & Chronicles" />
                   </label>
                   <label class="field-label">
                     <span>Tales Page Subtitle</span>
-                    <textarea id="set-tales-sub" rows="2"></textarea>
+                    <textarea id="set-tales-sub" class="cms-textarea" rows="2"></textarea>
                   </label>
                   <label class="field-label">
                     <span>Novels Page Title</span>
-                    <input type="text" id="set-novels-title" placeholder="The Novels" />
+                    <input type="text" id="set-novels-title" class="cms-input" placeholder="The Novels" />
                   </label>
                   <label class="field-label">
                     <span>Novels Page Subtitle</span>
-                    <textarea id="set-novels-sub" rows="2"></textarea>
+                    <textarea id="set-novels-sub" class="cms-textarea" rows="2"></textarea>
                   </label>
                   <button type="submit" class="btn btn-primary">Save Page Copy</button>
-                  <p id="set-page-msg" class="status-msg"></p>
                 </form>
               </div>
 
-              <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                  <h3 style="margin:0;">Recent Reader Comments</h3>
-                  <button type="button" class="btn btn-sm" id="dash-refresh-comments">Refresh</button>
+              <div class="surface-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.95rem;">
+                  <h3 style="margin:0;font-size:1.05rem;">Recent Reader Comments</h3>
+                  <button type="button" class="btn btn-ghost btn-sm" id="dash-refresh-comments">Refresh</button>
                 </div>
-                <div id="dash-comments-list" class="entry-list"></div>
+                <div id="dash-comments-list" class="editorial-list" style="max-height:460px;overflow-y:auto;"></div>
               </div>
             </div>
           </section>
 
-          <!-- TAB 2: WORLD OF NUSANTARA -->
-          <section data-panel="world" hidden>
-            <div class="cms-panel-head">
-              <h2>World of Nusantara</h2>
-              <button type="button" class="btn btn-primary" id="w-new-btn">+ New World Entry</button>
-            </div>
-
-            <div class="cms-grid-2">
-              <div class="card">
-                <div class="toolbar-row">
-                  <select id="w-filter-table" style="flex:1 1 130px;">
-                    <option value="all_world">All World Tables</option>
-                    <option value="people">People</option>
-                    <option value="places">Places</option>
-                    <option value="dungeons">Sanctuaries</option>
-                    <option value="monsters">Spirits &amp; Beasts</option>
-                    <option value="events">Events</option>
-                    <option value="items">Relics &amp; Items</option>
-                    <option value="world_entries">Custom World Entries</option>
-                  </select>
-                  <select id="w-filter-status" style="flex:1 1 115px;">
-                    <option value="all">All Statuses</option>
-                    <option value="published">Published</option>
-                    <option value="hidden">Hidden</option>
-                    <option value="draft">Draft</option>
-                  </select>
+          <!-- TAB 2: LIBRARY (LIST <-> FOCUSED EDITOR) -->
+          <section data-panel="library" hidden>
+            <div id="lib-list-view">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2>Library</h2>
+                  <span class="count-badge" id="w-total-badge">0 entries</span>
                 </div>
-                <div class="toolbar-row">
-                  <input type="search" id="w-search" placeholder="Filter by title, slug, or tag…" />
-                </div>
-                <div id="w-list" class="entry-list"></div>
+                <button type="button" class="btn btn-primary" id="w-new-btn">+ New Library Entry</button>
               </div>
 
-              <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                  <h3 style="margin:0;" id="w-form-title">New World Entry</h3>
-                  <span class="muted" id="w-editing-id">New</span>
+              <div class="pill-tabs" id="w-cat-pills">
+                <button type="button" class="pill-tab is-active" data-wtbl="all_world">All</button>
+                <button type="button" class="pill-tab" data-wtbl="people">People</button>
+                <button type="button" class="pill-tab" data-wtbl="places">Places</button>
+                <button type="button" class="pill-tab" data-wtbl="dungeons">Sanctuaries</button>
+                <button type="button" class="pill-tab" data-wtbl="monsters">Spirits &amp; Beasts</button>
+                <button type="button" class="pill-tab" data-wtbl="events">Events</button>
+                <button type="button" class="pill-tab" data-wtbl="items">Relics &amp; Items</button>
+                <button type="button" class="pill-tab" data-wtbl="world_entries">Glossary &amp; Custom</button>
+              </div>
+
+              <div class="filter-bar">
+                <input type="search" id="w-search" class="cms-input" style="max-width:340px;" placeholder="Search name, slug, or tag…" />
+                <div class="seg-group" id="w-status-seg">
+                  <button type="button" class="seg-btn is-active" data-wst="all">All</button>
+                  <button type="button" class="seg-btn" data-wst="published">Published</button>
+                  <button type="button" class="seg-btn" data-wst="draft">Draft</button>
+                  <button type="button" class="seg-btn" data-wst="hidden">Hidden</button>
+                </div>
+              </div>
+
+              <div id="w-list" class="editorial-list"></div>
+            </div>
+
+            <div id="lib-editor-view" hidden>
+              <form id="w-form">
+                <input type="hidden" id="w-id" />
+                <div class="editor-topbar">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" id="w-back-btn">← Back to Library</button>
+                    <span class="muted row-mono" id="w-editing-id">New Entry</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" id="w-clear-btn">Reset</button>
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                  </div>
                 </div>
 
-                <form id="w-form" class="form-stack">
-                  <input type="hidden" id="w-id" />
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Entry Table</span>
-                      <select id="w-type">
-                        <option value="items">Relics &amp; Items</option>
-                        <option value="people">People</option>
-                        <option value="places">Places</option>
-                        <option value="dungeons">Sanctuaries</option>
-                        <option value="monsters">Spirits &amp; Beasts</option>
-                        <option value="events">Events</option>
-                        <option value="world_entries">Custom World Entry</option>
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Visibility</span>
-                      <select id="w-status">
-                        <option value="published">Published</option>
-                        <option value="hidden">Hidden</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Name / Title</span>
-                      <input type="text" id="w-name" required />
-                    </label>
-                    <label class="field-label">
-                      <span>Slug</span>
-                      <input type="text" id="w-slug" placeholder="auto-generated" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Region</span>
-                      <select id="w-region">
-                        {regions.map((r) => (
-                          <option value={r.id}>{r.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Category</span>
-                      <select id="w-category"></select>
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Kind / Subtype</span>
-                      <input type="text" id="w-kind" placeholder="Relic, Harbour, Beast…" />
-                    </label>
-                    <label class="field-label">
-                      <span>Epithet / Subtitle</span>
-                      <input type="text" id="w-epithet" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Path</span>
-                      <select id="w-path">
-                        <option value="">None</option>
-                        {paths.map((p) => (
-                          <option value={p.slug}>{p.name} ({p.english})</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Era / Season / Layer / Pronunciation</span>
-                      <input type="text" id="w-extra" placeholder="Optional metadata note" />
-                    </label>
-                  </div>
-
-                  <label class="field-label">
-                    <span>Tags (comma separated)</span>
-                    <input type="text" id="w-tags" placeholder="maharlika, relic, sea" />
-                  </label>
-
-                  <label class="field-label">
-                    <span>Cover Image URL or R2 Key</span>
-                    <div class="upload-inline">
-                      <input type="text" id="w-cover" placeholder="/api/media/... or /images/..." />
-                      <label class="upload-btn">
-                        Upload R2
-                        <input type="file" id="w-cover-file" accept="image/*" hidden />
+                <div class="editor-grid">
+                  <div class="editor-canvas">
+                    <div class="surface-card" style="display:grid;gap:0.9rem;">
+                      <input type="text" id="w-name" class="editorial-title-input" placeholder="Entry Name or Title…" required />
+                      <input type="text" id="w-epithet" class="editorial-sub-input" placeholder="Epithet, pronunciation, or subtitle…" />
+                      <label class="field-label">
+                        <span>Summary</span>
+                        <textarea id="w-summary" class="cms-textarea" rows="4" placeholder="Concise canonical summary…" required></textarea>
+                      </label>
+                      <label class="field-label">
+                        <span>Lore Note &amp; Field Commentary</span>
+                        <textarea id="w-note" class="cms-textarea" rows="5" placeholder="Extended lore notes, etiquette, or chronicle details…"></textarea>
                       </label>
                     </div>
-                  </label>
 
-                  <label class="field-label">
-                    <span>Summary</span>
-                    <textarea id="w-summary" rows="3" required></textarea>
-                  </label>
-
-                  <label class="field-label">
-                    <span>Lore Note / Extended Notes</span>
-                    <textarea id="w-note" rows="3"></textarea>
-                  </label>
-
-                  <div class="links-builder">
-                    <span class="field-label"><span>Related Links (link to Tales, Places, Items)</span></span>
-                    <div class="upload-inline">
-                      <select id="w-link-picker"></select>
-                      <button type="button" class="btn btn-sm" id="w-add-link-btn">Add Link</button>
+                    <div class="surface-card">
+                      <div class="links-well">
+                        <span class="field-label"><span>Cross-Linked Tales &amp; Library Entries</span></span>
+                        <div class="upload-row">
+                          <select id="w-link-picker" class="cms-select"></select>
+                          <button type="button" class="btn btn-sm" id="w-add-link-btn">Add Link</button>
+                        </div>
+                        <div id="w-links-chips" class="links-chips"></div>
+                      </div>
                     </div>
-                    <div id="w-links-chips" class="links-chips"></div>
                   </div>
 
-                  <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;cursor:pointer;">
-                    <input type="checkbox" id="w-veil" style="width:auto;" />
-                    <span>Visible only beneath the Veil (Ilalim)</span>
-                  </label>
+                  <aside class="editor-inspector">
+                    <div class="surface-card" style="display:grid;gap:0.85rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Entry Settings</h3>
+                      <label class="field-label">
+                        <span>Visibility</span>
+                        <select id="w-status" class="cms-select">
+                          <option value="published">Published</option>
+                          <option value="hidden">Hidden</option>
+                          <option value="draft">Draft</option>
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Archive Section</span>
+                        <select id="w-type" class="cms-select">
+                          <option value="items">Relics &amp; Items</option>
+                          <option value="people">People</option>
+                          <option value="places">Places</option>
+                          <option value="dungeons">Sanctuaries</option>
+                          <option value="monsters">Spirits &amp; Beasts</option>
+                          <option value="events">Events</option>
+                          <option value="world_entries">Glossary / Custom Entry</option>
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Category</span>
+                        <select id="w-category" class="cms-select"></select>
+                      </label>
+                      <label class="field-label">
+                        <span>Region</span>
+                        <select id="w-region" class="cms-select">
+                          <option value="all">Nusantara (Archipelago-Wide)</option>
+                          {regions.map((r) => (
+                            <option value={r.id}>{r.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Slug</span>
+                        <input type="text" id="w-slug" class="cms-input row-mono" placeholder="auto-generated" />
+                      </label>
+                      <div class="form-2col">
+                        <label class="field-label">
+                          <span>Subtype / Kind</span>
+                          <input type="text" id="w-kind" class="cms-input" placeholder="Relic, Harbour…" />
+                        </label>
+                        <label class="field-label">
+                          <span>Path</span>
+                          <select id="w-path" class="cms-select">
+                            <option value="">None</option>
+                            {paths.map((p) => (
+                              <option value={p.slug}>{p.name}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <label class="field-label">
+                        <span>Extra Meta (Layer / Season / Era)</span>
+                        <input type="text" id="w-extra" class="cms-input" placeholder="Optional metadata" />
+                      </label>
+                      <label class="field-label">
+                        <span>Tags (comma separated)</span>
+                        <input type="text" id="w-tags" class="cms-input" placeholder="maharlika, relic" />
+                      </label>
+                      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;cursor:pointer;">
+                        <input type="checkbox" id="w-veil" />
+                        <span>Veil Only (Ilalim sight)</span>
+                      </label>
+                    </div>
 
-                  <div style="display:flex;gap:0.55rem;">
-                    <button type="submit" class="btn btn-primary">Save World Entry</button>
-                    <button type="button" class="btn" id="w-clear-btn">Clear</button>
-                  </div>
-                  <p id="w-msg" class="status-msg"></p>
-                </form>
-              </div>
+                    <div class="surface-card" style="display:grid;gap:0.7rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Artwork</h3>
+                      <div class="cover-preview-box" id="w-cover-preview" hidden>
+                        <img id="w-cover-img" src="" alt="" />
+                      </div>
+                      <div class="upload-row">
+                        <input type="text" id="w-cover" class="cms-input" placeholder="/api/media/… or URL" />
+                        <label class="upload-trigger">
+                          Upload
+                          <input type="file" id="w-cover-file" accept="image/*" hidden />
+                        </label>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </form>
             </div>
           </section>
 
-          <!-- TAB 3: TALES -->
+          <!-- TAB 3: TALES (LIST <-> WRITER VIEW) -->
           <section data-panel="tales" hidden>
-            <div class="cms-panel-head">
-              <h2>Tales</h2>
-              <button type="button" class="btn btn-primary" id="t-new-btn">+ New Tale</button>
+            <div id="tales-list-view">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2>Tales</h2>
+                  <span class="count-badge" id="t-total-badge">0 tales</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="t-new-btn">+ Write Tale</button>
+              </div>
+
+              <div class="filter-bar">
+                <input type="search" id="t-search" class="cms-input" style="max-width:340px;" placeholder="Search tales by title or tag…" />
+                <div class="seg-group" id="t-status-seg">
+                  <button type="button" class="seg-btn is-active" data-tst="all">All</button>
+                  <button type="button" class="seg-btn" data-tst="published">Published</button>
+                  <button type="button" class="seg-btn" data-tst="draft">Draft</button>
+                  <button type="button" class="seg-btn" data-tst="hidden">Hidden</button>
+                </div>
+              </div>
+
+              <div id="t-list" class="editorial-list"></div>
             </div>
 
-            <div class="cms-grid-2">
-              <div class="card">
-                <div class="toolbar-row">
-                  <input type="search" id="t-search" placeholder="Search tales…" style="flex:1;" />
-                  <select id="t-filter-status" style="width:130px;">
-                    <option value="all">All</option>
-                    <option value="published">Published</option>
-                    <option value="hidden">Hidden</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </div>
-                <div id="t-list" class="entry-list"></div>
-              </div>
-
-              <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                  <h3 style="margin:0;" id="t-form-title">New Tale</h3>
-                  <button type="button" class="btn btn-sm" id="t-preview-toggle">Preview Markdown</button>
+            <div id="tales-editor-view" hidden>
+              <form id="t-form">
+                <input type="hidden" id="t-id" />
+                <div class="editor-topbar">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" id="t-back-btn">← Back to Tales</button>
+                    <span class="muted row-mono" id="t-editing-badge">New Tale</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.55rem;">
+                    <div class="seg-group" id="t-mode-seg">
+                      <button type="button" class="seg-btn is-active" data-tmode="write">Write</button>
+                      <button type="button" class="seg-btn" data-tmode="preview">Preview</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Tale</button>
+                  </div>
                 </div>
 
-                <form id="t-form" class="form-stack">
-                  <input type="hidden" id="t-id" />
+                <div class="editor-grid">
+                  <div class="editor-canvas">
+                    <div class="surface-card" style="display:grid;gap:0.9rem;">
+                      <input type="text" id="t-title" class="editorial-title-input" placeholder="Tale Title…" required />
+                      <input type="text" id="t-subtitle" class="editorial-sub-input" placeholder="Subtitle or harbour ledger note…" />
+                      <label class="field-label">
+                        <span>Excerpt</span>
+                        <textarea id="t-excerpt" class="cms-textarea" rows="2" placeholder="Optional teaser excerpt (auto-generated from body if left blank)"></textarea>
+                      </label>
 
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Title</span>
-                      <input type="text" id="t-title" required />
-                    </label>
-                    <label class="field-label">
-                      <span>Slug</span>
-                      <input type="text" id="t-slug" placeholder="auto-generated" />
-                    </label>
+                      <div>
+                        <div class="md-toolbar" data-toolbar-for="t-body">
+                          <button type="button" class="md-tool-btn" data-md="h2">H2</button>
+                          <button type="button" class="md-tool-btn" data-md="h3">H3</button>
+                          <button type="button" class="md-tool-btn" data-md="bold">B</button>
+                          <button type="button" class="md-tool-btn" data-md="italic">I</button>
+                          <button type="button" class="md-tool-btn" data-md="quote">Quote</button>
+                          <button type="button" class="md-tool-btn" data-md="hr">Divider</button>
+                        </div>
+                        <textarea id="t-body" class="cms-textarea md-editor-area" placeholder="Write the chronicle in Markdown…" required></textarea>
+                        <div id="t-preview-box" class="md-preview-pane" hidden></div>
+                      </div>
+                    </div>
                   </div>
 
-                  <label class="field-label">
-                    <span>Subtitle</span>
-                    <input type="text" id="t-subtitle" />
-                  </label>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Region</span>
-                      <select id="t-region">
-                        {regions.map((r) => (
-                          <option value={r.id}>{r.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Category</span>
-                      <select id="t-category"></select>
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Visibility</span>
-                      <select id="t-status">
-                        <option value="published">Published</option>
-                        <option value="hidden">Hidden</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Era / Ledger Label</span>
-                      <input type="text" id="t-era" value="Age of the Waking Drums" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Tags (comma separated)</span>
-                      <input type="text" id="t-tags" placeholder="maharlika, folklore" />
-                    </label>
-                    <label class="field-label">
-                      <span>Novel Connection Note</span>
-                      <input type="text" id="t-novel-tie" placeholder="Optional reference" />
-                    </label>
-                  </div>
-
-                  <label class="field-label">
-                    <span>Cover Image URL or R2 Key</span>
-                    <div class="upload-inline">
-                      <input type="text" id="t-cover" placeholder="/api/media/... or /images/..." />
-                      <label class="upload-btn">
-                        Upload R2
-                        <input type="file" id="t-cover-file" accept="image/*" hidden />
+                  <aside class="editor-inspector">
+                    <div class="surface-card" style="display:grid;gap:0.85rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Publishing Settings</h3>
+                      <label class="field-label">
+                        <span>Visibility</span>
+                        <select id="t-status" class="cms-select">
+                          <option value="published">Published</option>
+                          <option value="hidden">Hidden</option>
+                          <option value="draft">Draft</option>
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Slug</span>
+                        <input type="text" id="t-slug" class="cms-input row-mono" placeholder="auto-generated" />
+                      </label>
+                      <label class="field-label">
+                        <span>Region</span>
+                        <select id="t-region" class="cms-select">
+                          {regions.map((r) => (
+                            <option value={r.id}>{r.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label class="field-label">
+                        <span>Category</span>
+                        <select id="t-category" class="cms-select"></select>
+                      </label>
+                      <label class="field-label">
+                        <span>Era Label</span>
+                        <input type="text" id="t-era" class="cms-input" value="Age of the Waking Drums" />
+                      </label>
+                      <label class="field-label">
+                        <span>Tags (comma separated)</span>
+                        <input type="text" id="t-tags" class="cms-input" placeholder="maharlika, folklore" />
+                      </label>
+                      <label class="field-label">
+                        <span>Connected Reference</span>
+                        <input type="text" id="t-novel-tie" class="cms-input" placeholder="Optional reference note" />
                       </label>
                     </div>
-                  </label>
 
-                  <label class="field-label">
-                    <span>Excerpt</span>
-                    <textarea id="t-excerpt" rows="2"></textarea>
-                  </label>
-
-                  <div class="field-label">
-                    <span>Tale Body (Markdown)</span>
-                    <textarea id="t-body" rows="11" required></textarea>
-                    <div id="t-preview-box" class="md-preview" hidden></div>
-                  </div>
-
-                  <div class="links-builder">
-                    <span class="field-label"><span>Cross-Link World Items / People / Places</span></span>
-                    <div class="upload-inline">
-                      <select id="t-link-picker"></select>
-                      <button type="button" class="btn btn-sm" id="t-add-link-btn">Add Link</button>
+                    <div class="surface-card" style="display:grid;gap:0.7rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Cover Art</h3>
+                      <div class="cover-preview-box" id="t-cover-preview" hidden>
+                        <img id="t-cover-img" src="" alt="" />
+                      </div>
+                      <div class="upload-row">
+                        <input type="text" id="t-cover" class="cms-input" placeholder="/api/media/… or /images/…" />
+                        <label class="upload-trigger">
+                          Upload
+                          <input type="file" id="t-cover-file" accept="image/*" hidden />
+                        </label>
+                      </div>
                     </div>
-                    <div id="t-links-chips" class="links-chips"></div>
-                  </div>
 
-                  <div style="display:flex;gap:0.55rem;">
-                    <button type="submit" class="btn btn-primary">Save Tale</button>
-                    <button type="button" class="btn" id="t-clear-btn">Clear</button>
-                  </div>
-                  <p id="t-msg" class="status-msg"></p>
-                </form>
-              </div>
+                    <div class="surface-card">
+                      <div class="links-well">
+                        <span class="field-label"><span>Cross-Linked Library Items</span></span>
+                        <div class="upload-row">
+                          <select id="t-link-picker" class="cms-select"></select>
+                          <button type="button" class="btn btn-sm" id="t-add-link-btn">Add</button>
+                        </div>
+                        <div id="t-links-chips" class="links-chips"></div>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </form>
             </div>
           </section>
 
           <!-- TAB 4: NOVELS & CHAPTERS -->
           <section data-panel="novels" hidden>
-            <div class="cms-panel-head">
-              <h2>Novels &amp; Chapters</h2>
-              <div style="display:flex;gap:0.5rem;">
-                <button type="button" class="btn btn-sm" id="n-new-btn">+ New Novel</button>
-                <button type="button" class="btn btn-primary btn-sm" id="ch-new-btn">+ New Chapter</button>
+            <div id="novels-overview-view">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2>Novels &amp; Chapters</h2>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                  <button type="button" class="btn" id="n-new-btn">+ Add Novel</button>
+                  <button type="button" class="btn btn-primary" id="ch-new-btn">+ Write Chapter</button>
+                </div>
+              </div>
+
+              <div id="n-list" class="novels-grid"></div>
+
+              <div class="surface-card">
+                <div class="filter-bar" style="margin-bottom:0.85rem;">
+                  <h3 style="margin:0;font-size:1.05rem;">Archived Chapters</h3>
+                  <select id="ch-filter-novel" class="cms-select" style="width:240px;"></select>
+                </div>
+                <div id="ch-list" class="editorial-list"></div>
               </div>
             </div>
 
-            <div class="cms-grid-2" style="margin-bottom:1.25rem;">
-              <div class="card">
-                <h3 style="margin-top:0;">Novels</h3>
-                <div id="n-list" class="entry-list" style="max-height:360px;"></div>
-              </div>
-
-              <div class="card">
-                <h3 style="margin-top:0;" id="n-form-title">Edit Novel</h3>
-                <form id="n-form" class="form-stack">
-                  <input type="hidden" id="n-id" />
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Book Title</span>
-                      <input type="text" id="n-title" required />
-                    </label>
-                    <label class="field-label">
-                      <span>Slug</span>
-                      <input type="text" id="n-slug" />
-                    </label>
+            <!-- FOCUSED NOVEL EDITOR -->
+            <div id="novel-editor-view" hidden>
+              <form id="n-form">
+                <input type="hidden" id="n-id" />
+                <div class="editor-topbar">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" id="n-back-btn">← Back to Novels</button>
+                    <span class="muted" id="n-form-title">Edit Novel</span>
                   </div>
+                  <button type="submit" class="btn btn-primary">Save Novel</button>
+                </div>
 
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Subtitle / Series Label</span>
-                      <input type="text" id="n-series" value="Babaylan: Blood & Spirit" />
-                    </label>
-                    <label class="field-label">
-                      <span>Subtitle Line</span>
-                      <input type="text" id="n-subtitle" placeholder="Book 1" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Book Number</span>
-                      <input type="number" id="n-vol" min="1" value="1" />
-                    </label>
-                    <label class="field-label">
-                      <span>Status Badge</span>
-                      <input type="text" id="n-badge" value="Serializing" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Visibility</span>
-                      <select id="n-status">
-                        <option value="published">Published</option>
-                        <option value="hidden">Hidden</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Tags (comma separated)</span>
-                      <input type="text" id="n-tags" />
-                    </label>
-                  </div>
-
-                  <label class="field-label">
-                    <span>Cover Image URL or R2 Key</span>
-                    <div class="upload-inline">
-                      <input type="text" id="n-cover" placeholder="/api/media/... or /images/vol1-cover.jpg" />
-                      <label class="upload-btn">
-                        Upload Cover
-                        <input type="file" id="n-cover-file" accept="image/*" hidden />
+                <div class="editor-grid">
+                  <div class="surface-card" style="display:grid;gap:0.9rem;">
+                    <input type="text" id="n-title" class="editorial-title-input" placeholder="Book Title…" required />
+                    <div class="form-2col">
+                      <label class="field-label">
+                        <span>Series Label</span>
+                        <input type="text" id="n-series" class="cms-input" value="Babaylan: Blood & Spirit" />
+                      </label>
+                      <label class="field-label">
+                        <span>Subtitle</span>
+                        <input type="text" id="n-subtitle" class="cms-input" placeholder="Book I" />
                       </label>
                     </div>
-                  </label>
-
-                  <label class="field-label">
-                    <span>Description (non-revealing blurb)</span>
-                    <textarea id="n-desc" rows="3" required></textarea>
-                  </label>
-
-                  <label class="field-label">
-                    <span>Release &amp; Platform Schedule Note</span>
-                    <textarea id="n-release" rows="2"></textarea>
-                  </label>
-
-                  <div class="form-2col">
                     <label class="field-label">
-                      <span>Primary Platform Label</span>
-                      <input type="text" id="n-p1-name" value="Royal Road" />
+                      <span>Book Description (non-revealing blurb)</span>
+                      <textarea id="n-desc" class="cms-textarea" rows="4" required></textarea>
                     </label>
                     <label class="field-label">
-                      <span>Primary Platform URL</span>
-                      <input type="url" id="n-p1-url" placeholder="https://www.royalroad.com/..." />
+                      <span>Release Schedule Note</span>
+                      <textarea id="n-release" class="cms-textarea" rows="2"></textarea>
                     </label>
+                    <div class="form-2col">
+                      <label class="field-label">
+                        <span>Primary Platform Name</span>
+                        <input type="text" id="n-p1-name" class="cms-input" value="Royal Road" />
+                      </label>
+                      <label class="field-label">
+                        <span>Primary Platform URL</span>
+                        <input type="url" id="n-p1-url" class="cms-input" placeholder="https://www.royalroad.com/..." />
+                      </label>
+                    </div>
+                    <div class="form-2col">
+                      <label class="field-label">
+                        <span>Secondary Platform Name</span>
+                        <input type="text" id="n-p2-name" class="cms-input" value="Amazon Kindle" />
+                      </label>
+                      <label class="field-label">
+                        <span>Secondary Platform URL</span>
+                        <input type="url" id="n-p2-url" class="cms-input" placeholder="https://www.amazon.com/..." />
+                      </label>
+                    </div>
                   </div>
 
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Secondary Platform Label</span>
-                      <input type="text" id="n-p2-name" value="Amazon Kindle" />
-                    </label>
-                    <label class="field-label">
-                      <span>Secondary Platform URL</span>
-                      <input type="url" id="n-p2-url" placeholder="https://www.amazon.com/..." />
-                    </label>
-                  </div>
-
-                  <div style="display:flex;gap:0.55rem;">
-                    <button type="submit" class="btn btn-primary">Save Novel</button>
-                    <button type="button" class="btn" id="n-clear-btn">Clear</button>
-                  </div>
-                  <p id="n-msg" class="status-msg"></p>
-                </form>
-              </div>
+                  <aside class="editor-inspector">
+                    <div class="surface-card" style="display:grid;gap:0.85rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Book Cover &amp; Meta</h3>
+                      <div class="cover-preview-box is-book" id="n-cover-preview">
+                        <img id="n-cover-img" src="/images/vol1-cover.jpg" alt="" />
+                      </div>
+                      <div class="upload-row">
+                        <input type="text" id="n-cover" class="cms-input" placeholder="/api/media/… or /images/..." />
+                        <label class="upload-trigger">
+                          Upload
+                          <input type="file" id="n-cover-file" accept="image/*" hidden />
+                        </label>
+                      </div>
+                      <label class="field-label">
+                        <span>Visibility</span>
+                        <select id="n-status" class="cms-select">
+                          <option value="published">Published</option>
+                          <option value="hidden">Hidden</option>
+                          <option value="draft">Draft</option>
+                        </select>
+                      </label>
+                      <div class="form-2col">
+                        <label class="field-label">
+                          <span>Book #</span>
+                          <input type="number" id="n-vol" class="cms-input" min="1" value="1" />
+                        </label>
+                        <label class="field-label">
+                          <span>Status Badge</span>
+                          <input type="text" id="n-badge" class="cms-input" value="Serializing" />
+                        </label>
+                      </div>
+                      <label class="field-label">
+                        <span>Slug</span>
+                        <input type="text" id="n-slug" class="cms-input row-mono" placeholder="auto-generated" />
+                      </label>
+                      <label class="field-label">
+                        <span>Tags</span>
+                        <input type="text" id="n-tags" class="cms-input" placeholder="nakhoda, adventure" />
+                      </label>
+                    </div>
+                  </aside>
+                </div>
+              </form>
             </div>
 
-            <div class="cms-grid-2">
-              <div class="card">
-                <div class="toolbar-row" style="justify-content:space-between;align-items:center;">
-                  <h3 style="margin:0;">Chapters</h3>
-                  <select id="ch-filter-novel" style="width:200px;"></select>
-                </div>
-                <div id="ch-list" class="entry-list"></div>
-              </div>
-
-              <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                  <h3 style="margin:0;" id="ch-form-title">Write Chapter</h3>
-                  <button type="button" class="btn btn-sm" id="ch-preview-toggle">Preview Markdown</button>
-                </div>
-
-                <form id="ch-form" class="form-stack">
-                  <input type="hidden" id="ch-id" />
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Novel</span>
-                      <select id="ch-novel-id" required></select>
-                    </label>
-                    <label class="field-label">
-                      <span>Chapter Number</span>
-                      <input type="number" id="ch-num" min="1" value="1" required />
-                    </label>
+            <!-- FOCUSED CHAPTER WRITER -->
+            <div id="chapter-editor-view" hidden>
+              <form id="ch-form">
+                <input type="hidden" id="ch-id" />
+                <div class="editor-topbar">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" id="ch-back-btn">← Back to Novels</button>
+                    <span class="muted" id="ch-form-title">Write Chapter</span>
                   </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Chapter Title</span>
-                      <input type="text" id="ch-title" required />
-                    </label>
-                    <label class="field-label">
-                      <span>Slug</span>
-                      <input type="text" id="ch-slug" placeholder="auto-generated" />
-                    </label>
-                  </div>
-
-                  <div class="form-2col">
-                    <label class="field-label">
-                      <span>Visibility</span>
-                      <select id="ch-status">
-                        <option value="published">Published</option>
-                        <option value="hidden">Hidden</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </label>
-                    <label class="field-label">
-                      <span>Original External Chapter URL</span>
-                      <input type="url" id="ch-ext-url" placeholder="https://www.royalroad.com/..." />
-                    </label>
-                  </div>
-
-                  <label class="field-label">
-                    <span>Chapter Summary</span>
-                    <textarea id="ch-summary" rows="2"></textarea>
-                  </label>
-
-                  <label class="field-label">
-                    <span>Author’s Note</span>
-                    <textarea id="ch-note" rows="2"></textarea>
-                  </label>
-
-                  <label class="field-label">
-                    <span>Tags (comma separated)</span>
-                    <input type="text" id="ch-tags" />
-                  </label>
-
-                  <div class="field-label">
-                    <span>Chapter Prose (Markdown)</span>
-                    <textarea id="ch-body" rows="12" required></textarea>
-                    <div id="ch-preview-box" class="md-preview" hidden></div>
-                  </div>
-
-                  <div style="display:flex;gap:0.55rem;">
+                  <div style="display:flex;align-items:center;gap:0.55rem;">
+                    <div class="seg-group" id="ch-mode-seg">
+                      <button type="button" class="seg-btn is-active" data-chmode="write">Write</button>
+                      <button type="button" class="seg-btn" data-chmode="preview">Preview</button>
+                    </div>
                     <button type="submit" class="btn btn-primary">Save Chapter</button>
-                    <button type="button" class="btn" id="ch-clear-btn">Clear</button>
                   </div>
-                  <p id="ch-msg" class="status-msg"></p>
-                </form>
-              </div>
+                </div>
+
+                <div class="editor-grid">
+                  <div class="surface-card" style="display:grid;gap:0.9rem;">
+                    <input type="text" id="ch-title" class="editorial-title-input" placeholder="Chapter Title…" required />
+                    <label class="field-label">
+                      <span>Chapter Summary</span>
+                      <textarea id="ch-summary" class="cms-textarea" rows="2" placeholder="Optional one-line archive summary"></textarea>
+                    </label>
+                    <div>
+                      <div class="md-toolbar" data-toolbar-for="ch-body">
+                        <button type="button" class="md-tool-btn" data-md="h2">H2</button>
+                        <button type="button" class="md-tool-btn" data-md="h3">H3</button>
+                        <button type="button" class="md-tool-btn" data-md="bold">B</button>
+                        <button type="button" class="md-tool-btn" data-md="italic">I</button>
+                        <button type="button" class="md-tool-btn" data-md="quote">Quote</button>
+                        <button type="button" class="md-tool-btn" data-md="hr">Divider</button>
+                      </div>
+                      <textarea id="ch-body" class="cms-textarea md-editor-area" placeholder="Write the chapter prose in Markdown…" required></textarea>
+                      <div id="ch-preview-box" class="md-preview-pane" hidden></div>
+                    </div>
+                  </div>
+
+                  <aside class="editor-inspector">
+                    <div class="surface-card" style="display:grid;gap:0.85rem;">
+                      <h3 style="margin:0;font-size:0.95rem;">Chapter Settings</h3>
+                      <label class="field-label">
+                        <span>Novel</span>
+                        <select id="ch-novel-id" class="cms-select" required></select>
+                      </label>
+                      <div class="form-2col">
+                        <label class="field-label">
+                          <span>Chapter #</span>
+                          <input type="number" id="ch-num" class="cms-input" min="1" value="1" required />
+                        </label>
+                        <label class="field-label">
+                          <span>Visibility</span>
+                          <select id="ch-status" class="cms-select">
+                            <option value="published">Published</option>
+                            <option value="hidden">Hidden</option>
+                            <option value="draft">Draft</option>
+                          </select>
+                        </label>
+                      </div>
+                      <label class="field-label">
+                        <span>Slug</span>
+                        <input type="text" id="ch-slug" class="cms-input row-mono" placeholder="auto-generated" />
+                      </label>
+                      <label class="field-label">
+                        <span>External Platform Link</span>
+                        <input type="url" id="ch-ext-url" class="cms-input" placeholder="https://www.royalroad.com/..." />
+                      </label>
+                      <label class="field-label">
+                        <span>Author’s Note</span>
+                        <textarea id="ch-note" class="cms-textarea" rows="3"></textarea>
+                      </label>
+                      <label class="field-label">
+                        <span>Tags</span>
+                        <input type="text" id="ch-tags" class="cms-input" />
+                      </label>
+                    </div>
+                  </aside>
+                </div>
+              </form>
             </div>
           </section>
 
-          <!-- TAB 5: CATEGORIES & TAGS -->
+          <!-- TAB 5: TAXONOMY -->
           <section data-panel="taxonomies" hidden>
-            <div class="cms-panel-head">
-              <h2>Categories &amp; Tags</h2>
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Categories &amp; Tags</h2>
+              </div>
             </div>
 
-            <div class="cms-grid-2">
-              <div class="card">
-                <h3 style="margin-top:0;">Add Category or Tag</h3>
-                <form id="tax-form" class="form-stack">
-                  <label class="field-label">
-                    <span>Kind</span>
-                    <select id="tax-kind">
-                      <option value="category">Category</option>
-                      <option value="tag">Tag</option>
-                    </select>
-                  </label>
-                  <label class="field-label">
-                    <span>Scope</span>
-                    <select id="tax-scope">
-                      <option value="library">World of Nusantara (/library)</option>
-                      <option value="tales">Tales (/tales)</option>
-                      <option value="novels">Novels (/novels)</option>
-                      <option value="all">Global (All Sections)</option>
-                    </select>
-                  </label>
+            <div class="dash-grid-2">
+              <div class="surface-card">
+                <h3 style="margin:0 0 1rem;font-size:1.05rem;">Create Category or Tag</h3>
+                <form id="tax-form" style="display:grid;gap:0.85rem;">
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Type</span>
+                      <select id="tax-kind" class="cms-select">
+                        <option value="category">Category</option>
+                        <option value="tag">Tag</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Section Scope</span>
+                      <select id="tax-scope" class="cms-select">
+                        <option value="library">Library (/library)</option>
+                        <option value="tales">Tales (/tales)</option>
+                        <option value="novels">Novels (/novels)</option>
+                        <option value="all">Global (All Sections)</option>
+                      </select>
+                    </label>
+                  </div>
                   <label class="field-label">
                     <span>Name</span>
-                    <input type="text" id="tax-name" required />
+                    <input type="text" id="tax-name" class="cms-input" required />
                   </label>
                   <label class="field-label">
                     <span>Slug</span>
-                    <input type="text" id="tax-slug" placeholder="auto-generated" />
+                    <input type="text" id="tax-slug" class="cms-input row-mono" placeholder="auto-generated" />
                   </label>
                   <label class="field-label">
                     <span>Description</span>
-                    <textarea id="tax-desc" rows="2"></textarea>
+                    <textarea id="tax-desc" class="cms-textarea" rows="2"></textarea>
                   </label>
-                  <button type="submit" class="btn btn-primary">Save Taxonomy</button>
-                  <p id="tax-msg" class="status-msg"></p>
+                  <button type="submit" class="btn btn-primary">Add Taxonomy</button>
                 </form>
               </div>
 
-              <div class="card">
-                <div class="toolbar-row" style="justify-content:space-between;align-items:center;">
-                  <h3 style="margin:0;">Active Taxonomies</h3>
-                  <select id="tax-filter" style="width:150px;">
-                    <option value="all">All</option>
-                    <option value="category">Categories Only</option>
-                    <option value="tag">Tags Only</option>
-                  </select>
+              <div class="surface-card">
+                <div class="filter-bar" style="margin-bottom:0.85rem;">
+                  <h3 style="margin:0;font-size:1.05rem;">Active Taxonomies</h3>
+                  <div class="seg-group" id="tax-seg">
+                    <button type="button" class="seg-btn is-active" data-taxk="all">All</button>
+                    <button type="button" class="seg-btn" data-taxk="category">Categories</button>
+                    <button type="button" class="seg-btn" data-taxk="tag">Tags</button>
+                  </div>
                 </div>
-                <div id="tax-list" class="entry-list"></div>
+                <div id="tax-list" class="editorial-list" style="max-height:560px;overflow-y:auto;"></div>
               </div>
             </div>
           </section>
 
           <!-- TAB 6: MEDIA -->
           <section data-panel="media" hidden>
-            <div class="cms-panel-head">
-              <h2>Media Library (R2)</h2>
-              <button type="button" class="btn btn-sm" id="med-refresh-btn">Refresh</button>
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Media</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="med-refresh-btn">Refresh</button>
             </div>
 
-            <div class="cms-grid-2">
-              <div class="card">
-                <h3 style="margin-top:0;">Upload to babaylan-media</h3>
-                <form id="med-form" class="form-stack">
-                  <label class="field-label">
-                    <span>File (Image or .glb 3D Model)</span>
-                    <input type="file" id="med-file" accept="image/*,.glb,.gltf" required />
-                  </label>
-                  <label class="field-label">
-                    <span>Target Group</span>
-                    <select id="med-type">
-                      <option value="novel">Novel Cover</option>
-                      <option value="tale">Tale Illustration</option>
-                      <option value="item">Relic / Item</option>
-                      <option value="person">Person Portrait</option>
-                      <option value="place">Place Artwork</option>
-                      <option value="dungeon">Sanctuary</option>
-                      <option value="monster">Spirit / Beast</option>
-                      <option value="region">Region Model</option>
-                    </select>
-                  </label>
-                  <label class="field-label">
-                    <span>Entity Key (optional)</span>
-                    <input type="text" id="med-entity" placeholder="novel:vol-1 or item:cracked-sea-flute" />
-                  </label>
-                  <label class="field-label">
-                    <span>Alt Text</span>
-                    <input type="text" id="med-alt" />
-                  </label>
-                  <button type="submit" class="btn btn-primary">Upload File</button>
-                  <p id="med-msg" class="status-msg"></p>
-                </form>
-              </div>
-
-              <div class="card">
-                <div id="med-grid" class="media-grid"></div>
-              </div>
+            <div class="surface-card" style="margin-bottom:1.25rem;">
+              <form id="med-form" style="display:grid;grid-template-columns:1.2fr 0.8fr 0.9fr auto;gap:0.75rem;align-items:end;">
+                <label class="field-label">
+                  <span>File (Image or .glb 3D Model)</span>
+                  <input type="file" id="med-file" class="cms-input" accept="image/*,.glb,.gltf" required />
+                </label>
+                <label class="field-label">
+                  <span>Group</span>
+                  <select id="med-type" class="cms-select">
+                    <option value="novel">Novel Cover</option>
+                    <option value="tale">Tale Illustration</option>
+                    <option value="item">Relic / Item</option>
+                    <option value="person">Person Portrait</option>
+                    <option value="place">Place Artwork</option>
+                    <option value="dungeon">Sanctuary</option>
+                    <option value="monster">Spirit / Beast</option>
+                    <option value="region">Region Model</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  <span>Entity Key</span>
+                  <input type="text" id="med-entity" class="cms-input row-mono" placeholder="novel:vol-1" />
+                </label>
+                <button type="submit" class="btn btn-primary">Upload to R2</button>
+              </form>
             </div>
+
+            <div id="med-grid" class="media-grid"></div>
           </section>
 
-          <!-- TAB 7: USERS & INVITES (ADMIN ONLY) -->
+          <!-- TAB 7: ACCESS (ADMIN ONLY) -->
           <section data-panel="access" hidden>
-            <div class="cms-panel-head">
-              <h2>Users &amp; Invites</h2>
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Users &amp; Access</h2>
+              </div>
             </div>
 
-            <div class="cms-equal-2" style="margin-bottom:1.25rem;">
-              <div class="card">
-                <h3 style="margin-top:0;">Public Reader Registration</h3>
-                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.65rem;">
-                  <button type="button" class="btn btn-sm" data-reg-mode="open">Open</button>
-                  <button type="button" class="btn btn-sm" data-reg-mode="invite_only">Invite Only</button>
-                  <button type="button" class="btn btn-sm" data-reg-mode="closed">Closed</button>
+            <div class="dash-grid-2" style="margin-bottom:1.25rem;">
+              <div class="surface-card" style="display:grid;gap:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;">Reader Registration Policy</h3>
+                <div class="seg-group" style="justify-self:start;">
+                  <button type="button" class="seg-btn" data-reg-mode="open">Open</button>
+                  <button type="button" class="seg-btn" data-reg-mode="invite_only">Invite Only</button>
+                  <button type="button" class="seg-btn" data-reg-mode="closed">Closed</button>
                 </div>
-                <p id="acc-reg-msg" class="status-msg"></p>
+                <span class="muted">Controls whether public visitors can self-register to comment on entries.</span>
               </div>
 
-              <div class="card">
-                <h3 style="margin-top:0;">Generate Single-Use Invite</h3>
-                <form id="inv-form" class="form-stack">
+              <div class="surface-card" style="display:grid;gap:0.8rem;">
+                <h3 style="margin:0;font-size:1.05rem;">Generate Single-Use Invite</h3>
+                <form id="inv-form" style="display:grid;gap:0.7rem;">
                   <div class="form-2col">
-                    <select id="inv-role">
+                    <select id="inv-role" class="cms-select">
                       <option value="editor">Editor</option>
                       <option value="admin">Co-Admin</option>
                       <option value="reader">Reader</option>
                     </select>
-                    <input type="email" id="inv-email" placeholder="Optional email" />
+                    <input type="email" id="inv-email" class="cms-input" placeholder="Optional email" />
                   </div>
                   <div class="form-2col">
-                    <input type="number" id="inv-days" value="7" min="1" max="90" />
+                    <input type="number" id="inv-days" class="cms-input" value="7" min="1" max="90" />
                     <button type="submit" class="btn btn-primary">Create Invite Link</button>
                   </div>
                 </form>
-                <div id="inv-created-box" hidden style="margin-top:0.75rem;padding:0.65rem;border:1px dashed var(--accent);border-radius:8px;font-size:0.78rem;"></div>
+                <div id="inv-created-box" hidden style="padding:0.65rem;border:1px dashed var(--accent);border-radius:8px;font-size:0.78rem;"></div>
               </div>
             </div>
 
-            <div class="card" style="margin-bottom:1.25rem;">
-              <h3 style="margin-top:0;">Invites</h3>
-              <div id="inv-list" class="entry-list" style="max-height:240px;"></div>
+            <div class="surface-card" style="margin-bottom:1.25rem;">
+              <h3 style="margin:0 0 0.85rem;font-size:1.05rem;">Invites</h3>
+              <div id="inv-list" class="editorial-list" style="max-height:240px;overflow-y:auto;"></div>
             </div>
 
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                <h3 style="margin:0;">Accounts</h3>
-                <button type="button" class="btn btn-sm" id="users-refresh-btn">Refresh</button>
+            <div class="surface-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                <h3 style="margin:0;font-size:1.05rem;">Accounts</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="users-refresh-btn">Refresh</button>
               </div>
               <div class="table-wrap">
-                <table>
+                <table class="cms-table">
                   <thead>
                     <tr>
-                      <th>User</th>
+                      <th>Account</th>
                       <th>Activity</th>
                       <th>Role</th>
-                      <th>Action</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
                   <tbody id="users-tbody"></tbody>
@@ -1472,6 +2030,8 @@ import { regions, paths } from '../../lib/canon';
       </div>
     </div>
 
+    <div id="cms-toast" class="cms-toast" role="status" hidden></div>
+
     <script is:inline>
       (function () {
         let currentUser = null;
@@ -1482,6 +2042,10 @@ import { regions, paths } from '../../lib/canon';
         let cachedTaxonomies = [];
         let worldLinks = [];
         let taleLinks = [];
+        let worldFilterTbl = 'all_world';
+        let worldFilterStatus = 'all';
+        let taleFilterStatus = 'all';
+        let taxFilterKind = 'all';
 
         function esc(s) {
           return String(s || '')
@@ -1510,7 +2074,20 @@ import { regions, paths } from '../../lib/canon';
             else if (/^---+$/.test(l)) out.push('<hr />');
             else out.push(`<p>${inlineFmt(l)}</p>`);
           }
-          return out.join('') || '<p style="opacity:0.6;">Nothing written yet…</p>';
+          return out.join('') || '<p class="muted">Nothing written yet…</p>';
+        }
+
+        let toastTimer = null;
+        function toast(msg, isErr) {
+          const el = document.getElementById('cms-toast');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.toggle('is-error', Boolean(isErr));
+          el.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            el.hidden = true;
+          }, 2800);
         }
 
         async function api(path, opts) {
@@ -1528,6 +2105,19 @@ import { regions, paths } from '../../lib/canon';
           if (!el) return;
           el.textContent = txt || '';
           el.classList.toggle('is-ok', Boolean(ok));
+        }
+
+        function setCoverPreview(previewWrapId, imgId, url) {
+          const wrap = document.getElementById(previewWrapId);
+          const img = document.getElementById(imgId);
+          if (!wrap || !img) return;
+          if (url) {
+            img.src = url;
+            wrap.hidden = false;
+          } else {
+            img.src = '';
+            wrap.hidden = true;
+          }
         }
 
         const urlInvite = new URLSearchParams(window.location.search).get('invite') || '';
@@ -1586,9 +2176,11 @@ import { regions, paths } from '../../lib/canon';
 
           const uName = document.getElementById('cms-user-name');
           const uRole = document.getElementById('cms-role-pill');
+          const uAvatar = document.getElementById('cms-avatar-initials');
           const navAccess = document.getElementById('nav-access-btn');
           if (uName) uName.textContent = currentUser.name;
           if (uRole) uRole.textContent = currentUser.role === 'admin' ? 'Admin' : 'Editor';
+          if (uAvatar) uAvatar.textContent = (currentUser.name || 'A').trim().slice(0, 1).toUpperCase();
           if (navAccess) navAccess.hidden = currentUser.role !== 'admin';
 
           await Promise.all([
@@ -1607,7 +2199,7 @@ import { regions, paths } from '../../lib/canon';
           refreshLinkPickers();
         }
 
-        // Auth actions
+        // Auth flows
         document.getElementById('adm-login-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           setAuthMsg('');
@@ -1693,14 +2285,16 @@ import { regions, paths } from '../../lib/canon';
           const cur = document.documentElement.getAttribute('data-sight') === 'day' ? 'day' : 'babaylan';
           const next = cur === 'day' ? 'babaylan' : 'day';
           document.documentElement.setAttribute('data-sight', next);
-          try { localStorage.setItem('babaylan-sight', next); } catch {}
+          try {
+            localStorage.setItem('babaylan-sight', next);
+          } catch {}
         });
 
         document.getElementById('adm-mobile-menu-btn')?.addEventListener('click', () => {
           document.getElementById('adm-sidebar')?.classList.toggle('is-open');
         });
 
-        // Tabs
+        // Tabs & View Switching
         function switchTab(tabId) {
           document.querySelectorAll('[data-tab]').forEach((b) => {
             b.classList.toggle('is-active', b.getAttribute('data-tab') === tabId);
@@ -1708,33 +2302,74 @@ import { regions, paths } from '../../lib/canon';
           document.querySelectorAll('[data-panel]').forEach((p) => {
             p.hidden = p.getAttribute('data-panel') !== tabId;
           });
+          if (tabId === 'library') showLibraryList();
+          if (tabId === 'tales') showTalesList();
+          if (tabId === 'novels') showNovelsOverview();
           document.getElementById('adm-sidebar')?.classList.remove('is-open');
         }
+
         document.querySelectorAll('[data-tab]').forEach((b) => {
           b.addEventListener('click', () => switchTab(b.getAttribute('data-tab')));
         });
 
-        // Inline R2 upload helper
-        async function uploadR2(fileInput, targetInput, entityType, entityId, msgEl) {
+        document.querySelectorAll('[data-quick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-quick');
+            if (action === 'new-library') {
+              switchTab('library');
+              openLibraryEditor(null);
+            } else if (action === 'new-tale') {
+              switchTab('tales');
+              openTaleEditor(null);
+            } else if (action === 'new-chapter') {
+              switchTab('novels');
+              openChapterEditor(null);
+            }
+          });
+        });
+
+        // Markdown formatting toolbar
+        document.querySelectorAll('[data-toolbar-for]').forEach((bar) => {
+          const targetId = bar.getAttribute('data-toolbar-for');
+          bar.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-md]');
+            const ta = document.getElementById(targetId);
+            if (!btn || !ta) return;
+            const kind = btn.getAttribute('data-md');
+            const start = ta.selectionStart || 0;
+            const end = ta.selectionEnd || 0;
+            const sel = ta.value.slice(start, end);
+            let insert = '';
+            if (kind === 'h2') insert = `\n## ${sel || 'Heading'}\n`;
+            else if (kind === 'h3') insert = `\n### ${sel || 'Subheading'}\n`;
+            else if (kind === 'bold') insert = `**${sel || 'bold text'}**`;
+            else if (kind === 'italic') insert = `*${sel || 'italic text'}*`;
+            else if (kind === 'quote') insert = `\n> ${sel || 'Quoted verse or ledger line.'}\n`;
+            else if (kind === 'hr') insert = `\n\n---\n\n`;
+            ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + insert.length;
+          });
+        });
+
+        // R2 Inline Upload Helper
+        async function uploadR2(fileInput, targetInput, entityType, entityId, previewWrapId, previewImgId) {
           const file = fileInput.files && fileInput.files[0];
           if (!file) return;
           const fd = new FormData();
           fd.append('file', file);
           fd.append('entityType', entityType);
           fd.append('entityId', entityId || `${entityType}:asset`);
-          if (msgEl) {
-            msgEl.classList.remove('is-error');
-            msgEl.textContent = 'Uploading to babaylan-media…';
-          }
+          toast('Uploading to R2…');
           const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.ok) {
             targetInput.value = data.asset.url;
-            if (msgEl) msgEl.textContent = `Uploaded: ${data.asset.url}`;
+            setCoverPreview(previewWrapId, previewImgId, data.asset.url);
+            toast('Image uploaded to R2');
             loadMedia();
-          } else if (msgEl) {
-            msgEl.classList.add('is-error');
-            msgEl.textContent = data.error || 'Upload failed.';
+          } else {
+            toast(data.error || 'Upload failed', true);
           }
           fileInput.value = '';
         }
@@ -1747,16 +2382,23 @@ import { regions, paths } from '../../lib/canon';
           const statsEl = document.getElementById('dash-stats');
           if (statsEl) {
             const rows = [
-              ['World Entries', c.world ?? 0],
-              ['Tales', c.quests ?? 0],
-              ['Novels', c.novels ?? 0],
-              ['Chapters', c.chapters ?? 0],
-              ['Categories & Tags', c.taxonomies ?? 0],
-              ['Users', c.users ?? 0],
-              ['Comments', c.comments ?? 0],
-              ['Media Files', c.media ?? 0],
+              ['Library Entries', c.world ?? 0, 'book'],
+              ['Tales', c.quests ?? 0, 'pen'],
+              ['Novels', c.novels ?? 0, 'books'],
+              ['Chapters', c.chapters ?? 0, 'file'],
+              ['Taxonomies', c.taxonomies ?? 0, 'tag'],
+              ['Users', c.users ?? 0, 'user'],
+              ['Comments', c.comments ?? 0, 'chat'],
+              ['Media Files', c.media ?? 0, 'img'],
             ];
-            statsEl.innerHTML = rows.map(([k, v]) => `<div class="stat-box"><strong>${v}</strong><span>${k}</span></div>`).join('');
+            statsEl.innerHTML = rows
+              .map(
+                ([label, val]) => `<div class="stat-card">
+                  <div><strong>${val}</strong><span>${label}</span></div>
+                  <div class="stat-icon">◆</div>
+                </div>`
+              )
+              .join('');
           }
           const ps = r.data.pageSettings || {};
           document.getElementById('set-lib-title').value = ps.library_title || 'The World of Nusantara';
@@ -1765,15 +2407,11 @@ import { regions, paths } from '../../lib/canon';
           document.getElementById('set-tales-sub').value = ps.tales_subtitle || '';
           document.getElementById('set-novels-title').value = ps.novels_title || 'The Novels';
           document.getElementById('set-novels-sub').value = ps.novels_subtitle || '';
-
           syncRegButtons(r.data.registrationMode || 'open');
         }
 
         document.getElementById('page-settings-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('set-page-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const r = await api('/api/admin/settings', {
             method: 'PUT',
             body: JSON.stringify({
@@ -1787,12 +2425,8 @@ import { regions, paths } from '../../lib/canon';
               },
             }),
           });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save.';
-            return;
-          }
-          msg.textContent = 'Page titles & subtitles saved.';
+          if (!r.ok) return toast(r.data.error || 'Could not save page copy', true);
+          toast('Page copy saved');
         });
 
         async function loadComments() {
@@ -1801,18 +2435,17 @@ import { regions, paths } from '../../lib/canon';
           if (!r.ok || !list) return;
           const items = r.data.comments || [];
           if (!items.length) {
-            list.innerHTML = '<p class="muted">No comments yet.</p>';
+            list.innerHTML = '<p class="muted" style="margin:0;">No reader comments yet.</p>';
             return;
           }
           list.innerHTML = items
             .map(
-              (c) => `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>${esc(c.display_name)}</strong>
-                  <button type="button" class="btn btn-sm btn-danger" data-del-comment="${esc(c.id)}">Delete</button>
+              (c) => `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto;">
+                <div class="row-body">
+                  <div class="row-title">${esc(c.display_name)} <span class="row-mono muted">on ${esc(c.entity_id)}</span></div>
+                  <p style="margin:0.25rem 0 0;font-size:0.83rem;color:var(--ink-muted);">${esc(c.body)}</p>
                 </div>
-                <div class="cms-row-meta"><code>${esc(c.entity_id)}</code></div>
-                <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">${esc(c.body)}</p>
+                <button type="button" class="btn btn-sm btn-danger" data-del-comment="${esc(c.id)}">Delete</button>
               </div>`
             )
             .join('');
@@ -1822,10 +2455,11 @@ import { regions, paths } from '../../lib/canon';
           const btn = e.target.closest('[data-del-comment]');
           if (!btn) return;
           await api(`/api/social/comments/${encodeURIComponent(btn.getAttribute('data-del-comment'))}`, { method: 'DELETE' });
+          toast('Comment deleted');
           await Promise.all([loadComments(), loadOverview()]);
         });
 
-        // RELATED LINKS HELPERS (shared between World and Tales)
+        // CROSS-LINK HELPERS
         function refreshLinkPickers() {
           const worldOpts = cachedWorld.map((w) => ({
             id: w.id,
@@ -1844,14 +2478,15 @@ import { regions, paths } from '../../lib/canon';
           const allOpts = [...taleOpts, ...worldOpts];
           const wPicker = document.getElementById('w-link-picker');
           const tPicker = document.getElementById('t-link-picker');
-          const html = allOpts
-            .map((o) => `<option value="${esc(JSON.stringify(o))}">${esc(o.title)} (${esc(o.type)})</option>`)
-            .join('');
-          if (wPicker) wPicker.innerHTML = html || '<option value="">No entries available</option>';
+          if (wPicker) {
+            wPicker.innerHTML =
+              allOpts.map((o) => `<option value="${esc(JSON.stringify(o))}">${esc(o.title)} (${esc(o.type)})</option>`).join('') ||
+              '<option value="">No entries available</option>';
+          }
           if (tPicker) {
             tPicker.innerHTML =
               worldOpts.map((o) => `<option value="${esc(JSON.stringify(o))}">${esc(o.title)} (${esc(o.type)})</option>`).join('') ||
-              '<option value="">No world entries available</option>';
+              '<option value="">No library entries available</option>';
           }
         }
 
@@ -1859,62 +2494,17 @@ import { regions, paths } from '../../lib/canon';
           const el = document.getElementById(containerId);
           if (!el) return;
           if (!linksArr.length) {
-            el.innerHTML = '<span class="muted">No links attached yet.</span>';
+            el.innerHTML = '<span class="muted">No cross-links attached yet.</span>';
             return;
           }
           el.innerHTML = linksArr
             .map(
-              (l, idx) => `<span class="link-pill">${esc(l.title)} <button type="button" data-rm-idx="${idx}" aria-label="Remove">×</button></span>`
+              (l, idx) => `<span class="link-chip">${esc(l.title)} <button type="button" data-rm-idx="${idx}" aria-label="Remove">×</button></span>`
             )
             .join('');
           el.querySelectorAll('[data-rm-idx]').forEach((btn) => {
             btn.addEventListener('click', () => onRemove(Number(btn.getAttribute('data-rm-idx'))));
           });
-        }
-
-        // TAB 2: WORLD OF NUSANTARA
-        async function loadWorld() {
-          const tbl = document.getElementById('w-filter-table')?.value || 'all_world';
-          const r = await api(`/api/admin/entries?type=${encodeURIComponent(tbl)}`, { method: 'GET' });
-          if (!r.ok) return;
-          cachedWorld = r.data.entries || [];
-          renderWorldList();
-          refreshLinkPickers();
-        }
-
-        function renderWorldList() {
-          const list = document.getElementById('w-list');
-          if (!list) return;
-          const q = (document.getElementById('w-search')?.value || '').trim().toLowerCase();
-          const st = document.getElementById('w-filter-status')?.value || 'all';
-          const filtered = cachedWorld.filter((w) => {
-            if (st !== 'all' && w.status !== st) return false;
-            const hay = `${w.name || ''} ${w.title || ''} ${w.slug || ''} ${w.id || ''} ${(w.tags || []).join(' ')}`.toLowerCase();
-            return !q || hay.includes(q);
-          });
-          if (!filtered.length) {
-            list.innerHTML = '<p class="muted">No world entries match filters.</p>';
-            return;
-          }
-          list.innerHTML = filtered
-            .map((w) => {
-              const title = w.name || w.title || w.slug;
-              const nextSt = w.status === 'hidden' ? 'published' : 'hidden';
-              const nextLabel = w.status === 'hidden' ? 'Publish' : 'Hide';
-              return `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>${esc(title)}</strong>
-                  <span class="status-badge is-${esc(w.status)}">${esc(w.status)}</span>
-                </div>
-                <div class="cms-row-meta">${esc(w._table)} · <code>${esc(w.id)}</code></div>
-                <div class="cms-row-actions">
-                  <button type="button" class="btn btn-sm" data-w-edit="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Edit</button>
-                  <button type="button" class="btn btn-sm" data-w-status="${esc(nextSt)}" data-w-id="${esc(w.id)}" data-w-tbl="${esc(w._table)}">${nextLabel}</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-w-del="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Delete</button>
-                </div>
-              </div>`;
-            })
-            .join('');
         }
 
         function removeWorldLink(idx) {
@@ -1927,21 +2517,127 @@ import { regions, paths } from '../../lib/canon';
           renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
         }
 
-        function clearWorldForm() {
-          document.getElementById('w-form').reset();
-          document.getElementById('w-id').value = '';
-          document.getElementById('w-editing-id').textContent = 'New';
-          document.getElementById('w-form-title').textContent = 'New World Entry';
-          document.getElementById('w-msg').textContent = '';
-          worldLinks = [];
-          renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
+        // TAB 2: LIBRARY
+        function showLibraryList() {
+          document.getElementById('lib-list-view').hidden = false;
+          document.getElementById('lib-editor-view').hidden = true;
         }
 
-        document.getElementById('w-filter-table')?.addEventListener('change', loadWorld);
-        document.getElementById('w-filter-status')?.addEventListener('change', renderWorldList);
+        function openLibraryEditor(item) {
+          document.getElementById('lib-list-view').hidden = true;
+          document.getElementById('lib-editor-view').hidden = false;
+          document.getElementById('w-form').reset();
+          worldLinks = [];
+          if (!item) {
+            document.getElementById('w-id').value = '';
+            document.getElementById('w-type').value = worldFilterTbl === 'all_world' ? 'items' : worldFilterTbl;
+            document.getElementById('w-status').value = 'published';
+            document.getElementById('w-editing-id').textContent = 'New Entry';
+            setCoverPreview('w-cover-preview', 'w-cover-img', '');
+            renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
+            return;
+          }
+          document.getElementById('w-id').value = item.id;
+          document.getElementById('w-type').value = item._table;
+          document.getElementById('w-status').value = item.status || 'published';
+          document.getElementById('w-name').value = item.name || item.title || '';
+          document.getElementById('w-slug').value = item.slug || '';
+          document.getElementById('w-region').value = item.region_id || 'all';
+          document.getElementById('w-category').value = item.category_slug || item._table;
+          document.getElementById('w-kind').value = item.kind || '';
+          document.getElementById('w-epithet').value = item.epithet || item.subtitle || '';
+          document.getElementById('w-path').value = item.path_slug || '';
+          document.getElementById('w-extra').value =
+            item.ilalim_layer || item.season || item.pronunciation || item.era_label || '';
+          document.getElementById('w-tags').value = (item.tags || []).join(', ');
+          document.getElementById('w-cover').value = item.coverUrl || '';
+          setCoverPreview('w-cover-preview', 'w-cover-img', item.coverUrl || '');
+          document.getElementById('w-summary').value = item.summary || item.mortal_rumor || '';
+          document.getElementById('w-note').value =
+            item.body_md || item.lore_note || item.folklore_note || item.spirit_etiquette || item.first_age || '';
+          document.getElementById('w-veil').checked = Boolean(item.veil_only);
+          worldLinks = Array.isArray(item.linkedEntries) ? [...item.linkedEntries] : [];
+          renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
+          document.getElementById('w-editing-id').textContent = item.id;
+        }
+
+        async function loadWorld() {
+          const r = await api(`/api/admin/entries?type=${encodeURIComponent(worldFilterTbl)}`, { method: 'GET' });
+          if (!r.ok) return;
+          cachedWorld = r.data.entries || [];
+          renderWorldList();
+          refreshLinkPickers();
+        }
+
+        function renderWorldList() {
+          const list = document.getElementById('w-list');
+          const badge = document.getElementById('w-total-badge');
+          if (!list) return;
+          const q = (document.getElementById('w-search')?.value || '').trim().toLowerCase();
+          const filtered = cachedWorld.filter((w) => {
+            if (worldFilterStatus !== 'all' && w.status !== worldFilterStatus) return false;
+            const hay = `${w.name || ''} ${w.title || ''} ${w.slug || ''} ${w.id || ''} ${w.category_slug || ''} ${(w.tags || []).join(' ')}`.toLowerCase();
+            return !q || hay.includes(q);
+          });
+          if (badge) badge.textContent = `${filtered.length} entries`;
+          if (!filtered.length) {
+            list.innerHTML = '<div class="surface-card"><p class="muted" style="margin:0;">No library entries match these filters.</p></div>';
+            return;
+          }
+          list.innerHTML = filtered
+            .map((w) => {
+              const title = w.name || w.title || w.slug;
+              const nextSt = w.status === 'hidden' ? 'published' : 'hidden';
+              const nextLabel = w.status === 'hidden' ? 'Publish' : 'Hide';
+              const thumb = w.coverUrl
+                ? `<img src="${esc(w.coverUrl)}" alt="" loading="lazy" />`
+                : esc((title || 'L').slice(0, 1).toUpperCase());
+              return `<div class="entry-row">
+                <div class="row-thumb">${thumb}</div>
+                <div class="row-body">
+                  <div class="row-title">${esc(title)}</div>
+                  <div class="row-sub">
+                    <span>${esc(w.category_slug || w._table)}</span>
+                    <span>·</span>
+                    <span class="row-mono">${esc(w.id)}</span>
+                    ${w.veil_only ? '<span>· Veil</span>' : ''}
+                  </div>
+                </div>
+                <span class="status-pill is-${esc(w.status)}">${esc(w.status)}</span>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-sm" data-w-edit="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Edit</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-w-status="${esc(nextSt)}" data-w-id="${esc(w.id)}" data-w-tbl="${esc(w._table)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-w-del="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Delete</button>
+                </div>
+              </div>`;
+            })
+            .join('');
+        }
+
+        document.getElementById('w-cat-pills')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wtbl]');
+          if (!btn) return;
+          worldFilterTbl = btn.getAttribute('data-wtbl') || 'all_world';
+          document.querySelectorAll('#w-cat-pills .pill-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+          loadWorld();
+        });
+
+        document.getElementById('w-status-seg')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wst]');
+          if (!btn) return;
+          worldFilterStatus = btn.getAttribute('data-wst') || 'all';
+          document.querySelectorAll('#w-status-seg .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderWorldList();
+        });
+
         document.getElementById('w-search')?.addEventListener('input', renderWorldList);
-        document.getElementById('w-new-btn')?.addEventListener('click', clearWorldForm);
-        document.getElementById('w-clear-btn')?.addEventListener('click', clearWorldForm);
+        document.getElementById('w-new-btn')?.addEventListener('click', () => openLibraryEditor(null));
+        document.getElementById('w-back-btn')?.addEventListener('click', showLibraryList);
+        document.getElementById('w-clear-btn')?.addEventListener('click', () => openLibraryEditor(null));
+
+        document.getElementById('w-cover')?.addEventListener('input', (e) => {
+          setCoverPreview('w-cover-preview', 'w-cover-img', e.target.value.trim());
+        });
 
         document.getElementById('w-add-link-btn')?.addEventListener('click', () => {
           const picker = document.getElementById('w-link-picker');
@@ -1949,10 +2645,7 @@ import { regions, paths } from '../../lib/canon';
           const obj = JSON.parse(picker.value);
           if (!worldLinks.some((l) => l.id === obj.id)) {
             worldLinks.push(obj);
-            renderLinksChips('w-links-chips', worldLinks, function rm(idx) {
-              worldLinks.splice(idx, 1);
-              renderLinksChips('w-links-chips', worldLinks, rm);
-            });
+            renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
           }
         });
 
@@ -1962,51 +2655,27 @@ import { regions, paths } from '../../lib/canon';
             const id = editBtn.getAttribute('data-w-edit');
             const tbl = editBtn.getAttribute('data-w-tbl');
             const item = cachedWorld.find((x) => x.id === id && x._table === tbl);
-            if (!item) return;
-            document.getElementById('w-id').value = item.id;
-            document.getElementById('w-type').value = item._table;
-            document.getElementById('w-status').value = item.status || 'published';
-            document.getElementById('w-name').value = item.name || item.title || '';
-            document.getElementById('w-slug').value = item.slug || '';
-            document.getElementById('w-region').value = item.region_id || 'region:maharlika';
-            document.getElementById('w-category').value = item.category_slug || item._table;
-            document.getElementById('w-kind').value = item.kind || '';
-            document.getElementById('w-epithet').value = item.epithet || '';
-            document.getElementById('w-path').value = item.path_slug || '';
-            document.getElementById('w-extra').value =
-              item.ilalim_layer || item.season || item.pronunciation || item.era_label || '';
-            document.getElementById('w-tags').value = (item.tags || []).join(', ');
-            document.getElementById('w-cover').value = item.coverUrl || '';
-            document.getElementById('w-summary').value = item.summary || item.mortal_rumor || '';
-            document.getElementById('w-note').value =
-              item.body_md || item.lore_note || item.folklore_note || item.spirit_etiquette || item.first_age || '';
-            document.getElementById('w-veil').checked = Boolean(item.veil_only);
-            worldLinks = Array.isArray(item.linkedEntries) ? [...item.linkedEntries] : [];
-            renderLinksChips('w-links-chips', worldLinks, function rm(idx) {
-              worldLinks.splice(idx, 1);
-              renderLinksChips('w-links-chips', worldLinks, rm);
-            });
-            document.getElementById('w-form-title').textContent = `Editing: ${item.name || item.title}`;
-            document.getElementById('w-editing-id').textContent = item.id;
+            if (item) openLibraryEditor(item);
             return;
           }
-
           const stBtn = e.target.closest('[data-w-status]');
           if (stBtn) {
+            const nextSt = stBtn.getAttribute('data-w-status');
             await api(
               `/api/admin/entries/${encodeURIComponent(stBtn.getAttribute('data-w-tbl'))}/${encodeURIComponent(stBtn.getAttribute('data-w-id'))}/status`,
-              { method: 'PATCH', body: JSON.stringify({ status: stBtn.getAttribute('data-w-status') }) }
+              { method: 'PATCH', body: JSON.stringify({ status: nextSt }) }
             );
+            toast(nextSt === 'hidden' ? 'Entry hidden from public' : 'Entry published');
             await Promise.all([loadWorld(), loadOverview()]);
             return;
           }
-
           const delBtn = e.target.closest('[data-w-del]');
-          if (delBtn && confirm('Delete this world entry permanently?')) {
+          if (delBtn && confirm('Delete this library entry permanently?')) {
             await api(
               `/api/admin/entries/${encodeURIComponent(delBtn.getAttribute('data-w-tbl'))}/${encodeURIComponent(delBtn.getAttribute('data-w-del'))}`,
               { method: 'DELETE' }
             );
+            toast('Entry deleted');
             await Promise.all([loadWorld(), loadOverview()]);
           }
         });
@@ -2017,15 +2686,13 @@ import { regions, paths } from '../../lib/canon';
             document.getElementById('w-cover'),
             document.getElementById('w-type').value,
             document.getElementById('w-id').value,
-            document.getElementById('w-msg')
+            'w-cover-preview',
+            'w-cover-img'
           );
         });
 
         document.getElementById('w-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('w-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const tbl = document.getElementById('w-type').value;
           const extra = document.getElementById('w-extra').value.trim();
           const payload = {
@@ -2054,17 +2721,65 @@ import { regions, paths } from '../../lib/canon';
             veilOnly: document.getElementById('w-veil').checked,
           };
           const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save entry.';
-            return;
-          }
-          msg.textContent = `Saved (${r.data.id}).`;
-          clearWorldForm();
+          if (!r.ok) return toast(r.data.error || 'Could not save entry', true);
+          toast('Library entry saved');
+          showLibraryList();
           await Promise.all([loadWorld(), loadOverview()]);
         });
 
         // TAB 3: TALES
+        function showTalesList() {
+          document.getElementById('tales-list-view').hidden = false;
+          document.getElementById('tales-editor-view').hidden = true;
+        }
+
+        function setTaleMode(mode) {
+          const ta = document.getElementById('t-body');
+          const tb = document.querySelector('#tales-editor-view .md-toolbar');
+          const pv = document.getElementById('t-preview-box');
+          document.querySelectorAll('#t-mode-seg .seg-btn').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-tmode') === mode));
+          const isPv = mode === 'preview';
+          if (pv) {
+            pv.hidden = !isPv;
+            if (isPv && ta) pv.innerHTML = renderMd(ta.value);
+          }
+          if (ta) ta.hidden = isPv;
+          if (tb) tb.hidden = isPv;
+        }
+
+        function openTaleEditor(t) {
+          document.getElementById('tales-list-view').hidden = true;
+          document.getElementById('tales-editor-view').hidden = false;
+          document.getElementById('t-form').reset();
+          setTaleMode('write');
+          taleLinks = [];
+          if (!t) {
+            document.getElementById('t-id').value = '';
+            document.getElementById('t-status').value = 'published';
+            document.getElementById('t-editing-badge').textContent = 'New Tale';
+            setCoverPreview('t-cover-preview', 't-cover-img', '');
+            renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
+            return;
+          }
+          document.getElementById('t-id').value = t.id;
+          document.getElementById('t-title').value = t.title || '';
+          document.getElementById('t-slug').value = t.slug || '';
+          document.getElementById('t-subtitle').value = t.subtitle || '';
+          document.getElementById('t-region').value = t.region_id || 'region:maharlika';
+          document.getElementById('t-category').value = t.category_slug || 'chronicle';
+          document.getElementById('t-status').value = t.status || 'published';
+          document.getElementById('t-era').value = t.era_label || 'Age of the Waking Drums';
+          document.getElementById('t-tags').value = (t.tags || []).join(', ');
+          document.getElementById('t-novel-tie').value = t.novel_tie || '';
+          document.getElementById('t-cover').value = t.coverUrl || '';
+          setCoverPreview('t-cover-preview', 't-cover-img', t.coverUrl || '');
+          document.getElementById('t-excerpt').value = t.excerpt || '';
+          document.getElementById('t-body').value = t.body_md || '';
+          taleLinks = Array.isArray(t.linkedEntries) ? [...t.linkedEntries] : [];
+          renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
+          document.getElementById('t-editing-badge').textContent = `/tales/${t.slug}`;
+        }
+
         async function loadTales() {
           const r = await api('/api/admin/entries?type=quests', { method: 'GET' });
           if (!r.ok) return;
@@ -2075,63 +2790,67 @@ import { regions, paths } from '../../lib/canon';
 
         function renderTalesList() {
           const list = document.getElementById('t-list');
+          const badge = document.getElementById('t-total-badge');
           if (!list) return;
           const q = (document.getElementById('t-search')?.value || '').trim().toLowerCase();
-          const st = document.getElementById('t-filter-status')?.value || 'all';
           const filtered = cachedTales.filter((t) => {
-            if (st !== 'all' && t.status !== st) return false;
+            if (taleFilterStatus !== 'all' && t.status !== taleFilterStatus) return false;
             const hay = `${t.title || ''} ${t.subtitle || ''} ${t.slug || ''} ${(t.tags || []).join(' ')}`.toLowerCase();
             return !q || hay.includes(q);
           });
+          if (badge) badge.textContent = `${filtered.length} tales`;
           if (!filtered.length) {
-            list.innerHTML = '<p class="muted">No tales found.</p>';
+            list.innerHTML = '<div class="surface-card"><p class="muted" style="margin:0;">No tales match your filters.</p></div>';
             return;
           }
           list.innerHTML = filtered
             .map((t) => {
               const nextSt = t.status === 'hidden' ? 'published' : 'hidden';
               const nextLabel = t.status === 'hidden' ? 'Publish' : 'Hide';
-              return `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>${esc(t.title)}</strong>
-                  <span class="status-badge is-${esc(t.status)}">${esc(t.status)}</span>
+              const viewHref = ['song-on-the-cracked-flute', 'first-drum-of-sinag', 'no-green-on-pantai-hitam'].includes(t.slug)
+                ? `/tales/${t.slug}`
+                : `/tales/read?slug=${encodeURIComponent(t.slug)}`;
+              const thumb = t.coverUrl ? `<img src="${esc(t.coverUrl)}" alt="" loading="lazy" />` : '✎';
+              return `<div class="entry-row">
+                <div class="row-thumb">${thumb}</div>
+                <div class="row-body">
+                  <div class="row-title">${esc(t.title)}</div>
+                  <div class="row-sub">
+                    <span>${esc(t.category_slug || 'chronicle')}</span>
+                    <span>·</span>
+                    <span class="row-mono">${esc(t.slug)}</span>
+                  </div>
                 </div>
-                <div class="cms-row-meta">/tales/${esc(t.slug)} · ${esc(t.region_id || '')}</div>
-                <div class="cms-row-actions">
+                <span class="status-pill is-${esc(t.status)}">${esc(t.status)}</span>
+                <div class="row-actions">
+                  <a href="${esc(viewHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">View ↗</a>
                   <button type="button" class="btn btn-sm" data-t-edit="${esc(t.id)}">Edit</button>
-                  <button type="button" class="btn btn-sm" data-t-status="${esc(nextSt)}" data-t-id="${esc(t.id)}">${nextLabel}</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-t-del="${esc(t.id)}">Delete</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-t-status="${esc(nextSt)}" data-t-id="${esc(t.id)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-t-del="${esc(t.id)}">Delete</button>
                 </div>
               </div>`;
             })
             .join('');
         }
 
-        function clearTaleForm() {
-          document.getElementById('t-form').reset();
-          document.getElementById('t-id').value = '';
-          document.getElementById('t-form-title').textContent = 'New Tale';
-          document.getElementById('t-msg').textContent = '';
-          taleLinks = [];
-          renderLinksChips('t-links-chips', taleLinks, function rm(idx) {
-            taleLinks.splice(idx, 1);
-            renderLinksChips('t-links-chips', taleLinks, rm);
-          });
-        }
+        document.getElementById('t-status-seg')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tst]');
+          if (!btn) return;
+          taleFilterStatus = btn.getAttribute('data-tst') || 'all';
+          document.querySelectorAll('#t-status-seg .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTalesList();
+        });
+
+        document.getElementById('t-mode-seg')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tmode]');
+          if (btn) setTaleMode(btn.getAttribute('data-tmode'));
+        });
 
         document.getElementById('t-search')?.addEventListener('input', renderTalesList);
-        document.getElementById('t-filter-status')?.addEventListener('change', renderTalesList);
-        document.getElementById('t-new-btn')?.addEventListener('click', clearTaleForm);
-        document.getElementById('t-clear-btn')?.addEventListener('click', clearTaleForm);
-
-        document.getElementById('t-preview-toggle')?.addEventListener('click', (e) => {
-          const ta = document.getElementById('t-body');
-          const pv = document.getElementById('t-preview-box');
-          const showPv = pv.hidden;
-          pv.hidden = !showPv;
-          ta.hidden = showPv;
-          if (showPv) pv.innerHTML = renderMd(ta.value);
-          e.target.textContent = showPv ? 'Edit Markdown' : 'Preview Markdown';
+        document.getElementById('t-new-btn')?.addEventListener('click', () => openTaleEditor(null));
+        document.getElementById('t-back-btn')?.addEventListener('click', showTalesList);
+        document.getElementById('t-cover')?.addEventListener('input', (e) => {
+          setCoverPreview('t-cover-preview', 't-cover-img', e.target.value.trim());
         });
 
         document.getElementById('t-add-link-btn')?.addEventListener('click', () => {
@@ -2140,10 +2859,7 @@ import { regions, paths } from '../../lib/canon';
           const obj = JSON.parse(picker.value);
           if (!taleLinks.some((l) => l.id === obj.id)) {
             taleLinks.push(obj);
-            renderLinksChips('t-links-chips', taleLinks, function rm(idx) {
-              taleLinks.splice(idx, 1);
-              renderLinksChips('t-links-chips', taleLinks, rm);
-            });
+            renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
           }
         });
 
@@ -2151,41 +2867,26 @@ import { regions, paths } from '../../lib/canon';
           const editBtn = e.target.closest('[data-t-edit]');
           if (editBtn) {
             const t = cachedTales.find((x) => x.id === editBtn.getAttribute('data-t-edit'));
-            if (!t) return;
-            document.getElementById('t-id').value = t.id;
-            document.getElementById('t-title').value = t.title || '';
-            document.getElementById('t-slug').value = t.slug || '';
-            document.getElementById('t-subtitle').value = t.subtitle || '';
-            document.getElementById('t-region').value = t.region_id || 'region:maharlika';
-            document.getElementById('t-category').value = t.category_slug || 'chronicle';
-            document.getElementById('t-status').value = t.status || 'published';
-            document.getElementById('t-era').value = t.era_label || 'Age of the Waking Drums';
-            document.getElementById('t-tags').value = (t.tags || []).join(', ');
-            document.getElementById('t-novel-tie').value = t.novel_tie || '';
-            document.getElementById('t-cover').value = t.coverUrl || '';
-            document.getElementById('t-excerpt').value = t.excerpt || '';
-            document.getElementById('t-body').value = t.body_md || '';
-            taleLinks = Array.isArray(t.linkedEntries) ? [...t.linkedEntries] : [];
-            renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
-            document.getElementById('t-form-title').textContent = `Editing: ${t.title}`;
+            if (t) openTaleEditor(t);
             return;
           }
-
           const stBtn = e.target.closest('[data-t-status]');
           if (stBtn) {
+            const nextSt = stBtn.getAttribute('data-t-status');
             await api(`/api/admin/entries/quests/${encodeURIComponent(stBtn.getAttribute('data-t-id'))}/status`, {
               method: 'PATCH',
-              body: JSON.stringify({ status: stBtn.getAttribute('data-t-status') }),
+              body: JSON.stringify({ status: nextSt }),
             });
+            toast(nextSt === 'hidden' ? 'Tale hidden from public' : 'Tale published');
             await Promise.all([loadTales(), loadOverview()]);
             return;
           }
-
           const delBtn = e.target.closest('[data-t-del]');
           if (delBtn && confirm('Delete this tale permanently?')) {
             await api(`/api/admin/entries/quests/${encodeURIComponent(delBtn.getAttribute('data-t-del'))}`, {
               method: 'DELETE',
             });
+            toast('Tale deleted');
             await Promise.all([loadTales(), loadOverview()]);
           }
         });
@@ -2196,15 +2897,13 @@ import { regions, paths } from '../../lib/canon';
             document.getElementById('t-cover'),
             'tale',
             document.getElementById('t-id').value || 'tale:draft',
-            document.getElementById('t-msg')
+            't-cover-preview',
+            't-cover-img'
           );
         });
 
         document.getElementById('t-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('t-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const bodyMd = document.getElementById('t-body').value;
           const rawExcerpt = document.getElementById('t-excerpt').value.trim();
           const payload = {
@@ -2225,17 +2924,90 @@ import { regions, paths } from '../../lib/canon';
             linkedEntries: taleLinks,
           };
           const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save tale.';
-            return;
-          }
-          msg.textContent = `Saved (${r.data.slug}).`;
-          clearTaleForm();
+          if (!r.ok) return toast(r.data.error || 'Could not save tale', true);
+          toast('Tale saved');
+          showTalesList();
           await Promise.all([loadTales(), loadOverview()]);
         });
 
         // TAB 4: NOVELS & CHAPTERS
+        function showNovelsOverview() {
+          document.getElementById('novels-overview-view').hidden = false;
+          document.getElementById('novel-editor-view').hidden = true;
+          document.getElementById('chapter-editor-view').hidden = true;
+        }
+
+        function openNovelEditor(n) {
+          document.getElementById('novels-overview-view').hidden = true;
+          document.getElementById('novel-editor-view').hidden = false;
+          document.getElementById('chapter-editor-view').hidden = true;
+          document.getElementById('n-form').reset();
+          if (!n) {
+            document.getElementById('n-id').value = '';
+            document.getElementById('n-form-title').textContent = 'New Novel';
+            setCoverPreview('n-cover-preview', 'n-cover-img', '/images/vol1-cover.jpg');
+            return;
+          }
+          document.getElementById('n-id').value = n.id || '';
+          document.getElementById('n-title').value = n.title || '';
+          document.getElementById('n-slug').value = n.slug || '';
+          document.getElementById('n-series').value = n.seriesLabel || '';
+          document.getElementById('n-subtitle').value = n.subtitle || '';
+          document.getElementById('n-vol').value = String(n.volumeNumber || 1);
+          document.getElementById('n-badge').value = n.statusBadge || 'Serializing';
+          document.getElementById('n-status').value = n.status || 'published';
+          document.getElementById('n-tags').value = (n.tags || []).join(', ');
+          document.getElementById('n-cover').value = n.coverUrl || '';
+          setCoverPreview('n-cover-preview', 'n-cover-img', n.coverUrl || '/images/vol1-cover.jpg');
+          document.getElementById('n-desc').value = n.description || '';
+          document.getElementById('n-release').value = n.releaseNote || '';
+          document.getElementById('n-p1-name').value = n.primaryPlatformName || '';
+          document.getElementById('n-p1-url').value = n.primaryPlatformUrl || '';
+          document.getElementById('n-p2-name').value = n.secondaryPlatformName || '';
+          document.getElementById('n-p2-url').value = n.secondaryPlatformUrl || '';
+          document.getElementById('n-form-title').textContent = `Editing Book ${n.volumeNumber || ''}`;
+        }
+
+        function setChapterMode(mode) {
+          const ta = document.getElementById('ch-body');
+          const tb = document.querySelector('#chapter-editor-view .md-toolbar');
+          const pv = document.getElementById('ch-preview-box');
+          document.querySelectorAll('#ch-mode-seg .seg-btn').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-chmode') === mode));
+          const isPv = mode === 'preview';
+          if (pv) {
+            pv.hidden = !isPv;
+            if (isPv && ta) pv.innerHTML = renderMd(ta.value);
+          }
+          if (ta) ta.hidden = isPv;
+          if (tb) tb.hidden = isPv;
+        }
+
+        function openChapterEditor(ch) {
+          document.getElementById('novels-overview-view').hidden = true;
+          document.getElementById('novel-editor-view').hidden = true;
+          document.getElementById('chapter-editor-view').hidden = false;
+          document.getElementById('ch-form').reset();
+          setChapterMode('write');
+          if (!ch) {
+            document.getElementById('ch-id').value = '';
+            document.getElementById('ch-form-title').textContent = 'Write New Chapter';
+            if (cachedNovels[0]) document.getElementById('ch-novel-id').value = cachedNovels[0].id;
+            return;
+          }
+          document.getElementById('ch-id').value = ch.id;
+          document.getElementById('ch-novel-id').value = ch.novelId;
+          document.getElementById('ch-num').value = String(ch.chapterNumber || 1);
+          document.getElementById('ch-title').value = ch.title || '';
+          document.getElementById('ch-slug').value = ch.slug || '';
+          document.getElementById('ch-status').value = ch.status || 'published';
+          document.getElementById('ch-ext-url').value = ch.externalUrl || '';
+          document.getElementById('ch-summary').value = ch.summary || '';
+          document.getElementById('ch-note').value = ch.authorNote || '';
+          document.getElementById('ch-tags').value = (ch.tags || []).join(', ');
+          document.getElementById('ch-body').value = ch.bodyMd || '';
+          document.getElementById('ch-form-title').textContent = `Editing Ch. ${ch.chapterNumber}`;
+        }
+
         async function loadNovels() {
           const r = await api('/api/admin/novels', { method: 'GET' });
           if (!r.ok) return;
@@ -2248,23 +3020,29 @@ import { regions, paths } from '../../lib/canon';
           const list = document.getElementById('n-list');
           if (!list) return;
           if (!cachedNovels.length) {
-            list.innerHTML = '<p class="muted">No novels yet.</p>';
+            list.innerHTML = '<div class="surface-card"><p class="muted" style="margin:0;">No novels added yet.</p></div>';
             return;
           }
           list.innerHTML = cachedNovels
             .map((n) => {
               const nextSt = n.status === 'hidden' ? 'published' : 'hidden';
               const nextLabel = n.status === 'hidden' ? 'Publish' : 'Hide';
-              return `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>Book ${n.volumeNumber}: ${esc(n.title)}</strong>
-                  <span class="status-badge is-${esc(n.status)}">${esc(n.status)}</span>
+              return `<div class="book-card">
+                <div class="book-cover">
+                  <img src="${esc(n.coverUrl || '/images/vol1-cover.jpg')}" alt="${esc(n.title)}" />
                 </div>
-                <div class="cms-row-meta"><code>${esc(n.id)}</code> · ${(n.chapters || []).length} chapters</div>
-                <div class="cms-row-actions">
-                  <button type="button" class="btn btn-sm" data-n-edit="${esc(n.id)}">Edit</button>
-                  <button type="button" class="btn btn-sm" data-n-status="${esc(nextSt)}" data-n-id="${esc(n.id)}">${nextLabel}</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-n-del="${esc(n.id)}">Delete</button>
+                <div class="book-meta">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                    <span class="muted">Book ${n.volumeNumber} · ${(n.chapters || []).length} Chapters</span>
+                    <span class="status-pill is-${esc(n.status)}">${esc(n.status)}</span>
+                  </div>
+                  <h3>${esc(n.title)}</h3>
+                  <p class="book-desc">${esc(n.description || '')}</p>
+                  <div class="row-actions" style="margin-top:0.35rem;">
+                    <button type="button" class="btn btn-sm" data-n-edit="${esc(n.id)}">Edit Book</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-n-status="${esc(nextSt)}" data-n-id="${esc(n.id)}">${nextLabel}</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-n-del="${esc(n.id)}">Delete</button>
+                  </div>
                 </div>
               </div>`;
             })
@@ -2288,57 +3066,36 @@ import { regions, paths } from '../../lib/canon';
           }
         }
 
-        function fillNovelForm(n) {
-          document.getElementById('n-id').value = n.id || '';
-          document.getElementById('n-title').value = n.title || '';
-          document.getElementById('n-slug').value = n.slug || '';
-          document.getElementById('n-series').value = n.seriesLabel || '';
-          document.getElementById('n-subtitle').value = n.subtitle || '';
-          document.getElementById('n-vol').value = String(n.volumeNumber || 1);
-          document.getElementById('n-badge').value = n.statusBadge || 'Serializing';
-          document.getElementById('n-status').value = n.status || 'published';
-          document.getElementById('n-tags').value = (n.tags || []).join(', ');
-          document.getElementById('n-cover').value = n.coverUrl || '';
-          document.getElementById('n-desc').value = n.description || '';
-          document.getElementById('n-release').value = n.releaseNote || '';
-          document.getElementById('n-p1-name').value = n.primaryPlatformName || '';
-          document.getElementById('n-p1-url').value = n.primaryPlatformUrl || '';
-          document.getElementById('n-p2-name').value = n.secondaryPlatformName || '';
-          document.getElementById('n-p2-url').value = n.secondaryPlatformUrl || '';
-          document.getElementById('n-form-title').textContent = `Editing: ${n.title}`;
-        }
-
-        function clearNovelForm() {
-          document.getElementById('n-form').reset();
-          document.getElementById('n-id').value = '';
-          document.getElementById('n-form-title').textContent = 'New Novel';
-          document.getElementById('n-msg').textContent = '';
-        }
-
-        document.getElementById('n-new-btn')?.addEventListener('click', clearNovelForm);
-        document.getElementById('n-clear-btn')?.addEventListener('click', clearNovelForm);
+        document.getElementById('n-new-btn')?.addEventListener('click', () => openNovelEditor(null));
+        document.getElementById('n-back-btn')?.addEventListener('click', showNovelsOverview);
+        document.getElementById('ch-new-btn')?.addEventListener('click', () => openChapterEditor(null));
+        document.getElementById('ch-back-btn')?.addEventListener('click', showNovelsOverview);
+        document.getElementById('n-cover')?.addEventListener('input', (e) => {
+          setCoverPreview('n-cover-preview', 'n-cover-img', e.target.value.trim());
+        });
 
         document.getElementById('n-list')?.addEventListener('click', async (e) => {
           const editBtn = e.target.closest('[data-n-edit]');
           if (editBtn) {
             const n = cachedNovels.find((x) => x.id === editBtn.getAttribute('data-n-edit'));
-            if (n) fillNovelForm(n);
+            if (n) openNovelEditor(n);
             return;
           }
           const stBtn = e.target.closest('[data-n-status]');
           if (stBtn) {
+            const nextSt = stBtn.getAttribute('data-n-status');
             await api(`/api/admin/novels/${encodeURIComponent(stBtn.getAttribute('data-n-id'))}/status`, {
               method: 'PATCH',
-              body: JSON.stringify({ status: stBtn.getAttribute('data-n-status') }),
+              body: JSON.stringify({ status: nextSt }),
             });
+            toast(nextSt === 'hidden' ? 'Novel hidden' : 'Novel published');
             await Promise.all([loadNovels(), loadOverview()]);
             return;
           }
           const delBtn = e.target.closest('[data-n-del]');
           if (delBtn && confirm('Delete this novel and all its chapters?')) {
-            await api(`/api/admin/novels/${encodeURIComponent(delBtn.getAttribute('data-n-del'))}`, {
-              method: 'DELETE',
-            });
+            await api(`/api/admin/novels/${encodeURIComponent(delBtn.getAttribute('data-n-del'))}`, { method: 'DELETE' });
+            toast('Novel deleted');
             await Promise.all([loadNovels(), loadChapters(), loadOverview()]);
           }
         });
@@ -2349,15 +3106,13 @@ import { regions, paths } from '../../lib/canon';
             document.getElementById('n-cover'),
             'novel',
             document.getElementById('n-id').value || 'novel:vol-1',
-            document.getElementById('n-msg')
+            'n-cover-preview',
+            'n-cover-img'
           );
         });
 
         document.getElementById('n-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('n-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const payload = {
             id: document.getElementById('n-id').value || undefined,
             title: document.getElementById('n-title').value,
@@ -2377,16 +3132,12 @@ import { regions, paths } from '../../lib/canon';
             secondaryPlatformUrl: document.getElementById('n-p2-url').value,
           };
           const r = await api('/api/admin/novels', { method: 'POST', body: JSON.stringify(payload) });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save novel.';
-            return;
-          }
-          msg.textContent = `Saved (${r.data.id}).`;
+          if (!r.ok) return toast(r.data.error || 'Could not save novel', true);
+          toast('Novel saved');
+          showNovelsOverview();
           await Promise.all([loadNovels(), loadOverview()]);
         });
 
-        // CHAPTERS MANAGER
         async function loadChapters() {
           const nid = document.getElementById('ch-filter-novel')?.value || '';
           const r = await api(`/api/admin/chapters${nid ? `?novelId=${encodeURIComponent(nid)}` : ''}`, { method: 'GET' });
@@ -2399,93 +3150,63 @@ import { regions, paths } from '../../lib/canon';
           const list = document.getElementById('ch-list');
           if (!list) return;
           if (!cachedChapters.length) {
-            list.innerHTML = '<p class="muted">No chapters archived yet.</p>';
+            list.innerHTML = '<p class="muted" style="margin:0;">No chapters archived yet.</p>';
             return;
           }
           list.innerHTML = cachedChapters
             .map((ch) => {
               const nextSt = ch.status === 'hidden' ? 'published' : 'hidden';
               const nextLabel = ch.status === 'hidden' ? 'Publish' : 'Hide';
-              return `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>Ch. ${ch.chapterNumber}: ${esc(ch.title)}</strong>
-                  <span class="status-badge is-${esc(ch.status)}">${esc(ch.status)}</span>
+              return `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto auto;">
+                <div class="row-body">
+                  <div class="row-title">Chapter ${ch.chapterNumber}: ${esc(ch.title)}</div>
+                  <div class="row-sub row-mono">${esc(ch.novelId)} · /${esc(ch.slug)}</div>
                 </div>
-                <div class="cms-row-meta">${esc(ch.novelId)} · /${esc(ch.slug)}</div>
-                <div class="cms-row-actions">
+                <span class="status-pill is-${esc(ch.status)}">${esc(ch.status)}</span>
+                <div class="row-actions">
                   <button type="button" class="btn btn-sm" data-ch-edit="${esc(ch.id)}">Edit</button>
-                  <button type="button" class="btn btn-sm" data-ch-status="${esc(nextSt)}" data-ch-id="${esc(ch.id)}">${nextLabel}</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-ch-del="${esc(ch.id)}">Delete</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-ch-status="${esc(nextSt)}" data-ch-id="${esc(ch.id)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-ch-del="${esc(ch.id)}">Delete</button>
                 </div>
               </div>`;
             })
             .join('');
         }
 
-        function clearChapterForm() {
-          document.getElementById('ch-form').reset();
-          document.getElementById('ch-id').value = '';
-          document.getElementById('ch-form-title').textContent = 'Write Chapter';
-          document.getElementById('ch-msg').textContent = '';
-          if (cachedNovels[0]) document.getElementById('ch-novel-id').value = cachedNovels[0].id;
-        }
-
         document.getElementById('ch-filter-novel')?.addEventListener('change', loadChapters);
-        document.getElementById('ch-new-btn')?.addEventListener('click', clearChapterForm);
-        document.getElementById('ch-clear-btn')?.addEventListener('click', clearChapterForm);
-
-        document.getElementById('ch-preview-toggle')?.addEventListener('click', (e) => {
-          const ta = document.getElementById('ch-body');
-          const pv = document.getElementById('ch-preview-box');
-          const showPv = pv.hidden;
-          pv.hidden = !showPv;
-          ta.hidden = showPv;
-          if (showPv) pv.innerHTML = renderMd(ta.value);
-          e.target.textContent = showPv ? 'Edit Markdown' : 'Preview Markdown';
+        document.getElementById('ch-mode-seg')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-chmode]');
+          if (btn) setChapterMode(btn.getAttribute('data-chmode'));
         });
 
         document.getElementById('ch-list')?.addEventListener('click', async (e) => {
           const editBtn = e.target.closest('[data-ch-edit]');
           if (editBtn) {
             const ch = cachedChapters.find((x) => x.id === editBtn.getAttribute('data-ch-edit'));
-            if (!ch) return;
-            document.getElementById('ch-id').value = ch.id;
-            document.getElementById('ch-novel-id').value = ch.novelId;
-            document.getElementById('ch-num').value = String(ch.chapterNumber || 1);
-            document.getElementById('ch-title').value = ch.title || '';
-            document.getElementById('ch-slug').value = ch.slug || '';
-            document.getElementById('ch-status').value = ch.status || 'published';
-            document.getElementById('ch-ext-url').value = ch.externalUrl || '';
-            document.getElementById('ch-summary').value = ch.summary || '';
-            document.getElementById('ch-note').value = ch.authorNote || '';
-            document.getElementById('ch-tags').value = (ch.tags || []).join(', ');
-            document.getElementById('ch-body').value = ch.bodyMd || '';
-            document.getElementById('ch-form-title').textContent = `Editing: Ch. ${ch.chapterNumber}`;
+            if (ch) openChapterEditor(ch);
             return;
           }
           const stBtn = e.target.closest('[data-ch-status]');
           if (stBtn) {
+            const nextSt = stBtn.getAttribute('data-ch-status');
             await api(`/api/admin/chapters/${encodeURIComponent(stBtn.getAttribute('data-ch-id'))}/status`, {
               method: 'PATCH',
-              body: JSON.stringify({ status: stBtn.getAttribute('data-ch-status') }),
+              body: JSON.stringify({ status: nextSt }),
             });
+            toast(nextSt === 'hidden' ? 'Chapter hidden' : 'Chapter published');
             await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
             return;
           }
           const delBtn = e.target.closest('[data-ch-del]');
           if (delBtn && confirm('Delete this chapter permanently?')) {
-            await api(`/api/admin/chapters/${encodeURIComponent(delBtn.getAttribute('data-ch-del'))}`, {
-              method: 'DELETE',
-            });
+            await api(`/api/admin/chapters/${encodeURIComponent(delBtn.getAttribute('data-ch-del'))}`, { method: 'DELETE' });
+            toast('Chapter deleted');
             await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
           }
         });
 
         document.getElementById('ch-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('ch-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const r = await api('/api/admin/chapters', {
             method: 'POST',
             body: JSON.stringify({
@@ -2502,17 +3223,13 @@ import { regions, paths } from '../../lib/canon';
               bodyMd: document.getElementById('ch-body').value,
             }),
           });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save chapter.';
-            return;
-          }
-          msg.textContent = `Saved (${r.data.slug}).`;
-          clearChapterForm();
+          if (!r.ok) return toast(r.data.error || 'Could not save chapter', true);
+          toast('Chapter saved');
+          showNovelsOverview();
           await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
         });
 
-        // TAB 5: TAXONOMIES (CATEGORIES & TAGS)
+        // TAB 5: TAXONOMIES
         async function loadTaxonomies() {
           const r = await api('/api/admin/taxonomies', { method: 'GET' });
           if (!r.ok) return;
@@ -2540,34 +3257,35 @@ import { regions, paths } from '../../lib/canon';
         function renderTaxonomies() {
           const list = document.getElementById('tax-list');
           if (!list) return;
-          const kFilter = document.getElementById('tax-filter')?.value || 'all';
-          const items = cachedTaxonomies.filter((t) => kFilter === 'all' || t.kind === kFilter);
+          const items = cachedTaxonomies.filter((t) => taxFilterKind === 'all' || t.kind === taxFilterKind);
           if (!items.length) {
-            list.innerHTML = '<p class="muted">No taxonomies found.</p>';
+            list.innerHTML = '<p class="muted" style="margin:0;">No taxonomies found.</p>';
             return;
           }
           list.innerHTML = items
             .map(
-              (t) => `<div class="cms-row">
-                <div class="cms-row-top">
-                  <strong>${esc(t.name)}</strong>
-                  <span class="status-badge">${esc(t.kind)} · ${esc(t.scope)}</span>
+              (t) => `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto auto;">
+                <div class="row-body">
+                  <div class="row-title">${esc(t.name)}</div>
+                  <div class="row-sub row-mono">${esc(t.slug)} · ${esc(t.scope)}</div>
                 </div>
-                <div class="cms-row-meta"><code>${esc(t.slug)}</code>${t.description ? ` · ${esc(t.description)}` : ''}</div>
-                <div class="cms-row-actions">
-                  <button type="button" class="btn btn-sm btn-danger" data-tax-del="${esc(t.id)}">Delete</button>
-                </div>
+                <span class="status-pill">${esc(t.kind)}</span>
+                <button type="button" class="btn btn-danger btn-sm" data-tax-del="${esc(t.id)}">Delete</button>
               </div>`
             )
             .join('');
         }
 
-        document.getElementById('tax-filter')?.addEventListener('change', renderTaxonomies);
+        document.getElementById('tax-seg')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-taxk]');
+          if (!btn) return;
+          taxFilterKind = btn.getAttribute('data-taxk') || 'all';
+          document.querySelectorAll('#tax-seg .seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTaxonomies();
+        });
+
         document.getElementById('tax-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = document.getElementById('tax-msg');
-          msg.classList.remove('is-error');
-          msg.textContent = 'Saving…';
           const r = await api('/api/admin/taxonomies', {
             method: 'POST',
             body: JSON.stringify({
@@ -2578,12 +3296,8 @@ import { regions, paths } from '../../lib/canon';
               description: document.getElementById('tax-desc').value,
             }),
           });
-          if (!r.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = r.data.error || 'Could not save taxonomy.';
-            return;
-          }
-          msg.textContent = 'Taxonomy added.';
+          if (!r.ok) return toast(r.data.error || 'Could not save taxonomy', true);
+          toast('Taxonomy saved');
           e.target.reset();
           await Promise.all([loadTaxonomies(), loadOverview()]);
         });
@@ -2591,9 +3305,8 @@ import { regions, paths } from '../../lib/canon';
         document.getElementById('tax-list')?.addEventListener('click', async (e) => {
           const del = e.target.closest('[data-tax-del]');
           if (!del) return;
-          await api(`/api/admin/taxonomies/${encodeURIComponent(del.getAttribute('data-tax-del'))}`, {
-            method: 'DELETE',
-          });
+          await api(`/api/admin/taxonomies/${encodeURIComponent(del.getAttribute('data-tax-del'))}`, { method: 'DELETE' });
+          toast('Taxonomy removed');
           await Promise.all([loadTaxonomies(), loadOverview()]);
         });
 
@@ -2604,7 +3317,7 @@ import { regions, paths } from '../../lib/canon';
           if (!r.ok || !grid) return;
           const assets = r.data.assets || [];
           if (!assets.length) {
-            grid.innerHTML = '<p class="muted">No uploaded assets yet.</p>';
+            grid.innerHTML = '<div class="surface-card"><p class="muted" style="margin:0;">No R2 assets uploaded yet.</p></div>';
             return;
           }
           grid.innerHTML = assets
@@ -2613,13 +3326,13 @@ import { regions, paths } from '../../lib/canon';
                 ${
                   (a.contentType || '').startsWith('image/')
                     ? `<img src="${esc(a.url)}" alt="${esc(a.altText || a.entityId)}" loading="lazy" />`
-                    : `<div style="aspect-ratio:16/10;display:grid;place-items:center;background:#0b1a23;color:var(--accent-warm);">Asset</div>`
+                    : `<div style="aspect-ratio:16/10;display:grid;place-items:center;background:var(--bg-elevated);color:var(--warm);">Asset</div>`
                 }
                 <div class="media-meta">
-                  <strong style="word-break:break-all;">${esc(a.entityId)}</strong>
-                  <div style="display:flex;gap:0.35rem;">
+                  <strong class="row-mono" style="word-break:break-all;">${esc(a.entityId)}</strong>
+                  <div class="row-actions">
                     <button type="button" class="btn btn-sm" data-copy="${esc(a.url)}">Copy URL</button>
-                    <button type="button" class="btn btn-sm btn-danger" data-del-med="${esc(a.id)}">Delete</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-med="${esc(a.id)}">Delete</button>
                   </div>
                 </div>
               </div>`
@@ -2632,13 +3345,13 @@ import { regions, paths } from '../../lib/canon';
           const cp = e.target.closest('[data-copy]');
           if (cp) {
             await navigator.clipboard.writeText(cp.getAttribute('data-copy'));
-            cp.textContent = 'Copied!';
-            setTimeout(() => (cp.textContent = 'Copy URL'), 1200);
+            toast('Asset URL copied');
             return;
           }
           const del = e.target.closest('[data-del-med]');
           if (del) {
             await api(`/api/media/${encodeURIComponent(del.getAttribute('data-del-med'))}`, { method: 'DELETE' });
+            toast('Asset deleted');
             await Promise.all([loadMedia(), loadOverview()]);
           }
         });
@@ -2646,23 +3359,16 @@ import { regions, paths } from '../../lib/canon';
         document.getElementById('med-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const file = document.getElementById('med-file').files[0];
-          const msg = document.getElementById('med-msg');
           if (!file) return;
           const fd = new FormData();
           fd.append('file', file);
           fd.append('entityType', document.getElementById('med-type').value);
           fd.append('entityId', document.getElementById('med-entity').value || 'media:upload');
-          fd.append('altText', document.getElementById('med-alt').value);
-          msg.classList.remove('is-error');
-          msg.textContent = 'Uploading…';
+          toast('Uploading to R2…');
           const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            msg.classList.add('is-error');
-            msg.textContent = data.error || 'Upload failed.';
-            return;
-          }
-          msg.textContent = `Uploaded: ${data.asset.url}`;
+          if (!res.ok || !data.ok) return toast(data.error || 'Upload failed', true);
+          toast('Uploaded to babaylan-media');
           e.target.reset();
           await Promise.all([loadMedia(), loadOverview()]);
         });
@@ -2670,7 +3376,7 @@ import { regions, paths } from '../../lib/canon';
         // TAB 7: USERS & INVITES
         function syncRegButtons(mode) {
           document.querySelectorAll('[data-reg-mode]').forEach((b) => {
-            b.classList.toggle('btn-primary', b.getAttribute('data-reg-mode') === mode);
+            b.classList.toggle('is-active', b.getAttribute('data-reg-mode') === mode);
           });
         }
 
@@ -2681,10 +3387,9 @@ import { regions, paths } from '../../lib/canon';
               method: 'PUT',
               body: JSON.stringify({ registrationMode: mode }),
             });
-            const msg = document.getElementById('acc-reg-msg');
             if (r.ok) {
               syncRegButtons(mode);
-              if (msg) msg.textContent = `Registration policy set to: ${mode.replace('_', ' ')}`;
+              toast(`Registration: ${mode.replace('_', ' ')}`);
             }
           });
         });
@@ -2695,25 +3400,26 @@ import { regions, paths } from '../../lib/canon';
           if (!r.ok || !wrap) return;
           const items = r.data.invites || [];
           if (!items.length) {
-            wrap.innerHTML = '<p class="muted">No invites generated.</p>';
+            wrap.innerHTML = '<p class="muted" style="margin:0;">No invites generated yet.</p>';
             return;
           }
           wrap.innerHTML = items
             .map((inv) => {
               const state = inv.revoked_at ? 'Revoked' : inv.used_at ? 'Used' : 'Active';
               const link = `${window.location.origin}/admin?invite=${encodeURIComponent(inv.code)}`;
-              return `<div class="cms-row">
-                <div class="cms-row-top">
-                  <span><code>${esc(inv.code)}</code> · ${esc(inv.role)} ${inv.email ? `(${esc(inv.email)})` : ''}</span>
-                  <span class="status-badge">${state}</span>
+              return `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto auto;">
+                <div class="row-body">
+                  <div class="row-title row-mono">${esc(inv.code)}</div>
+                  <div class="row-sub">${esc(inv.role)} ${inv.email ? `· ${esc(inv.email)}` : ''}</div>
                 </div>
+                <span class="status-pill ${state === 'Active' ? 'is-published' : ''}">${state}</span>
                 ${
                   state === 'Active'
-                    ? `<div class="cms-row-actions">
-                        <button type="button" class="btn btn-sm" data-inv-copy="${esc(link)}">Copy Link</button>
-                        <button type="button" class="btn btn-sm btn-danger" data-inv-del="${esc(inv.id)}">Revoke</button>
+                    ? `<div class="row-actions">
+                        <button type="button" class="btn btn-sm" data-inv-copy="${esc(link)}">Copy</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-inv-del="${esc(inv.id)}">Revoke</button>
                       </div>`
-                    : ''
+                    : '<span></span>'
                 }
               </div>`;
             })
@@ -2730,14 +3436,15 @@ import { regions, paths } from '../../lib/canon';
               expiresDays: Number(document.getElementById('inv-days').value || 7),
             }),
           });
-          if (!r.ok) return;
+          if (!r.ok) return toast(r.data.error || 'Invite failed', true);
           const url = `${window.location.origin}${r.data.invite.url}`;
           const box = document.getElementById('inv-created-box');
           if (box) {
             box.hidden = false;
-            box.innerHTML = `Invite link: <code style="word-break:break-all;">${esc(url)}</code>`;
+            box.innerHTML = `Invite link: <code class="row-mono" style="word-break:break-all;">${esc(url)}</code>`;
           }
           document.getElementById('inv-email').value = '';
+          toast('Invite created');
           await loadInvites();
         });
 
@@ -2745,13 +3452,13 @@ import { regions, paths } from '../../lib/canon';
           const cp = e.target.closest('[data-inv-copy]');
           if (cp) {
             await navigator.clipboard.writeText(cp.getAttribute('data-inv-copy'));
-            cp.textContent = 'Copied!';
-            setTimeout(() => (cp.textContent = 'Copy Link'), 1200);
+            toast('Invite link copied');
             return;
           }
           const del = e.target.closest('[data-inv-del]');
           if (del) {
             await api(`/api/admin/invites/${encodeURIComponent(del.getAttribute('data-inv-del'))}`, { method: 'DELETE' });
+            toast('Invite revoked');
             await loadInvites();
           }
         });
@@ -2766,7 +3473,7 @@ import { regions, paths } from '../../lib/canon';
                 <td><strong>${esc(u.display_name)}</strong><br/><span class="muted">${esc(u.email)}</span></td>
                 <td>${u.comment_count} comments · ${u.reaction_count} reactions</td>
                 <td>
-                  <select data-user-role="${esc(u.id)}">
+                  <select class="cms-select" data-user-role="${esc(u.id)}" style="width:125px;">
                     <option value="reader" ${u.role === 'reader' ? 'selected' : ''}>Reader</option>
                     <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Editor</option>
                     <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
@@ -2791,8 +3498,10 @@ import { regions, paths } from '../../lib/canon';
             body: JSON.stringify({ role: sel.value }),
           });
           if (!r.ok) {
-            alert(r.data.error || 'Could not update role.');
+            toast(r.data.error || 'Could not update role', true);
             await loadUsers();
+          } else {
+            toast('Account role updated');
           }
         });
         document.getElementById('users-tbody')?.addEventListener('click', async (e) => {
@@ -2802,7 +3511,8 @@ import { regions, paths } from '../../lib/canon';
             method: 'PATCH',
             body: JSON.stringify({ isBanned: btn.getAttribute('data-banned') !== '1' }),
           });
-          if (!r.ok) alert(r.data.error || 'Could not update status.');
+          if (!r.ok) toast(r.data.error || 'Could not update status', true);
+          else toast('Account status updated');
           await loadUsers();
         });
 

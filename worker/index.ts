@@ -928,8 +928,8 @@ function serializeWorldRow(
       tags,
       linkedEntries,
       coverUrl,
-      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/codex',
-      hrefLabel: 'Homeland Shore →',
+      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '',
+      hrefLabel: reg.slug !== 'all' ? 'Homeland Shore →' : '',
       status: r.status || 'published',
       updatedAt: r.updated_at,
     };
@@ -1009,8 +1009,8 @@ function serializeWorldRow(
       tags,
       linkedEntries,
       coverUrl,
-      href: '/codex#spirits',
-      hrefLabel: 'View in Codex →',
+      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '',
+      hrefLabel: reg.slug !== 'all' ? `Explore ${reg.name} →` : '',
       status: r.status || 'published',
       updatedAt: r.updated_at,
     };
@@ -1064,15 +1064,17 @@ function serializeWorldRow(
       tags,
       linkedEntries,
       coverUrl,
-      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/codex',
-      hrefLabel: 'Origin Shore →',
+      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '',
+      hrefLabel: reg.slug !== 'all' ? 'Origin Shore →' : '',
       status: r.status || 'published',
       updatedAt: r.updated_at,
     };
   }
 
-  // world_entries (custom library categories)
+  // world_entries (custom library categories + glossary)
   const catSlug = String(r.category_slug || 'lore');
+  const subtitle = String(r.subtitle || '');
+  const hasShore = catSlug !== 'glossary' && reg.slug !== 'all';
   return {
     id: r.id,
     _table: 'world_entries',
@@ -1081,7 +1083,8 @@ function serializeWorldRow(
     categorySlug: catSlug,
     categoryLabel: catNameMap.get(catSlug) || catSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     title: r.name,
-    meta: String(r.subtitle || ''),
+    subtitle,
+    meta: subtitle,
     regionId: r.region_id || '',
     regionName: reg.name,
     regionSlug: reg.slug,
@@ -1091,8 +1094,8 @@ function serializeWorldRow(
     tags,
     linkedEntries,
     coverUrl,
-    href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/library',
-    hrefLabel: 'Explore Shore →',
+    href: hasShore ? `/atlas/${reg.slug}` : '',
+    hrefLabel: hasShore ? 'Explore Shore →' : '',
     status: r.status || 'published',
     updatedAt: r.updated_at,
   };
@@ -2038,7 +2041,8 @@ export default {
           }
 
           const status = normalizeStatus(body.status);
-          const regionId = String(body.regionId || 'region:maharlika').trim() || null;
+          const rawRegion = String(body.regionId ?? 'region:maharlika').trim();
+          const regionId = !rawRegion || rawRegion === 'all' ? null : rawRegion;
           const veilOnly = body.veilOnly ? 1 : 0;
           const coverKey = stripMediaPrefix(String(body.coverR2Key || ''));
           const tagsJson = JSON.stringify(cleanTagsInput(body.tags));

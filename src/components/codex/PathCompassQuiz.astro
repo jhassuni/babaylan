@@ -10,7 +10,6 @@ const pathProfiles = paths.map((p) => {
     role: p.role,
     homeland: p.homeland,
     homelandSlug: regionMatch?.slug ?? 'maharlika',
-    volume: p.volume,
     weapons: p.weapons,
     summary: p.summary,
   };
@@ -106,7 +105,7 @@ const questions = [
             <div class="pc-res-tags" id="pc-res-weapons"></div>
           </div>
           <div>
-            <span class="pc-mini-label">Matching Volume</span>
+            <span class="pc-mini-label">Home Coast</span>
             <p class="pc-res-vol" id="pc-res-vol"></p>
           </div>
         </div>
@@ -393,7 +392,7 @@ const questions = [
         if (resWeapons) {
           resWeapons.innerHTML = (p.weapons || []).map((w) => `<span class="tag">${w}</span>`).join('');
         }
-        if (resVol) resVol.textContent = p.volume;
+        if (resVol) resVol.textContent = p.homeland;
         if (resAtlas) {
           resAtlas.setAttribute('href', `/atlas/${p.homelandSlug}`);
           resAtlas.textContent = `Explore ${p.homeland} on Atlas →`;
