@@ -183,26 +183,38 @@ const allTales = await getCollection('tales');
 
 <script is:inline>
   (function () {
-    const chips = document.querySelectorAll('.filter-chip');
-    const cards = document.querySelectorAll('.tale-card');
-    const empty = document.getElementById('tales-empty');
+    function initTalesFilter() {
+      const grid = document.getElementById('tales-grid');
+      if (!grid || grid.dataset.bound) return;
+      grid.dataset.bound = '1';
 
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        chips.forEach((c) => c.classList.remove('is-active'));
-        chip.classList.add('is-active');
-        const filter = chip.getAttribute('data-filter');
-        let visible = 0;
+      const chips = document.querySelectorAll('.filter-chip');
+      const cards = grid.querySelectorAll('.tale-card');
+      const empty = document.getElementById('tales-empty');
 
-        cards.forEach(function (card) {
-          const regions = (card.getAttribute('data-regions') || '').split(',');
-          const match = filter === 'all' || regions.includes(filter);
-          card.style.display = match ? 'flex' : 'none';
-          if (match) visible++;
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          const filter = chip.getAttribute('data-filter');
+          let visible = 0;
+
+          cards.forEach(function (card) {
+            const regions = (card.getAttribute('data-regions') || '').split(',');
+            const match = filter === 'all' || regions.includes(filter);
+            card.style.display = match ? 'flex' : 'none';
+            if (match) visible++;
+          });
+
+          if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
         });
-
-        if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
       });
-    });
+    }
+
+    if (!window.__talesFilterBound) {
+      window.__talesFilterBound = true;
+      document.addEventListener('astro:page-load', initTalesFilter);
+    }
+    initTalesFilter();
   })();
 </script>

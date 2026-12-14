@@ -762,29 +762,10 @@ const mapPayload = {
 
 <script is:inline>
   (function () {
-    const raw = document.getElementById('atlas-canon-data');
-    if (!raw) return;
-    const data = JSON.parse(raw.textContent || '{}');
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const btnMortal = document.getElementById('atlas-btn-mortal');
-    const btnBabaylan = document.getElementById('atlas-btn-babaylan');
-    const caption = document.getElementById('atlas-mode-caption');
-    const outer = document.getElementById('atlas-stage-outer');
-    const card = document.getElementById('atlas-stage-card');
-
-    const dKind = document.getElementById('drawer-kind');
-    const dTitle = document.getElementById('drawer-title');
-    const dSummary = document.getElementById('drawer-summary');
-    const dNovel = document.getElementById('drawer-novel-era');
-    const dGame = document.getElementById('drawer-game-era');
-    const dTalesWrap = document.getElementById('drawer-tales-wrap');
-    const dTalesList = document.getElementById('drawer-tales-list');
-    const dChWrap = document.getElementById('drawer-chapters-wrap');
-    const dChList = document.getElementById('drawer-chapters-list');
-    const dRegionLink = document.getElementById('drawer-region-link');
-
     function syncAtlasSight() {
+      const btnMortal = document.getElementById('atlas-btn-mortal');
+      const btnBabaylan = document.getElementById('atlas-btn-babaylan');
+      const caption = document.getElementById('atlas-mode-caption');
       const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
       if (btnMortal) btnMortal.classList.toggle('is-active', !isBabaylan);
       if (btnBabaylan) btnBabaylan.classList.toggle('is-active', isBabaylan);
@@ -795,99 +776,132 @@ const mapPayload = {
       }
     }
 
-    if (btnMortal) {
-      btnMortal.addEventListener('click', function () {
-        if (window.setBabaylanSight) window.setBabaylanSight('mortal');
-      });
-    }
-    if (btnBabaylan) {
-      btnBabaylan.addEventListener('click', function () {
-        if (window.setBabaylanSight) window.setBabaylanSight('babaylan');
-      });
-    }
+    function initAtlas() {
+      const shell = document.getElementById('nusantara-atlas');
+      const raw = document.getElementById('atlas-canon-data');
+      if (!shell || !raw || shell.dataset.bound) return;
+      shell.dataset.bound = '1';
 
-    window.addEventListener('babaylan-sight-change', syncAtlasSight);
-    syncAtlasSight();
+      const data = JSON.parse(raw.textContent || '{}');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 2.5D gentle chart tilt on desktop hover
-    if (!prefersReduced && outer && card) {
-      outer.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        const rect = outer.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
-      });
-      outer.addEventListener('pointerleave', function () {
-        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-      });
-    }
+      const btnMortal = document.getElementById('atlas-btn-mortal');
+      const btnBabaylan = document.getElementById('atlas-btn-babaylan');
+      const outer = document.getElementById('atlas-stage-outer');
+      const card = document.getElementById('atlas-stage-card');
 
-    // Pin selection -> update drawer
-    const pins = document.querySelectorAll('.map-pin');
-    function selectPin(el) {
-      pins.forEach((p) => p.classList.remove('is-selected'));
-      el.classList.add('is-selected');
+      const dKind = document.getElementById('drawer-kind');
+      const dTitle = document.getElementById('drawer-title');
+      const dSummary = document.getElementById('drawer-summary');
+      const dNovel = document.getElementById('drawer-novel-era');
+      const dGame = document.getElementById('drawer-game-era');
+      const dTalesWrap = document.getElementById('drawer-tales-wrap');
+      const dTalesList = document.getElementById('drawer-tales-list');
+      const dChWrap = document.getElementById('drawer-chapters-wrap');
+      const dChList = document.getElementById('drawer-chapters-list');
+      const dRegionLink = document.getElementById('drawer-region-link');
 
-      const type = el.getAttribute('data-entity-type');
-      const id = el.getAttribute('data-entity-id');
-      const item =
-        type === 'dungeon'
-          ? data.dungeons.find((d) => d.id === id)
-          : data.places.find((p) => p.id === id);
+      if (btnMortal) {
+        btnMortal.addEventListener('click', function () {
+          if (window.setBabaylanSight) window.setBabaylanSight('mortal');
+        });
+      }
+      if (btnBabaylan) {
+        btnBabaylan.addEventListener('click', function () {
+          if (window.setBabaylanSight) window.setBabaylanSight('babaylan');
+        });
+      }
 
-      if (!item) return;
+      if (!window.__atlasSightListener) {
+        window.__atlasSightListener = true;
+        window.addEventListener('babaylan-sight-change', syncAtlasSight);
+      }
+      syncAtlasSight();
 
-      const region = data.regions.find((r) => r.id === item.regionId);
-      if (dKind) {
-        dKind.textContent =
+      if (!prefersReduced && outer && card) {
+        outer.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          const rect = outer.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
+        });
+        outer.addEventListener('pointerleave', function () {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      const pins = shell.querySelectorAll('.map-pin');
+      function selectPin(el) {
+        pins.forEach((p) => p.classList.remove('is-selected'));
+        el.classList.add('is-selected');
+
+        const type = el.getAttribute('data-entity-type');
+        const id = el.getAttribute('data-entity-id');
+        const item =
           type === 'dungeon'
-            ? `${item.code} · ${item.ilalimLayer} · ${item.regionName}`
-            : `${item.kind} · ${item.regionName}`;
-      }
-      if (dTitle) dTitle.textContent = item.name;
-      if (dSummary) dSummary.textContent = item.summary;
-      if (dNovel) dNovel.textContent = item.novelEra;
-      if (dGame) dGame.textContent = item.gameEra;
+            ? data.dungeons.find((d) => d.id === id)
+            : data.places.find((p) => p.id === id);
 
-      if (dTalesList && dTalesWrap) {
-        if (item.tales && item.tales.length > 0) {
-          dTalesWrap.style.display = 'block';
-          dTalesList.innerHTML = item.tales
-            .map((t) => `<li><a href="/tales/${t.slug}">${t.title} →</a></li>`)
-            .join('');
-        } else {
-          dTalesWrap.style.display = 'none';
+        if (!item) return;
+
+        const region = data.regions.find((r) => r.id === item.regionId);
+        if (dKind) {
+          dKind.textContent =
+            type === 'dungeon'
+              ? `${item.code} · ${item.ilalimLayer} · ${item.regionName}`
+              : `${item.kind} · ${item.regionName}`;
+        }
+        if (dTitle) dTitle.textContent = item.name;
+        if (dSummary) dSummary.textContent = item.summary;
+        if (dNovel) dNovel.textContent = item.novelEra;
+        if (dGame) dGame.textContent = item.gameEra;
+
+        if (dTalesList && dTalesWrap) {
+          if (item.tales && item.tales.length > 0) {
+            dTalesWrap.style.display = 'block';
+            dTalesList.innerHTML = item.tales
+              .map((t) => `<li><a href="/tales/${t.slug}">${t.title} →</a></li>`)
+              .join('');
+          } else {
+            dTalesWrap.style.display = 'none';
+          }
+        }
+
+        if (dChList && dChWrap) {
+          if (item.chapters && item.chapters.length > 0) {
+            dChWrap.style.display = 'block';
+            dChList.innerHTML = item.chapters
+              .map((c) => `<li>Ch. ${c.ch} — ${c.title} (${c.quest})</li>`)
+              .join('');
+          } else {
+            dChWrap.style.display = 'none';
+          }
+        }
+
+        if (dRegionLink && region) {
+          dRegionLink.setAttribute('href', `/atlas/${region.slug}`);
+          dRegionLink.textContent = `Open ${region.name} Dossier →`;
         }
       }
 
-      if (dChList && dChWrap) {
-        if (item.chapters && item.chapters.length > 0) {
-          dChWrap.style.display = 'block';
-          dChList.innerHTML = item.chapters
-            .map((c) => `<li>Ch. ${c.ch} — ${c.title} (${c.quest})</li>`)
-            .join('');
-        } else {
-          dChWrap.style.display = 'none';
-        }
-      }
-
-      if (dRegionLink && region) {
-        dRegionLink.setAttribute('href', `/atlas/${region.slug}`);
-        dRegionLink.textContent = `Open ${region.name} Dossier →`;
-      }
+      pins.forEach(function (pin) {
+        pin.addEventListener('click', function () {
+          selectPin(pin);
+        });
+        pin.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectPin(pin);
+          }
+        });
+      });
     }
 
-    pins.forEach(function (pin) {
-      pin.addEventListener('click', function () {
-        selectPin(pin);
-      });
-      pin.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectPin(pin);
-        }
-      });
-    });
+    if (!window.__atlasPageLoadBound) {
+      window.__atlasPageLoadBound = true;
+      document.addEventListener('astro:page-load', initAtlas);
+    }
+    initAtlas();
   })();
 </script>

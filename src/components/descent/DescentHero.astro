@@ -364,63 +364,78 @@
 
 <script is:inline>
   (function () {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stage = document.getElementById('hero-stage');
-    const surface = document.getElementById('hero-art-surface');
-    const spirit = document.getElementById('hero-art-spirit');
-    const ilalimBg = document.getElementById('ilalim-bg');
-    const heroVeilBtn = document.getElementById('hero-veil-btn');
-    const heroVeilText = document.getElementById('hero-veil-text');
+    function initDescentHero() {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stage = document.getElementById('hero-stage');
+      if (!stage || stage.dataset.bound) return;
+      stage.dataset.bound = '1';
 
-    function syncHeroBtn() {
-      const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
-      if (heroVeilText) {
-        heroVeilText.textContent = isBabaylan ? 'Return to Mortal Sight' : 'Experience Babaylan Sight';
+      const surface = document.getElementById('hero-art-surface');
+      const spirit = document.getElementById('hero-art-spirit');
+      const heroVeilBtn = document.getElementById('hero-veil-btn');
+
+      function syncHeroBtn() {
+        const heroVeilText = document.getElementById('hero-veil-text');
+        const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
+        if (heroVeilText) {
+          heroVeilText.textContent = isBabaylan ? 'Return to Mortal Sight' : 'Experience Babaylan Sight';
+        }
+      }
+
+      if (heroVeilBtn) {
+        heroVeilBtn.addEventListener('click', function () {
+          const current = document.documentElement.getAttribute('data-sight') === 'babaylan' ? 'babaylan' : 'mortal';
+          if (window.setBabaylanSight) {
+            window.setBabaylanSight(current === 'babaylan' ? 'mortal' : 'babaylan');
+          }
+        });
+      }
+
+      if (!window.__heroSightListener) {
+        window.__heroSightListener = true;
+        window.addEventListener('babaylan-sight-change', syncHeroBtn);
+      }
+      syncHeroBtn();
+
+      if (prefersReduced) return;
+
+      if (surface && spirit) {
+        stage.addEventListener('pointermove', function (e) {
+          const rect = stage.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          const tx = -nx * 16;
+          const ty = -ny * 10;
+          surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.04)`;
+          spirit.style.transform = `translate3d(${tx * 1.35}px, ${ty * 1.35}px, 0) scale(1.06)`;
+        });
+        stage.addEventListener('pointerleave', function () {
+          surface.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
+          spirit.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
+        });
+      }
+
+      if (!window.__ilalimScrollBound) {
+        window.__ilalimScrollBound = true;
+        let ticking = false;
+        window.addEventListener('scroll', function () {
+          const ilalimBg = document.getElementById('ilalim-bg');
+          if (ticking || !ilalimBg || !ilalimBg.parentElement) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            const rect = ilalimBg.parentElement.getBoundingClientRect();
+            const offset = Math.max(-60, Math.min(60, rect.top * -0.09));
+            ilalimBg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.06)`;
+            ticking = false;
+          });
+        }, { passive: true });
       }
     }
 
-    if (heroVeilBtn) {
-      heroVeilBtn.addEventListener('click', function () {
-        const current = document.documentElement.getAttribute('data-sight') === 'babaylan' ? 'babaylan' : 'mortal';
-        if (window.setBabaylanSight) {
-          window.setBabaylanSight(current === 'babaylan' ? 'mortal' : 'babaylan');
-        }
-      });
+    if (!window.__descentPageLoadBound) {
+      window.__descentPageLoadBound = true;
+      document.addEventListener('astro:page-load', initDescentHero);
     }
-
-    window.addEventListener('babaylan-sight-change', syncHeroBtn);
-    syncHeroBtn();
-
-    if (prefersReduced) return;
-
-    // 2.5D pointer depth on Hero
-    if (stage && surface && spirit) {
-      stage.addEventListener('pointermove', function (e) {
-        const rect = stage.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        const tx = -nx * 16;
-        const ty = -ny * 10;
-        surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.04)`;
-        spirit.style.transform = `translate3d(${tx * 1.35}px, ${ty * 1.35}px, 0) scale(1.06)`;
-      });
-      stage.addEventListener('pointerleave', function () {
-        surface.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
-        spirit.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
-      });
-    }
-
-    // Subtle scroll descent parallax on Ilalim layer
-    let ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking || !ilalimBg) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        const rect = ilalimBg.parentElement.getBoundingClientRect();
-        const offset = Math.max(-60, Math.min(60, rect.top * -0.09));
-        ilalimBg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.06)`;
-        ticking = false;
-      });
-    }, { passive: true });
+    initDescentHero();
   })();
 </script>

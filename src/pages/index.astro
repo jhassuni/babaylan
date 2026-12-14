@@ -357,20 +357,29 @@ const atlasTales = allTales.map((t) => ({
 
 <script is:inline>
   (function () {
-    const form = document.getElementById('dispatch-form');
-    const email = document.getElementById('dispatch-email');
-    const status = document.getElementById('dispatch-status');
-    if (!form || !email || !status) return;
+    function initDispatch() {
+      const form = document.getElementById('dispatch-form');
+      const email = document.getElementById('dispatch-email');
+      const status = document.getElementById('dispatch-status');
+      if (!form || !email || !status || form.dataset.bound) return;
+      form.dataset.bound = '1';
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const val = email.value.trim();
-      if (!val || !val.includes('@')) {
-        status.textContent = 'Please enter a valid email address to join the Drum-Road Dispatch.';
-        return;
-      }
-      status.textContent = 'Recorded locally for preview — connect Buttondown or MailerLite when deploying to Cloudflare Pages.';
-      email.value = '';
-    });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = email.value.trim();
+        if (!val || !val.includes('@')) {
+          status.textContent = 'Please enter a valid email address to join the Drum-Road Dispatch.';
+          return;
+        }
+        status.textContent = 'Recorded locally for preview — connect Buttondown or MailerLite when deploying to Cloudflare Pages.';
+        email.value = '';
+      });
+    }
+
+    if (!window.__dispatchPageLoadBound) {
+      window.__dispatchPageLoadBound = true;
+      document.addEventListener('astro:page-load', initDispatch);
+    }
+    initDispatch();
   })();
 </script>

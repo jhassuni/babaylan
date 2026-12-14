@@ -232,16 +232,25 @@ import { paths, glossary } from '../../lib/canon';
 
 <script is:inline>
   (function () {
-    const input = document.getElementById('glossary-search');
-    const cards = document.querySelectorAll('.glossary-card');
-    if (!input) return;
+    function initGlossarySearch() {
+      const input = document.getElementById('glossary-search');
+      if (!input || input.dataset.bound) return;
+      input.dataset.bound = '1';
 
-    input.addEventListener('input', function () {
-      const q = input.value.trim().toLowerCase();
-      cards.forEach(function (card) {
-        const hay = card.getAttribute('data-search') || '';
-        card.style.display = !q || hay.includes(q) ? 'block' : 'none';
+      const cards = document.querySelectorAll('.glossary-card');
+      input.addEventListener('input', function () {
+        const q = input.value.trim().toLowerCase();
+        cards.forEach(function (card) {
+          const hay = card.getAttribute('data-search') || '';
+          card.style.display = !q || hay.includes(q) ? 'block' : 'none';
+        });
       });
-    });
+    }
+
+    if (!window.__glossarySearchBound) {
+      window.__glossarySearchBound = true;
+      document.addEventListener('astro:page-load', initGlossarySearch);
+    }
+    initGlossarySearch();
   })();
 </script>
