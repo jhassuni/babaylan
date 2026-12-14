@@ -74,17 +74,24 @@ const atlasTales = allTales.map((t) => ({
       <div class="tales-subgrid">
         {secondaryTales.map((tale) => (
           <article class="card card-interactive tale-mini">
-            <div class="meta-row" style="margin-bottom:0.65rem;">
-              <span class="tag">{tale.data.questRef ?? tale.data.kind}</span>
-              {tale.data.premiumPreview && <span class="tag tag-warm">Lore Club Preview</span>}
-            </div>
-            <h3>
-              <a href={`/tales/${tale.id}`}>{tale.data.title}</a>
-            </h3>
-            <p class="tale-mini-excerpt">{tale.data.excerpt}</p>
-            <div class="tale-mini-foot">
-              <span>{tale.data.eraLabel}</span>
-              <a href={`/tales/${tale.id}`} class="text-link">Read ({tale.data.readingMinutes} min) →</a>
+            {tale.data.cover && (
+              <a href={`/tales/${tale.id}`} class="tale-mini-media">
+                <img src={tale.data.cover} alt={tale.data.title} loading="lazy" />
+              </a>
+            )}
+            <div class="tale-mini-content">
+              <div class="meta-row" style="margin-bottom:0.65rem;">
+                <span class="tag">{tale.data.questRef ?? tale.data.kind}</span>
+                {tale.data.premiumPreview && <span class="tag tag-warm">Lore Club Preview</span>}
+              </div>
+              <h3>
+                <a href={`/tales/${tale.id}`}>{tale.data.title}</a>
+              </h3>
+              <p class="tale-mini-excerpt">{tale.data.excerpt}</p>
+              <div class="tale-mini-foot">
+                <span>{tale.data.eraLabel}</span>
+                <a href={`/tales/${tale.id}`} class="text-link">Read ({tale.data.readingMinutes} min) →</a>
+              </div>
             </div>
           </article>
         ))}
@@ -99,10 +106,10 @@ const atlasTales = allTales.map((t) => ({
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Atlas of Nusantara · Five Regions</span>
+          <span class="eyebrow">Atlas of Nusantara · Two Paths · One Archipelago</span>
           <h2>One Living Archipelago</h2>
-          <p class="lead" style="max-width:62ch;margin-top:0.65rem;margin-bottom:0;">
-            Select any of the five regions to unveil its harbours, legends, and chronicles—or lift the veil to watch the midnight sea reveal the thresholds of the Ilalim.
+          <p class="lead" style="max-width:64ch;margin-top:0.65rem;margin-bottom:0;">
+            In sunlit sight, explore the living harbours, sacred peaks, and golden monsoon lanes of <strong>Blood</strong>—or lift the veil to reveal the hidden <em>Ilalim</em> thresholds and sanctuaries of <strong>Spirit</strong> across the exact same islands.
           </p>
         </div>
         <a href="/atlas" class="btn btn-secondary">Open Full Atlas →</a>
@@ -122,7 +129,7 @@ const atlasTales = allTales.map((t) => ({
           <img
             src={vol1.cover}
             alt="Cover illustration for Babaylan: Blood & Spirit Volume 1 — The Map That Should Not Exist"
-            loading="lazy"
+            loading="eager"
           />
         </div>
         <div class="novel-copy">
@@ -230,9 +237,35 @@ const atlasTales = allTales.map((t) => ({
   }
 
   .tale-mini {
-    padding: 1.65rem;
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
+  }
+
+  .tale-mini-media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .tale-mini-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 480ms var(--ease-out);
+  }
+
+  .tale-mini:hover .tale-mini-media img {
+    transform: scale(1.04);
+  }
+
+  .tale-mini-content {
+    padding: 1.45rem 1.55rem 1.55rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .tale-mini h3 {

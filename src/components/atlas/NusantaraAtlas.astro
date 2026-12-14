@@ -53,10 +53,11 @@ const mapPayload = {
 
 const fiveMainZones = regions.filter((r) => r.id !== 'region:sea-road');
 const seaRoad = regions.find((r) => r.id === 'region:sea-road');
+const sunlitPlaces = places.filter((p) => !p.veilOnly);
 ---
 
 <div class={`atlas-fullscreen ${fullPage ? 'is-fullpage' : 'is-embedded'}`} id="nusantara-atlas">
-  <!-- CANONICAL HAND-DRAWN NUSANTARA MAP (CONSISTENT ACROSS DAY & NIGHT SIGHT) -->
+  <!-- CANONICAL DARKER-TONED HAND-DRAWN MAP (SIMILAR IN LIGHT & DARK; DIFFERS IN DUAL-PATH LAYERS) -->
   <div class="atlas-canvas" id="atlas-canvas">
     <img
       src="/images/nusantara-atlas.jpg"
@@ -65,6 +66,30 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
       loading="eager"
     />
     <div class="atlas-vignette" aria-hidden="true"></div>
+
+    <!-- DUAL-PATH SEA ROUTES & SPIRIT CURRENTS OVERLAY -->
+    <svg class="atlas-routes atlas-routes-blood" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Sunlit Monsoon Sailing Lanes (Path of Blood — Light Mode) -->
+      <path d="M 16 63 Q 31 74 48 86" />
+      <path d="M 16 63 Q 36 62 52 54" />
+      <path d="M 52 54 Q 58 58 64 60" />
+      <path d="M 48 86 Q 57 74 64 60" />
+      <path d="M 64 60 Q 69 59 73 56" />
+      <path d="M 64 60 Q 70 71 74 79" />
+      <path d="M 73 56 Q 76 44 74 31" />
+    </svg>
+
+    <svg class="atlas-routes atlas-routes-spirit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Veiled Ilalim Root & Spirit Arteries (Path of Spirit — Dark Mode) -->
+      <path d="M 22 59 Q 36 59 52 58" />
+      <path d="M 22 59 Q 23 70 27 79" />
+      <path d="M 27 79 Q 40 85 51 89" />
+      <path d="M 52 58 Q 49 52 48 46" />
+      <path d="M 48 46 Q 47 33 47 21" />
+      <path d="M 52 58 Q 62 50 70 39" />
+      <path d="M 52 58 Q 63 63 74 65" />
+      <path d="M 74 65 Q 83 72 91 78" />
+    </svg>
 
     <!-- INTERACTIVE ZONE CRESTS FOR THE 5 REGIONS + SEA ROAD -->
     <div class="atlas-markers" id="atlas-markers">
@@ -103,7 +128,22 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
         </button>
       )}
 
-      <!-- VEIL-REVEALED ILALIM THRESHOLD PINS (Babaylan Sight Only) -->
+      <!-- LIGHT LAYER (PATH OF BLOOD): SUNLIT HARBOURS, PEAKS & LANDMARKS -->
+      {sunlitPlaces.map((p) => (
+        <button
+          type="button"
+          class="blood-pin"
+          style={`left:${p.x}%;top:${p.y}%;`}
+          data-place-id={p.id}
+          aria-label={`${p.name} (${p.kind})`}
+          title={`${p.name}`}
+        >
+          <span class="blood-pin-gold" aria-hidden="true"></span>
+          <span class="blood-pin-tip">{p.name}</span>
+        </button>
+      ))}
+
+      <!-- DARK LAYER (PATH OF SPIRIT): VEILED ILALIM THRESHOLDS & SANCTUARIES -->
       {dungeons.map((d) => (
         <button
           type="button"
@@ -119,13 +159,17 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
       ))}
     </div>
 
-    <!-- FLOATING BOTTOM-LEFT TITLE & HINT -->
+    <!-- FLOATING BOTTOM-LEFT DUAL-LAYER LEGEND -->
     <div class="atlas-title-float" id="atlas-title-float">
-      <span class="atlas-float-kicker">Atlas of Nusantara · Five Regions</span>
+      <span class="atlas-float-kicker" id="atlas-mode-kicker">Path of Blood · Sunlit Sight</span>
       <h1>The Archipelago</h1>
       <p id="atlas-mode-caption">
-        Select any region to reveal its harbours, legends, and chronicles.
+        Showing sunlit harbours, sacred peaks, and monsoon lanes. Lift the veil to reveal the thresholds of Spirit.
       </p>
+      <div class="atlas-layer-legend" id="atlas-layer-legend">
+        <span class="legend-dot legend-dot-gold" aria-hidden="true"></span>
+        <span id="atlas-legend-label">12 Living Harbours &amp; Sacred Peaks</span>
+      </div>
     </div>
 
     <!-- CLICK-TO-REVEAL SLIDE-IN ZONE DETAIL DRAWER -->
@@ -157,7 +201,7 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
         </div>
 
         <div class="zd-block" id="zd-places-wrap">
-          <span class="zd-label">Harbours, Peaks &amp; Landmarks</span>
+          <span class="zd-label" id="zd-places-label">Harbours, Peaks &amp; Landmarks</span>
           <div class="zd-sites" id="zd-places"></div>
         </div>
 
@@ -193,12 +237,12 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     position: relative;
     width: 100%;
     overflow: hidden;
-    background: #efe9d8;
+    background: #231e17;
     transition: background-color 480ms ease;
   }
 
   :global(:root[data-sight='babaylan']) .atlas-fullscreen {
-    background: #0b1b24;
+    background: #141d24;
   }
 
   .atlas-fullscreen.is-fullpage {
@@ -207,7 +251,7 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
   }
 
   .atlas-fullscreen.is-embedded {
-    height: clamp(460px, 68vh, 660px);
+    height: clamp(480px, 70vh, 680px);
     border-radius: var(--radius-md);
     border: 1px solid var(--hairline-strong);
     box-shadow: var(--shadow-lg);
@@ -229,28 +273,78 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     object-position: center;
     user-select: none;
     pointer-events: none;
-    transition: filter 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms ease;
+    transition: filter 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms ease;
   }
 
-  /* Babaylan Sight keeps the EXACT SAME hand-drawn coastlines under a moonlit sea-teal veil */
+  /* Keep the hand-drawn map visually similar in Light & Dark — only gently dusk-shifted in Spirit Sight */
   :global(:root[data-sight='babaylan']) .atlas-plate {
-    filter: brightness(0.56) contrast(1.12) saturate(0.88) hue-rotate(-14deg);
+    filter: brightness(0.84) contrast(1.06) saturate(0.94) hue-rotate(-9deg);
   }
 
   .atlas-vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    z-index: 2;
     background:
-      radial-gradient(circle at 50% 50%, rgba(28, 38, 42, 0) 58%, rgba(28, 38, 42, 0.22) 100%),
-      linear-gradient(180deg, rgba(14, 28, 36, 0.16) 0%, rgba(14, 28, 36, 0) 14%, rgba(14, 28, 36, 0) 82%, rgba(14, 28, 36, 0.34) 100%);
+      radial-gradient(circle at 50% 50%, rgba(20, 16, 12, 0) 56%, rgba(20, 16, 12, 0.28) 100%),
+      linear-gradient(180deg, rgba(16, 18, 20, 0.18) 0%, rgba(16, 18, 20, 0) 14%, rgba(16, 18, 20, 0) 82%, rgba(14, 18, 22, 0.36) 100%);
     transition: background 520ms ease;
   }
 
   :global(:root[data-sight='babaylan']) .atlas-vignette {
     background:
-      radial-gradient(circle at 50% 50%, rgba(16, 78, 86, 0.12) 0%, rgba(6, 19, 28, 0.56) 100%),
-      linear-gradient(180deg, rgba(6, 19, 28, 0.42) 0%, rgba(10, 44, 54, 0.14) 50%, rgba(6, 19, 28, 0.62) 100%);
+      radial-gradient(circle at 50% 50%, rgba(16, 62, 72, 0.08) 0%, rgba(8, 20, 28, 0.42) 100%),
+      linear-gradient(180deg, rgba(8, 20, 28, 0.28) 0%, rgba(12, 36, 46, 0.08) 50%, rgba(8, 20, 28, 0.46) 100%);
+  }
+
+  /* Dual-Path SVG Route Layers */
+  .atlas-routes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 480ms ease;
+  }
+
+  .atlas-routes path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+
+  /* Light Mode: Golden Monsoon Sailing Lanes */
+  .atlas-routes-blood {
+    opacity: 0.78;
+  }
+
+  .atlas-routes-blood path {
+    stroke: rgba(182, 118, 24, 0.72);
+    stroke-width: 1.75;
+    stroke-dasharray: 5 5;
+    filter: drop-shadow(0 1px 2px rgba(255, 244, 206, 0.45));
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-routes-blood {
+    opacity: 0;
+  }
+
+  /* Dark Mode: Veiled Spirit Current Arteries */
+  .atlas-routes-spirit {
+    opacity: 0;
+  }
+
+  .atlas-routes-spirit path {
+    stroke: rgba(98, 232, 224, 0.74);
+    stroke-width: 1.65;
+    stroke-dasharray: 3 5;
+    filter: drop-shadow(0 0 6px rgba(69, 209, 198, 0.7));
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-routes-spirit {
+    opacity: 0.85;
   }
 
   /* Interactive Zone Markers */
@@ -417,7 +511,75 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     font-size: 0.78rem;
   }
 
-  /* Veil-Revealed Sanctuary Pins */
+  /* LIGHT LAYER (PATH OF BLOOD): Sunlit Gold Harbours, Peaks & Landmarks */
+  .blood-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 6px;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 7;
+    transition: opacity 420ms ease, transform 200ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .blood-pin {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .blood-pin:hover,
+  .blood-pin:focus-visible {
+    z-index: 14;
+    transform: translate(-50%, -50%) scale(1.26);
+    outline: none;
+  }
+
+  .blood-pin-gold {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #fffbe0 0%, #f8cf68 38%, #c97f14 78%, #6e3d05 100%);
+    box-shadow:
+      0 2px 6px rgba(32, 18, 4, 0.55),
+      0 0 10px rgba(248, 207, 104, 0.85);
+    transition: box-shadow 220ms ease;
+  }
+
+  .blood-pin:hover .blood-pin-gold,
+  .blood-pin:focus-visible .blood-pin-gold {
+    box-shadow:
+      0 0 18px 4px rgba(253, 214, 110, 0.95),
+      0 0 32px 8px rgba(245, 186, 66, 0.45);
+  }
+
+  .blood-pin-tip {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.24rem 0.6rem;
+    border-radius: 4px;
+    background: rgba(16, 18, 22, 0.92);
+    border: 1px solid rgba(245, 201, 98, 0.52);
+    color: #fbf5e8;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .blood-pin:hover .blood-pin-tip,
+  .blood-pin:focus-visible .blood-pin-tip {
+    opacity: 1;
+  }
+
+  /* DARK LAYER (PATH OF SPIRIT): Veil-Revealed Pearl Sanctuary Pins */
   .veil-pin {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -438,17 +600,27 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
   .veil-pin:hover,
   .veil-pin:focus-visible {
     z-index: 14;
-    transform: translate(-50%, -50%) scale(1.22);
+    transform: translate(-50%, -50%) scale(1.26);
     outline: none;
   }
 
   .veil-pin-pearl {
     display: block;
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffffff, #45d1c6 65%, #164854 100%);
-    box-shadow: 0 0 12px rgba(69, 209, 198, 0.9);
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #c6f3f6 38%, #45d1c6 72%, #164854 100%);
+    box-shadow:
+      0 2px 6px rgba(4, 16, 24, 0.55),
+      0 0 12px rgba(69, 209, 198, 0.92);
+    transition: box-shadow 220ms ease;
+  }
+
+  .veil-pin:hover .veil-pin-pearl,
+  .veil-pin:focus-visible .veil-pin-pearl {
+    box-shadow:
+      0 0 18px 4px rgba(196, 248, 250, 0.95),
+      0 0 32px 8px rgba(69, 209, 198, 0.5);
   }
 
   .veil-pin-tip {
@@ -457,10 +629,10 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
-    padding: 0.24rem 0.58rem;
+    padding: 0.24rem 0.6rem;
     border-radius: 4px;
     background: rgba(8, 19, 27, 0.92);
-    border: 1px solid rgba(140, 226, 219, 0.4);
+    border: 1px solid rgba(140, 226, 219, 0.5);
     color: #f0ebe0;
     font-family: var(--font-ui);
     font-size: 0.7rem;
@@ -481,11 +653,11 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     left: clamp(1rem, 3vw, 2.25rem);
     bottom: 5.35rem;
     z-index: 8;
-    max-width: 340px;
+    max-width: 356px;
     padding: 1rem 1.25rem;
     border-radius: var(--radius-md);
-    background: rgba(9, 20, 28, 0.74);
-    border: 1px solid rgba(246, 240, 228, 0.18);
+    background: rgba(9, 20, 28, 0.8);
+    border: 1px solid rgba(246, 240, 228, 0.2);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     color: #f6f0e4;
@@ -493,7 +665,18 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
   }
 
   .is-embedded .atlas-title-float {
-    bottom: 1.25rem;
+    left: 0.9rem;
+    bottom: 0.9rem;
+    max-width: 276px;
+    padding: 0.78rem 1rem;
+  }
+
+  .is-embedded .atlas-title-float h1 {
+    font-size: 1.28rem;
+  }
+
+  .is-embedded .atlas-title-float p {
+    display: none;
   }
 
   .atlas-float-kicker {
@@ -505,6 +688,10 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     color: #f0bc68;
     display: block;
     margin-bottom: 0.25rem;
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-float-kicker {
+    color: #8ce2db;
   }
 
   .atlas-title-float h1 {
@@ -519,6 +706,41 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
     line-height: 1.48;
     color: #c8d6da;
     margin: 0.35rem 0 0;
+  }
+
+  .atlas-layer-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.68rem;
+    padding-top: 0.58rem;
+    border-top: 1px solid rgba(246, 240, 228, 0.14);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #f3d28e;
+    width: 100%;
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-layer-legend {
+    color: #a6ece7;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-dot-gold {
+    background: radial-gradient(circle at 30% 30%, #fffbe0, #e6ad3a);
+    box-shadow: 0 0 8px rgba(248, 207, 104, 0.85);
+  }
+
+  :global(:root[data-sight='babaylan']) .legend-dot-gold {
+    background: radial-gradient(circle at 30% 30%, #ffffff, #45d1c6);
+    box-shadow: 0 0 8px rgba(69, 209, 198, 0.9);
   }
 
   /* Slide-In Zone Detail Drawer */
@@ -770,12 +992,24 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
 <script is:inline>
   (function () {
     function syncAtlasCaption() {
+      const kicker = document.getElementById('atlas-mode-kicker');
       const caption = document.getElementById('atlas-mode-caption');
+      const legend = document.getElementById('atlas-legend-label');
       const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
+      if (kicker) {
+        kicker.textContent = isBabaylan
+          ? 'Path of Spirit · Babaylan Sight'
+          : 'Path of Blood · Sunlit Sight';
+      }
       if (caption) {
         caption.textContent = isBabaylan
-          ? 'Babaylan Sight active — pearl thresholds of the Ilalim now shine across the five regions.'
-          : 'Select any of the five regions to reveal its harbours, legends, and chronicles.';
+          ? 'Showing veiled Ilalim sanctuaries, spirit courts, and deep currents beneath the same islands.'
+          : 'Showing sunlit harbours, sacred peaks, and golden monsoon lanes. Lift the veil to reveal Spirit.';
+      }
+      if (legend) {
+        legend.textContent = isBabaylan
+          ? '15 Veiled Ilalim Sanctuaries & Spirit Currents'
+          : '12 Living Harbours, Peaks & Monsoon Lanes';
       }
     }
 
@@ -798,6 +1032,7 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
       const elPathsWrap = document.getElementById('zd-paths-wrap');
       const elPaths = document.getElementById('zd-paths');
       const elPlacesWrap = document.getElementById('zd-places-wrap');
+      const elPlacesLabel = document.getElementById('zd-places-label');
       const elPlaces = document.getElementById('zd-places');
       const elDungeonsWrap = document.getElementById('zd-dungeons-wrap');
       const elDungeons = document.getElementById('zd-dungeons');
@@ -808,7 +1043,15 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
       const elDossierLink = document.getElementById('zd-dossier-link');
 
       const zoneBtns = root.querySelectorAll('.zone-marker');
+      const bloodPins = root.querySelectorAll('.blood-pin');
       const veilPins = root.querySelectorAll('.veil-pin');
+
+      const kindLabels = {
+        harbour: 'Living Harbour',
+        peak: 'Sacred Peak',
+        landmark: 'Coastal Landmark',
+        drum: 'Pukaw Drum Tower',
+      };
 
       function clearSelection() {
         zoneBtns.forEach((b) => b.classList.remove('is-selected'));
@@ -828,6 +1071,7 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
         if (elEpithet) elEpithet.textContent = zone.epithet;
         if (elFeel) elFeel.textContent = zone.feel;
         if (elLesson) elLesson.textContent = `“${zone.lesson}”`;
+        if (elPlacesLabel) elPlacesLabel.textContent = 'Harbours, Peaks & Landmarks';
 
         if (elPathsWrap && elPaths) {
           if (zone.classNames && zone.classNames.length) {
@@ -891,17 +1135,70 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
         drawer.hidden = false;
       }
 
+      function openPlace(placeId) {
+        const p = data.places.find((item) => item.id === placeId);
+        if (!p || !drawer) return;
+        zoneBtns.forEach((b) => b.classList.remove('is-selected'));
+
+        const kindText = kindLabels[p.kind] || 'Sunlit Landmark';
+        if (elKicker) elKicker.textContent = `Path of Blood · ${p.regionName}`;
+        if (elTitle) elTitle.textContent = p.name;
+        if (elEpithet) elEpithet.textContent = kindText;
+        if (elFeel) elFeel.textContent = p.summary;
+        if (elLesson) elLesson.textContent = p.folkloreNote || p.novelEra;
+        if (elPathsWrap) elPathsWrap.style.display = 'none';
+        if (elPlacesLabel) elPlacesLabel.textContent = 'Across the Two Ages';
+
+        if (elPlacesWrap && elPlaces) {
+          elPlacesWrap.style.display = 'block';
+          elPlaces.innerHTML =
+            `<div class="zd-site-item"><strong>Age of the First Voyages</strong><p>${p.novelEra}</p></div>` +
+            `<div class="zd-site-item"><strong>Age of the Waking Drums</strong><p>${p.gameEra}</p></div>`;
+        }
+        if (elDungeonsWrap) elDungeonsWrap.style.display = 'none';
+
+        if (elTalesWrap && elTales) {
+          if (p.tales && p.tales.length) {
+            elTalesWrap.style.display = 'block';
+            elTales.innerHTML = p.tales
+              .map((t) => `<li><a href="/tales/${t.slug}">${t.title} →</a></li>`)
+              .join('');
+          } else {
+            elTalesWrap.style.display = 'none';
+          }
+        }
+
+        if (elChWrap && elCh) {
+          if (p.chapters && p.chapters.length) {
+            elChWrap.style.display = 'block';
+            elCh.innerHTML = p.chapters
+              .map((c) => `<li>Ch. ${c.ch} — ${c.title}</li>`)
+              .join('');
+          } else {
+            elChWrap.style.display = 'none';
+          }
+        }
+
+        if (elDossierLink && p.regionSlug) {
+          elDossierLink.setAttribute('href', `/atlas/${p.regionSlug}`);
+          elDossierLink.textContent = `Open ${p.regionName} Dossier →`;
+        }
+
+        drawer.hidden = false;
+      }
+
       function openThreshold(dungeonId) {
         const d = data.dungeons.find((item) => item.id === dungeonId);
         if (!d || !drawer) return;
         zoneBtns.forEach((b) => b.classList.remove('is-selected'));
 
-        if (elKicker) elKicker.textContent = `Ilalim Threshold · ${d.regionName}`;
+        if (elKicker) elKicker.textContent = `Path of Spirit · ${d.regionName}`;
         if (elTitle) elTitle.textContent = d.name;
         if (elEpithet) elEpithet.textContent = d.ilalimLayer;
         if (elFeel) elFeel.textContent = d.summary;
         if (elLesson) elLesson.textContent = d.novelEra;
         if (elPathsWrap) elPathsWrap.style.display = 'none';
+        if (elPlacesLabel) elPlacesLabel.textContent = 'Beneath the Veil';
         if (elPlacesWrap && elPlaces) {
           elPlacesWrap.style.display = 'block';
           elPlaces.innerHTML = `<div class="zd-site-item"><strong>Age of the Waking Drums</strong><p>${d.gameEra}</p></div>`;
@@ -932,6 +1229,13 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
           openZone(btn.getAttribute('data-zone-id'));
+        });
+      });
+
+      bloodPins.forEach(function (pin) {
+        pin.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openPlace(pin.getAttribute('data-place-id'));
         });
       });
 
