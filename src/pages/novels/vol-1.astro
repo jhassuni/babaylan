@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import CommentSection from '../../components/social/CommentSection.astro';
+import { novels, getRegion, getPlace } from '../../lib/canon';
+
+const vol1 = novels.volumes[0];
+const chapters = vol1.chapters ?? [];
+const royalRoad = novels.platforms.primary;
+---
+
+<BaseLayout
+  title={`Vol. 1: ${vol1.title} — Novels`}
+  description={`Babaylan: Blood & Spirit Vol. 1 — ${vol1.logline}`}
+  activeNav="novels"
+>
+  <section class="section-tight">
+    <div class="container">
+      <a href="/novels" class="back-link">← All six volumes</a>
+
+      <div class="vol1-hero card" style="margin-top:1.25rem;">
+        <div class="vol1-cover">
+          <img
+            src={vol1.cover}
+            alt={`Babaylan: Blood & Spirit Vol. 1 — ${vol1.title}`}
+          />
+        </div>
+        <div class="vol1-meta">
+          <div class="meta-row" style="margin-bottom:0.75rem;">
+            <span class="tag tag-warm">Volume 1 · {vol1.className}</span>
+            <span class="tag tag-accent">{vol1.status}</span>
+          </div>
+          <h1>{vol1.title}</h1>
+          <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
+          <p style="color:var(--ink-muted);font-size:0.96rem;">
+            Set in the <strong>{vol1.era}</strong>, Captain Awang’s crossings leave behind the salt-stained charts, harbour ledgers, and cracked sea-flute remembered across Nusantara decades later.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.5rem;">
+            <a
+              href={royalRoad.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Read on {royalRoad.name} ↗
+            </a>
+            <a href="#companions" class="btn btn-secondary">Chapter Companions</a>
+            <a href="/#newsletter" class="btn btn-warm">Get Launch &amp; Kindle Alert</a>
+          </div>
+          <SocialBar
+            entityId="novel:vol-1"
+            entityType="novel"
+            title={`Vol. 1: ${vol1.title}`}
+            shareUrl="/novels/vol-1"
+            inlineComments
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER INDEX -->
+  <section class="section-tight" id="chapters">
+    <div class="container">
+      <span class="eyebrow">Chapter Index</span>
+      <h2 style="margin-bottom:0.65rem;">Chapters Across Nusantara</h2>
+      <p style="color:var(--ink-muted);max-width:64ch;margin-bottom:1.5rem;">
+        Full chapters are read on {royalRoad.name}. Each line below jumps to that chapter’s spoiler-safe companion on this page.
+      </p>
+      <ol class="chapter-index card">
+        {chapters.map((ch) => (
+          <li>
+            <a href={`#ch-${ch.ch}`}>
+              <span class="ch-num">Ch. {ch.ch}</span>
+              <span>{ch.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="placeholder-note">
+        Companions are listed for {chapters.length} of the volume’s chapters so far. The rest will be added as their chapters go live.
+      </p>
+    </div>
+  </section>
+
+  <!-- CHAPTER COMPANIONS -->
+  <section class="section" id="companions">
+    <div class="container">
+      <span class="eyebrow">Voyage Companion · Spoiler-Safe Reading Guide</span>
+      <h2 style="margin-bottom:2rem;">Chapter Companions</h2>
+
+      <div class="companion-grid">
+        {chapters.map((ch) => {
+          const region = getRegion(ch.regionId);
+          const place = getPlace(ch.placeId);
+          return (
+            <article class="card companion-card" id={`ch-${ch.ch}`}>
+              <div class="meta-row" style="margin-bottom:0.6rem;">
+                <span class="tag tag-warm">Ch. {ch.ch}</span>
+                {region && <span>{region.name}</span>}
+              </div>
+              <h3>{ch.title}</h3>
+              <p class="companion-note">{ch.note}</p>
+              <dl class="companion-facts">
+                <div>
+                  <dt>Legend &amp; thread</dt>
+                  <dd>{ch.quest}</dd>
+                </div>
+                {place && (
+                  <div>
+                    <dt>Where</dt>
+                    <dd>{place.name}</dd>
+                  </div>
+                )}
+              </dl>
+              <div class="companion-links">
+                {region && (
+                  <a href={`/atlas/${region.slug}`} class="table-link">See {region.name} on the Atlas →</a>
+                )}
+                {ch.taleSlug && (
+                  <a href={`/tales/${ch.taleSlug}`} class="table-link">Read the companion tale →</a>
+                )}
+                <a href={royalRoad.url} target="_blank" rel="noopener noreferrer" class="table-link-muted">
+                  Read the chapter on {royalRoad.name} ↗
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <CommentSection
+        entityId="novel:vol-1"
+        entityType="novel"
+        title={`Vol. 1: ${vol1.title}`}
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-link {
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .vol1-hero {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding: clamp(1.65rem, 4vw, 2.75rem);
+    align-items: center;
+  }
+
+  .vol1-cover {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    aspect-ratio: 2 / 3;
+  }
+
+  .vol1-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .chapter-index {
+    list-style: none;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.35rem 1.25rem;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+  }
+
+  .chapter-index a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    color: var(--ink);
+  }
+
+  .chapter-index a:hover {
+    color: var(--accent);
+  }
+
+  .ch-num {
+    font-weight: 700;
+    color: var(--accent-warm);
+    white-space: nowrap;
+  }
+
+  .placeholder-note {
+    margin-top: 0.85rem;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--ink-subtle);
+  }
+
+  .companion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+  }
+
+  .companion-card {
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 6rem;
+  }
+
+  .companion-card:target {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .companion-note {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+  }
+
+  .companion-facts {
+    margin: 0.5rem 0 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .companion-facts dt {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .companion-facts dd {
+    margin: 0;
+  }
+
+  .companion-links {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+  }
+
+  .table-link {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .table-link:hover {
+    text-decoration: underline;
+  }
+
+  .table-link-muted {
+    color: var(--ink-subtle);
+  }
+
+  @media (max-width: 900px) {
+    .vol1-hero,
+    .companion-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .vol1-cover {
+      max-width: 240px;
+    }
+  }
+</style>

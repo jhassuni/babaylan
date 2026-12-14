@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialBar from '../../components/social/SocialBar.astro';
 import CommentSection from '../../components/social/CommentSection.astro';
-import { getRegion, getPlace, getDungeon, getPath } from '../../lib/canon';
+import { getRegion, getPlace, getDungeon, getPath, novels } from '../../lib/canon';
 
 export async function getStaticPaths() {
   const allTales = await getCollection('tales');
@@ -20,6 +20,8 @@ const linkedRegions = tale.data.regions.map((id) => getRegion(id)).filter(Boolea
 const linkedPlaces = tale.data.places.map((id) => getPlace(id)).filter(Boolean);
 const linkedDungeons = tale.data.dungeons.map((id) => getDungeon(id)).filter(Boolean);
 const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean);
+const novelChapter = (novels.volumes[0].chapters ?? []).find((ch) => ch.taleSlug === tale.id);
+const novelChapterHref = novelChapter ? `/novels/vol-1#ch-${novelChapter.ch}` : '/novels/vol-1';
 ---
 
 <BaseLayout
@@ -132,7 +134,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
         {tale.data.novelBeat && (
           <div class="canon-novel-tie">
             <span>Connected Volume Chapter:</span>
-            <a href="/novels#vol-1">{tale.data.novelBeat} →</a>
+            <a href={novelChapterHref}>{tale.data.novelBeat} →</a>
           </div>
         )}
       </aside>

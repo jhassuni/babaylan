@@ -179,7 +179,7 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
             <ul class="sidebar-links">
               {regionChapters.map((c) => (
                 <li>
-                  <a href="/novels#vol-1">
+                  <a href={`/novels/vol-1#ch-${c.ch}`}>
                     <strong>Ch. {c.ch} — {c.title}</strong>
                     <span>{c.quest}</span>
                   </a>
