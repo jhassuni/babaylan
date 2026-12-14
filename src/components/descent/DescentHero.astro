@@ -1,9 +1,56 @@
 ---
+const waypoints = [
+  {
+    id: 'wp-beringin',
+    href: '/atlas',
+    label: 'The Great Beringin',
+    tag: '2.5D Nusantara Atlas',
+    note: 'Roots drop straight into the six layers of the Ilalim. Sail all five regions.',
+    x: '73%',
+    y: '25%',
+    align: 'left',
+  },
+  {
+    id: 'wp-sinag',
+    href: '/tales',
+    label: 'Kampung Sinag',
+    tag: 'Quest Chronicles',
+    note: 'Read harbour ledgers and playable quest tales drawn straight from the archipelago.',
+    x: '80%',
+    y: '55%',
+    align: 'left',
+  },
+  {
+    id: 'wp-perahu',
+    href: '/novels',
+    label: 'The Perahu Mooring',
+    tag: 'Vol. 1 — Royal Road & Kindle',
+    note: 'Follow Captain Awang in The Map That Should Not Exist.',
+    x: '68%',
+    y: '74%',
+    align: 'left',
+  },
+  {
+    id: 'wp-magayon',
+    href: '/codex',
+    label: 'Gunung Magayon',
+    tag: 'Six Paths & Codex',
+    note: 'Explore the six status classes, artisanal weapons, and glossed vocabulary.',
+    x: '41%',
+    y: '18%',
+    align: 'right',
+  },
+];
 ---
 
-<section class="descent-wrap" aria-label="Babaylan: Blood and Spirit Introduction">
-  <!-- SURFACE LAYER: Mortal Sight (Sunlit Nusantara) -->
-  <div class="hero-stage" id="hero-stage">
+<section class="descent-wrap" aria-label="Babaylan: Blood and Spirit Interactive Scene">
+  <!-- FULL-BLEED 100VH INTERACTIVE SCENE STAGE (2D NOW -> 3D BLENDER .GLB READY LATER) -->
+  <div
+    class="hero-stage"
+    id="hero-stage"
+    data-scene-mode="2d"
+    data-future-glb="scenes/kampung_sinag_diorama.glb"
+  >
     <div class="hero-art-layer hero-art-surface" id="hero-art-surface">
       <img
         src="/images/hero-surface.jpg"
@@ -20,26 +67,47 @@
     </div>
     <div class="hero-scrim"></div>
 
+    <!-- DIEGETIC INTERACTIVE WORLD WAYPOINTS ON THE ARTWORK -->
+    <div class="hero-waypoints" aria-label="Explore landmarks directly on the scene">
+      {waypoints.map((wp) => (
+        <a
+          href={wp.href}
+          class={`waypoint waypoint-${wp.align}`}
+          style={`left:${wp.x};top:${wp.y};`}
+          data-wp-x={wp.x}
+          data-wp-y={wp.y}
+          aria-label={`${wp.label} — ${wp.tag}`}
+        >
+          <span class="wp-beacon" aria-hidden="true">
+            <span class="wp-ring"></span>
+            <span class="wp-core"></span>
+          </span>
+          <span class="wp-tag-mini">{wp.label}</span>
+          <span class="wp-card">
+            <span class="wp-card-kicker">{wp.tag}</span>
+            <strong>{wp.label}</strong>
+            <span class="wp-card-note">{wp.note}</span>
+            <span class="wp-card-cta">Enter Realm →</span>
+          </span>
+        </a>
+      ))}
+    </div>
+
     <div class="container hero-content">
       <div class="hero-copy">
         <span class="hero-kicker">Babaylan: Blood &amp; Spirit · babaylantales.com</span>
         <h1 class="hero-headline">Nusantara is the world. <em>Babaylan</em> is the sight that wakes it.</h1>
         <p class="hero-sub">
-          Five ancient regions across one living archipelago. Read the Quest Chronicles, sail the interactive 2.5D Atlas, and follow the six-volume novel series bridging Blood and Spirit.
+          Click any landmark across the coast, open the Compass, or lift the veil to step beneath the waterline into the six layers of the Ilalim.
         </p>
         <div class="hero-actions">
-          <a href="/atlas" class="btn btn-primary">Explore the 2.5D Atlas</a>
+          <a href="/atlas" class="btn btn-primary">Sail the 2.5D Atlas</a>
           <a href="/tales" class="btn btn-hero-ghost">Read Quest Tales</a>
           <button type="button" class="btn btn-hero-veil" id="hero-veil-btn">
             <span class="veil-dot" aria-hidden="true"></span>
             <span id="hero-veil-text">Experience Babaylan Sight</span>
           </button>
         </div>
-      </div>
-
-      <div class="hero-scroll-cue" aria-hidden="true">
-        <span>Descend into the Ilalim</span>
-        <span class="scroll-line"></span>
       </div>
     </div>
   </div>
@@ -93,17 +161,17 @@
 
   .hero-stage {
     position: relative;
-    min-height: min(92vh, 840px);
+    min-height: 100svh;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    padding-block: 5rem 4rem;
+    padding-block: 6.5rem 6.2rem;
   }
 
   .hero-art-layer {
     position: absolute;
-    inset: -4%;
-    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 350ms ease-out;
+    inset: -5%;
+    transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms ease-out;
     will-change: transform, opacity;
   }
 
@@ -111,7 +179,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 42%;
+    object-position: center 40%;
   }
 
   .hero-art-spirit {
@@ -119,48 +187,200 @@
   }
 
   :global(:root[data-sight='babaylan']) .hero-art-spirit {
-    opacity: 0.92;
+    opacity: 0.94;
   }
 
   .hero-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(9, 19, 25, 0.22) 0%,
-      rgba(9, 19, 25, 0.48) 54%,
-      rgba(8, 19, 27, 0.96) 96%,
-      #08131b 100%
-    );
+    background:
+      radial-gradient(circle at 22% 76%, rgba(8, 19, 27, 0.72) 0%, rgba(8, 19, 27, 0.12) 55%),
+      linear-gradient(
+        180deg,
+        rgba(8, 19, 27, 0.34) 0%,
+        rgba(8, 19, 27, 0.16) 40%,
+        rgba(8, 19, 27, 0.88) 92%,
+        #08131b 100%
+      );
+    pointer-events: none;
+  }
+
+  /* Interactive Diegetic Landmarks */
+  .hero-waypoints {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .waypoint {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    outline: none;
+    z-index: 4;
+  }
+
+  .waypoint:hover,
+  .waypoint:focus-visible {
+    z-index: 12;
+  }
+
+  .wp-beacon {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .wp-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(246, 212, 146, 0.72);
+    background: rgba(8, 19, 27, 0.42);
+    backdrop-filter: blur(4px);
+    transition: transform 280ms var(--ease-out), border-color 240ms ease;
+  }
+
+  .wp-core {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f3c574;
+    box-shadow: 0 0 12px rgba(243, 197, 116, 0.85);
+    transition: transform 240ms ease, background-color 240ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .wp-core {
+    background: #35c2b6;
+    box-shadow: 0 0 14px rgba(53, 194, 182, 0.9);
+  }
+
+  :global(:root[data-sight='babaylan']) .wp-ring {
+    border-color: rgba(53, 194, 182, 0.78);
+  }
+
+  .waypoint:hover .wp-ring,
+  .waypoint:focus-visible .wp-ring {
+    transform: scale(1.28);
+    border-color: #faf6ee;
+  }
+
+  .wp-tag-mini {
+    font-family: var(--font-ui);
+    font-size: 0.73rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #faf6ee;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(8, 19, 27, 0.66);
+    border: 1px solid rgba(246, 240, 228, 0.24);
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  .wp-card {
+    position: absolute;
+    top: 50%;
+    width: 265px;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    background: rgba(9, 21, 30, 0.92);
+    border: 1px solid rgba(240, 188, 104, 0.35);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease, transform 240ms var(--ease-out);
+  }
+
+  .waypoint-left .wp-card {
+    right: calc(100% + 14px);
+    transform: translateY(-50%) translateX(6px);
+  }
+
+  .waypoint-right .wp-card {
+    left: calc(100% + 14px);
+    transform: translateY(-50%) translateX(-6px);
+  }
+
+  .waypoint:hover .wp-card,
+  .waypoint:focus-visible .wp-card {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .wp-card-kicker {
+    font-family: var(--font-ui);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f0bc68;
+  }
+
+  .wp-card strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: #faf6ee;
+  }
+
+  .wp-card-note {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    line-height: 1.48;
+    color: #c2d1d5;
+  }
+
+  .wp-card-cta {
+    margin-top: 0.35rem;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #35c2b6;
   }
 
   .hero-content {
     position: relative;
     z-index: 3;
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
+    pointer-events: none;
   }
 
   .hero-copy {
-    max-width: 720px;
+    max-width: 510px;
+    pointer-events: auto;
   }
 
   .hero-kicker {
     font-family: var(--font-ui);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: #f0bc68;
     display: block;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
   }
 
   .hero-headline {
     color: #faf6ee;
-    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.55);
-    margin-bottom: 1.25rem;
+    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.6);
+    margin-bottom: 1rem;
+    font-size: clamp(2.15rem, 4vw, 3.45rem);
   }
 
   .hero-headline em {
@@ -169,17 +389,17 @@
   }
 
   .hero-sub {
-    font-size: clamp(1.08rem, 1.55vw, 1.26rem);
-    line-height: 1.66;
+    font-size: clamp(0.98rem, 1.3vw, 1.12rem);
+    line-height: 1.6;
     color: rgba(246, 240, 228, 0.88);
-    max-width: 58ch;
-    margin-bottom: 2rem;
+    max-width: 48ch;
+    margin-bottom: 1.6rem;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
+    gap: 0.75rem;
     align-items: center;
   }
 
@@ -191,19 +411,19 @@
   }
 
   .btn-hero-ghost:hover {
-    background: rgba(246, 240, 228, 0.2);
+    background: rgba(246, 240, 228, 0.22);
     border-color: rgba(246, 240, 228, 0.65);
   }
 
   .btn-hero-veil {
-    background: rgba(8, 19, 27, 0.58);
+    background: rgba(8, 19, 27, 0.62);
     border: 1px solid rgba(240, 188, 104, 0.45);
     color: #f7d9a0;
     backdrop-filter: blur(8px);
   }
 
   .btn-hero-veil:hover {
-    background: rgba(8, 19, 27, 0.8);
+    background: rgba(8, 19, 27, 0.82);
     border-color: #f0bc68;
   }
 
@@ -216,23 +436,6 @@
 
   :global(:root[data-sight='babaylan']) .veil-dot {
     background: #35c2b6;
-  }
-
-  .hero-scroll-cue {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(246, 240, 228, 0.68);
-  }
-
-  .scroll-line {
-    width: 56px;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(240, 188, 104, 0.8), transparent);
   }
 
   /* Ilalim Descent Section */
@@ -345,12 +548,18 @@
     color: #bdccd0;
   }
 
-  @media (max-width: 720px) {
-    .hero-stage {
-      min-height: 82vh;
-      padding-block: 4rem 3rem;
+  @media (max-width: 960px) {
+    .hero-waypoints {
+      display: none;
     }
 
+    .hero-stage {
+      min-height: 92svh;
+      padding-block: 6rem 5.8rem;
+    }
+  }
+
+  @media (max-width: 720px) {
     .manifesto-pillars {
       grid-template-columns: 1fr;
       gap: 1.15rem;
@@ -401,13 +610,14 @@
 
       if (surface && spirit) {
         stage.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
           const rect = stage.getBoundingClientRect();
           const nx = (e.clientX - rect.left) / rect.width - 0.5;
           const ny = (e.clientY - rect.top) / rect.height - 0.5;
-          const tx = -nx * 16;
-          const ty = -ny * 10;
-          surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.04)`;
-          spirit.style.transform = `translate3d(${tx * 1.35}px, ${ty * 1.35}px, 0) scale(1.06)`;
+          const tx = -nx * 18;
+          const ty = -ny * 12;
+          surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.05)`;
+          spirit.style.transform = `translate3d(${tx * 1.3}px, ${ty * 1.3}px, 0) scale(1.06)`;
         });
         stage.addEventListener('pointerleave', function () {
           surface.style.transform = 'translate3d(0, 0, 0) scale(1.02)';

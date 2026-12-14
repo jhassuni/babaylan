@@ -1,17 +1,20 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import WayfinderNav from '../components/nav/WayfinderNav.astro';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
   activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex' | 'game';
+  fullBleedHero?: boolean;
 }
 
 const {
   title,
   description = 'Babaylan: Blood & Spirit — Explore the interactive Atlas of Nusantara, Quest Chronicles, and the Six-Volume Novel Hub.',
   activeNav = 'home',
+  fullBleedHero = false,
 } = Astro.props;
 
 const fullTitle = title === 'Babaylan Tales'
@@ -52,50 +55,9 @@ const fullTitle = title === 'Babaylan Tales'
     </script>
   </head>
   <body>
-    <header class="site-header">
-      <div class="container nav-inner">
-        <a href="/" class="brand-mark" aria-label="Babaylan Tales Home">
-          <span class="brand-title">Babaylan</span>
-          <span class="brand-sub">Blood &amp; Spirit · Nusantara</span>
-        </a>
+    <WayfinderNav activeNav={activeNav} overHero={fullBleedHero} />
 
-        <nav aria-label="Primary">
-          <ul id="primary-nav-list" class="nav-links">
-            <li><a href="/" aria-current={activeNav === 'home' ? 'page' : undefined}>Home</a></li>
-            <li><a href="/atlas" aria-current={activeNav === 'atlas' ? 'page' : undefined}>Atlas</a></li>
-            <li><a href="/tales" aria-current={activeNav === 'tales' ? 'page' : undefined}>Quest Tales</a></li>
-            <li><a href="/novels" aria-current={activeNav === 'novels' ? 'page' : undefined}>Novels</a></li>
-            <li><a href="/codex" aria-current={activeNav === 'codex' ? 'page' : undefined}>Codex</a></li>
-            <li><a href="/game" aria-current={activeNav === 'game' ? 'page' : undefined}>The Game</a></li>
-          </ul>
-        </nav>
-
-        <div style="display:flex;align-items:center;gap:0.65rem;">
-          <button
-            id="global-veil-toggle"
-            type="button"
-            class="veil-toggle"
-            aria-pressed="false"
-            title="Switch between Mortal Sight (Blood) and Babaylan Sight (Spirit)"
-          >
-            <span class="veil-indicator" aria-hidden="true"></span>
-            <span id="veil-toggle-label">Lift the Veil</span>
-          </button>
-
-          <button
-            id="mobile-menu-btn"
-            type="button"
-            class="nav-menu-btn"
-            aria-expanded="false"
-            aria-controls="primary-nav-list"
-          >
-            Menu
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main>
+    <main class={fullBleedHero ? 'main-fullbleed' : 'main-interior'}>
       <slot />
     </main>
 
@@ -167,11 +129,8 @@ const fullTitle = title === 'Babaylan Tales'
           syncToggle();
         };
 
-        function initHeader() {
+        function initVeilControl() {
           const btn = document.getElementById('global-veil-toggle');
-          const menuBtn = document.getElementById('mobile-menu-btn');
-          const navList = document.getElementById('primary-nav-list');
-
           if (btn && !btn.dataset.bound) {
             btn.dataset.bound = '1';
             btn.addEventListener('click', function () {
@@ -179,23 +138,14 @@ const fullTitle = title === 'Babaylan Tales'
               window.setBabaylanSight(current === 'babaylan' ? 'mortal' : 'babaylan');
             });
           }
-
-          if (menuBtn && navList && !menuBtn.dataset.bound) {
-            menuBtn.dataset.bound = '1';
-            menuBtn.addEventListener('click', function () {
-              const open = navList.classList.toggle('is-open');
-              menuBtn.setAttribute('aria-expanded', String(open));
-            });
-          }
-
           syncToggle();
         }
 
         if (!window.__babaylanHeaderBound) {
           window.__babaylanHeaderBound = true;
-          document.addEventListener('astro:page-load', initHeader);
+          document.addEventListener('astro:page-load', initVeilControl);
         }
-        initHeader();
+        initVeilControl();
       })();
     </script>
   </body>

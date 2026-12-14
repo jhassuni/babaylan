@@ -531,11 +531,15 @@ p {
   color: var(--ink-subtle);
 }
 
+.main-interior {
+  padding-top: 4.5rem;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--hairline);
   background: var(--bg-elevated);
-  padding-block: 3.5rem 2.5rem;
+  padding-block: 3.5rem 6.5rem;
   transition: background-color 420ms var(--ease-out);
 }
 
