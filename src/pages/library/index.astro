@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialBar from '../../components/social/SocialBar.astro';
 import {
@@ -13,462 +12,459 @@ import {
   getRegion,
 } from '../../lib/canon';
 
-const allTales = await getCollection('tales');
-
-interface LibraryEntry {
+interface WorldEntry {
   id: string;
-  category: 'person' | 'place' | 'dungeon' | 'spirit' | 'event' | 'tale' | 'item';
+  _table: string;
+  slug: string;
+  category: string;
+  categorySlug: string;
   categoryLabel: string;
   title: string;
+  subtitle: string;
   meta: string;
+  regionId: string;
   regionName: string;
   regionSlug: string;
   summary: string;
-  note?: string;
+  note: string;
   veilOnly: boolean;
-  href?: string;
-  hrefLabel?: string;
-  order: number;
+  tags: string[];
+  linkedEntries: { id: string; type: string; title: string; href: string }[];
+  coverUrl: string;
+  href: string;
+  hrefLabel: string;
 }
 
-let order = 0;
+const defaultLinks: Record<string, { id: string; type: string; title: string; href: string }[]> = {
+  'person:captain-awang': [
+    { id: 'item:cracked-sea-flute', type: 'item', title: 'Awang’s Cracked Sea-Flute', href: '#item:cracked-sea-flute' },
+    { id: 'tale:song-on-the-cracked-flute', type: 'tale', title: 'Tale: The Song on the Cracked Flute', href: '/tales/song-on-the-cracked-flute' },
+  ],
+  'person:drumkeeper-sula': [
+    { id: 'place:kampung-sinag', type: 'place', title: 'Kampung Sinag', href: '#place:kampung-sinag' },
+    { id: 'tale:first-drum-of-sinag', type: 'tale', title: 'Tale: The First Drum of Sinag', href: '/tales/first-drum-of-sinag' },
+  ],
+  'place:kampung-sinag': [
+    { id: 'dungeon:d1-ugat', type: 'dungeon', title: 'Ugat — The First Root', href: '#dungeon:d1-ugat' },
+    { id: 'tale:first-drum-of-sinag', type: 'tale', title: 'Tale: The First Drum of Sinag', href: '/tales/first-drum-of-sinag' },
+  ],
+  'place:pantai-hitam': [
+    { id: 'tale:no-green-on-pantai-hitam', type: 'tale', title: 'Tale: No Green on Pantai Hitam', href: '/tales/no-green-on-pantai-hitam' },
+  ],
+  'dungeon:d1-ugat': [
+    { id: 'place:kampung-sinag', type: 'place', title: 'Kampung Sinag', href: '#place:kampung-sinag' },
+    { id: 'tale:first-drum-of-sinag', type: 'tale', title: 'Tale: The First Drum of Sinag', href: '/tales/first-drum-of-sinag' },
+  ],
+  'item:cracked-sea-flute': [
+    { id: 'tale:song-on-the-cracked-flute', type: 'tale', title: 'Tale: The Song on the Cracked Flute', href: '/tales/song-on-the-cracked-flute' },
+  ],
+};
 
-const entries: LibraryEntry[] = [
-  ...allTales.map((t) => {
-    const primaryRegion = getRegion(t.data.regions[0]);
+const entries: WorldEntry[] = [
+  ...people.map((person) => {
+    const reg = getRegion(person.regionId);
     return {
-      id: `tale:${t.id}`,
-      category: 'tale' as const,
-      categoryLabel: 'Chronicles',
-      title: t.data.title,
-      meta: `${t.data.eraLabel} · ${t.data.readingMinutes} min read`,
-      regionName: primaryRegion?.name ?? 'Nusantara',
-      regionSlug: primaryRegion?.slug ?? 'all',
-      summary: t.data.excerpt,
-      note: t.data.novelBeat ? `Echoes ${t.data.novelBeat}` : undefined,
-      veilOnly: false,
-      href: `/tales/${t.id}`,
-      hrefLabel: 'Read Chronicle →',
-      order: order++,
-    };
-  }),
-  ...people.map((pe) => {
-    const region = getRegion(pe.regionId);
-    return {
-      id: pe.id,
-      category: 'person' as const,
-      categoryLabel: 'People',
-      title: pe.name,
-      meta: `${pe.epithet} · ${pe.pathName}`,
-      regionName: pe.regionName,
-      regionSlug: region?.slug ?? 'all',
-      summary: pe.summary,
-      note: pe.loreNote,
-      veilOnly: Boolean(pe.veilOnly),
-      href: region ? `/atlas/${region.slug}` : '/codex',
-      hrefLabel: 'Homeland Shore →',
-      order: order++,
+      id: person.id,
+      _table: 'people',
+      slug: person.slug,
+      category: 'person',
+      categorySlug: 'people',
+      categoryLabel: 'Figure',
+      title: person.name,
+      subtitle: person.epithet || person.pathName || 'Notable Figure',
+      meta: `${person.pathName || 'Archipelago'} · ${person.era || 'Nusantara'}`,
+      regionId: person.regionId,
+      regionName: person.regionName || reg?.name || 'Nusantara',
+      regionSlug: reg?.slug || 'maharlika',
+      summary: person.summary,
+      note: person.loreNote || '',
+      veilOnly: Boolean(person.veilOnly),
+      tags: ['Figure', person.regionName || reg?.name || 'Nusantara'].filter(Boolean),
+      linkedEntries: defaultLinks[person.id] || [],
+      coverUrl: '',
+      href: reg ? `/atlas/${reg.slug}` : '/atlas',
+      hrefLabel: `Visit ${reg?.name ?? 'Atlas'}`,
     };
   }),
   ...places.map((p) => {
-    const region = getRegion(p.regionId);
-    const kindLabel = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
+    const reg = getRegion(p.regionId);
     return {
       id: p.id,
-      category: 'place' as const,
-      categoryLabel: 'Places',
+      _table: 'places',
+      slug: p.slug,
+      category: 'place',
+      categorySlug: 'places',
+      categoryLabel: p.kind.replace(/-/g, ' '),
       title: p.name,
-      meta: kindLabel,
-      regionName: region?.name ?? 'Nusantara',
-      regionSlug: region?.slug ?? 'all',
+      subtitle: reg ? reg.name : 'Nusantara',
+      meta: reg ? `${reg.name} · ${p.kind}` : p.kind,
+      regionId: p.regionId,
+      regionName: reg?.name ?? 'Nusantara',
+      regionSlug: reg?.slug ?? 'maharlika',
       summary: p.summary,
-      note: p.folkloreNote,
+      note: p.folkloreNote || '',
       veilOnly: Boolean(p.veilOnly),
-      href: region ? `/atlas/${region.slug}` : '/atlas',
-      hrefLabel: 'Region Dossier →',
-      order: order++,
+      tags: ['Place', p.kind].filter(Boolean),
+      linkedEntries: defaultLinks[p.id] || [],
+      coverUrl: '',
+      href: reg ? `/atlas/${reg.slug}` : '/atlas',
+      hrefLabel: `Explore ${reg?.name ?? 'Region'}`,
     };
   }),
   ...dungeons.map((d) => {
-    const region = getRegion(d.regionId);
+    const reg = getRegion(d.regionId);
     return {
       id: d.id,
-      category: 'dungeon' as const,
-      categoryLabel: 'Sanctuaries',
+      _table: 'dungeons',
+      slug: d.slug,
+      category: 'dungeon',
+      categorySlug: 'dungeons',
+      categoryLabel: `Sanctuary ${d.code || ''}`.trim(),
       title: d.name,
-      meta: `Threshold ${d.code} · Ilalim: ${d.ilalimLayer}`,
-      regionName: region?.name ?? 'Nusantara',
-      regionSlug: region?.slug ?? 'all',
+      subtitle: `${d.ilalimLayer || 'Ilalim'} Layer · ${reg?.name ?? ''}`,
+      meta: `Threshold · ${d.ilalimLayer || 'Veiled Layer'}`,
+      regionId: d.regionId,
+      regionName: reg?.name ?? 'Nusantara',
+      regionSlug: reg?.slug ?? 'maharlika',
       summary: d.summary,
-      note: d.novelEra,
-      veilOnly: Boolean(d.veilOnly),
-      href: region ? `/atlas/${region.slug}` : '/atlas',
-      hrefLabel: 'Locate in Atlas →',
-      order: order++,
+      note: d.gameEra || '',
+      veilOnly: true,
+      tags: ['Sanctuary', d.ilalimLayer || 'Ilalim'].filter(Boolean),
+      linkedEntries: defaultLinks[d.id] || [],
+      coverUrl: '',
+      href: reg ? `/atlas/${reg.slug}` : '/atlas',
+      hrefLabel: `Locate in ${reg?.name ?? 'Atlas'}`,
     };
   }),
   ...spirits.map((s) => ({
     id: s.id,
-    category: 'spirit' as const,
-    categoryLabel: 'Spirits & Beasts',
+    _table: 'monsters',
+    slug: s.id.replace('spirit:', ''),
+    category: 'spirit',
+    categorySlug: 'monsters',
+    categoryLabel: 'Spirit & Entity',
     title: s.name,
-    meta: `${s.epithet} · ${s.pronunciation}`,
+    subtitle: `${s.epithet} · [${s.pronunciation}]`,
+    meta: s.region,
+    regionId: `region:${s.regionSlug}`,
     regionName: s.region,
     regionSlug: s.regionSlug,
     summary: s.mortalRumor,
     note: s.spiritEtiquette,
     veilOnly: true,
-    href: '/codex#spirits',
-    hrefLabel: 'View in Codex →',
-    order: order++,
+    tags: ['Spirit', s.region].filter(Boolean),
+    linkedEntries: defaultLinks[s.id] || [],
+    coverUrl: '',
+    href: `/codex#spirits`,
+    hrefLabel: 'Open in Codex',
   })),
-  ...events.map((ev) => {
-    const region = getRegion(ev.regionId);
+  ...events.map((e) => {
+    const reg = getRegion(e.regionId);
     return {
-      id: ev.id,
-      category: 'event' as const,
-      categoryLabel: 'Events',
-      title: ev.name,
-      meta: `${ev.kind} · ${ev.season}`,
-      regionName: ev.regionName,
-      regionSlug: region?.slug ?? 'all',
-      summary: ev.summary,
-      note: ev.loreNote,
-      veilOnly: Boolean(ev.veilOnly),
-      href: region ? `/atlas/${region.slug}` : '/atlas',
-      hrefLabel: 'Explore Coast →',
-      order: order++,
+      id: e.id,
+      _table: 'events',
+      slug: e.slug,
+      category: 'event',
+      categorySlug: 'events',
+      categoryLabel: e.kind,
+      title: e.name,
+      subtitle: `${e.season} · ${e.regionName}`,
+      meta: `${e.kind} · ${e.season}`,
+      regionId: e.regionId,
+      regionName: e.regionName,
+      regionSlug: reg?.slug ?? 'maharlika',
+      summary: e.summary,
+      note: e.loreNote,
+      veilOnly: Boolean(e.veilOnly),
+      tags: ['Event', e.season].filter(Boolean),
+      linkedEntries: defaultLinks[e.id] || [],
+      coverUrl: '',
+      href: reg ? `/atlas/${reg.slug}` : '/atlas',
+      hrefLabel: `Inspect ${e.regionName}`,
     };
   }),
   ...items.map((it) => {
-    const region = getRegion(it.regionId);
+    const reg = getRegion(it.regionId);
     return {
       id: it.id,
-      category: 'item' as const,
-      categoryLabel: 'Relics & Items',
+      _table: 'items',
+      slug: it.slug,
+      category: 'item',
+      categorySlug: 'items',
+      categoryLabel: it.kind,
       title: it.name,
-      meta: `${it.kind} · ${it.pathName}`,
+      subtitle: `${it.pathName} · ${it.regionName}`,
+      meta: it.kind,
+      regionId: it.regionId,
       regionName: it.regionName,
-      regionSlug: region?.slug ?? 'all',
+      regionSlug: reg?.slug ?? 'maharlika',
       summary: it.summary,
       note: it.loreNote,
       veilOnly: Boolean(it.veilOnly),
-      href: region ? `/atlas/${region.slug}` : '/codex',
-      hrefLabel: 'Origin Shore →',
-      order: order++,
+      tags: ['Relic', it.kind].filter(Boolean),
+      linkedEntries: defaultLinks[it.id] || [],
+      coverUrl: '',
+      href: '/codex',
+      hrefLabel: 'View Tradition',
     };
   }),
 ];
 
-const categories = [
-  { id: 'all', label: 'All Archive', count: entries.length },
-  { id: 'person', label: 'People', count: people.length },
-  { id: 'place', label: 'Places', count: places.length },
-  { id: 'dungeon', label: 'Sanctuaries', count: dungeons.length },
-  { id: 'spirit', label: 'Spirits & Beasts', count: spirits.length },
-  { id: 'event', label: 'Events', count: events.length },
-  { id: 'tale', label: 'Chronicles', count: allTales.length },
-  { id: 'item', label: 'Relics & Items', count: items.length },
-];
+const initialCounts = {
+  all: entries.length,
+  person: people.length,
+  place: places.length,
+  dungeon: dungeons.length,
+  spirit: spirits.length,
+  event: events.length,
+  item: items.length,
+};
+
+const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout
-  title="Nusantara Library"
-  description="The living archive of Nusantara: search, react, and discuss People, Places, Sanctuaries, Spirits & Beasts, Events, Chronicles, and Relics."
+  title="The World of Nusantara"
+  description="Compendium of people, places, veiled sanctuaries, spirits, events, and relics across the Nusantara archipelago."
   activeNav="library"
 >
-  <section class="lib-hero">
+  <header class="page-head">
     <div class="container">
-      <div class="lib-hero-panel">
-        <div class="lib-hero-copy">
-          <div class="lib-badge-row">
-            <span class="lib-pill-live">
-              <span class="live-dot" aria-hidden="true"></span>
-              Living Nusantara Archive
-            </span>
-            <span class="lib-pill-count" id="lib-total-badge">{entries.length} Catalogued Entries · 7 Collections</span>
-          </div>
-          <h1>The Nusantara Library</h1>
-          <p class="lead lib-lead">
-            Every figure, harbour, hidden Ilalim sanctuary, spirit, coastal omen, chronicle, and named relic gathered into one living ledger. Heart your favorites, share entries, or join the reader ledger to leave theories and notes on any record.
-          </p>
-        </div>
+      <span class="eyebrow">World Compendium · People · Places · Sanctuaries · Spirits · Events · Relics</span>
+      <h1 id="lib-page-title">The World of Nusantara</h1>
+      <p class="lead" id="lib-page-subtitle" style="max-width:66ch;margin-top:0.8rem;">
+        Every figure, harbour, veiled threshold, spirit, omen, and relic shaping the archipelago — each entry cross-linked to the tales and regions where it appears.
+      </p>
 
-        <div class="lib-hero-actions">
-          <button type="button" class="btn btn-primary" data-trigger-auth="register">
-            Register to Comment
-          </button>
-          <a href="/atlas" class="btn btn-secondary">Open Dual-Sight Atlas →</a>
-        </div>
+      <!-- CATEGORY TABS (RECONCILED WITH D1 TAXONOMIES) -->
+      <div class="lib-tabs" id="lib-tabs" role="tablist" aria-label="World categories">
+        <button type="button" class="lib-tab is-active" data-cat="all">
+          All Entries <span class="tab-count">{initialCounts.all}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="person">
+          People <span class="tab-count">{initialCounts.person}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="place">
+          Places <span class="tab-count">{initialCounts.place}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="dungeon">
+          Sanctuaries <span class="tab-count">{initialCounts.dungeon}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="spirit">
+          Spirits &amp; Beasts <span class="tab-count">{initialCounts.spirit}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="event">
+          Events &amp; Omens <span class="tab-count">{initialCounts.event}</span>
+        </button>
+        <button type="button" class="lib-tab" data-cat="item">
+          Relics &amp; Items <span class="tab-count">{initialCounts.item}</span>
+        </button>
       </div>
-    </div>
-  </section>
 
-  <!-- STICKY MODERN FILTER & COMMAND DECK -->
-  <section class="lib-controls-section">
-    <div class="container">
-      <div class="lib-deck card">
-        <div class="lib-tabs" role="tablist" aria-label="Filter library by collection">
-          {categories.map((cat, idx) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              class={`lib-tab ${idx === 0 ? 'is-active' : ''}`}
-              data-lib-cat={cat.id}
-            >
-              <span>{cat.label}</span>
-              <span class="lib-tab-count">{cat.count}</span>
-            </button>
+      <!-- SEARCH + FILTER CONTROLS -->
+      <div class="lib-controls">
+        <label class="lib-search-wrap">
+          <span class="visually-hidden">Search the World of Nusantara</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="lib-search"
+            placeholder="Search people, places, spirits, relics, tags…"
+            autocomplete="off"
+          />
+        </label>
+
+        <select id="lib-region" class="lib-select" aria-label="Filter by sea or region">
+          <option value="all">All Seas &amp; Regions</option>
+          {regions.map((r) => (
+            <option value={r.id}>{r.name}</option>
           ))}
-        </div>
+        </select>
 
-        <div class="lib-toolbar">
-          <div class="lib-search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <label for="lib-search" class="sr-only">Search the Nusantara Library</label>
-            <input
-              id="lib-search"
-              type="search"
-              placeholder="Search places, sanctuaries, spirits, events, relics..."
-              autocomplete="off"
-            />
-          </div>
+        <select id="lib-tag" class="lib-select" aria-label="Filter by tag">
+          <option value="all">All Tags</option>
+          {initialTags.map((t) => (
+            <option value={t.toLowerCase()}>{t}</option>
+          ))}
+        </select>
 
-          <div class="lib-selects">
-            <label class="sr-only" for="lib-region">Filter by region</label>
-            <select id="lib-region" aria-label="Filter by region">
-              <option value="all">All Regions</option>
-              {regions.map((r) => (
-                <option value={r.slug}>{r.name}</option>
-              ))}
-            </select>
+        <select id="lib-sight" class="lib-select" aria-label="Filter by sight layer">
+          <option value="all">Both Layers (Surface &amp; Veil)</option>
+          <option value="surface">Surface Reality Only</option>
+          <option value="veil">Veil / Ilalim Only</option>
+        </select>
 
-            <label class="sr-only" for="lib-sight">Filter by sight</label>
-            <select id="lib-sight" aria-label="Filter by sight layer">
-              <option value="all">Blood &amp; Spirit</option>
-              <option value="blood">Sunlit (Blood)</option>
-              <option value="spirit">Veiled (Spirit)</option>
-            </select>
-
-            <label class="sr-only" for="lib-sort">Sort entries</label>
-            <select id="lib-sort" aria-label="Sort library entries">
-              <option value="featured">Sort: Featured</option>
-              <option value="loved">Sort: Most Loved</option>
-              <option value="discussed">Sort: Most Discussed</option>
-              <option value="az">Sort: A–Z</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="lib-status-bar">
-          <span id="lib-result-count">Showing {entries.length} of {entries.length} archive entries</span>
-          <button type="button" class="lib-reset-btn" id="lib-reset-btn" hidden>Reset filters</button>
-        </div>
+        <select id="lib-sort" class="lib-select" aria-label="Sort entries">
+          <option value="order">Curated Order</option>
+          <option value="title">Title A–Z</option>
+          <option value="loved">Most Loved</option>
+        </select>
       </div>
-    </div>
-  </section>
 
-  <!-- MODERN ARCHIVE GRID -->
-  <section class="lib-grid-section">
+      <p class="lib-result-meta" id="lib-result-meta">
+        Showing <strong>{entries.length}</strong> catalogued world entries
+      </p>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:1.75rem;">
     <div class="container">
       <div class="lib-grid" id="lib-grid">
-        {entries.map((entry) => (
+        {entries.map((entry, idx) => (
           <article
-            class={`card lib-card lib-cat-${entry.category}`}
-            id={`card-${entry.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
-            data-lib-card
-            data-entry-id={entry.id}
-            data-entry-title={entry.title}
+            id={entry.id}
+            class={`card lib-card ${entry.veilOnly ? 'is-veil' : ''}`}
+            data-entry-card
+            data-entity-id={entry.id}
             data-cat={entry.category}
-            data-region={entry.regionSlug}
-            data-veil={entry.veilOnly ? 'spirit' : 'blood'}
-            data-order={entry.order}
-            data-search={`${entry.title} ${entry.categoryLabel} ${entry.meta} ${entry.regionName} ${entry.summary} ${entry.note ?? ''}`.toLowerCase()}
+            data-cat-slug={entry.categorySlug}
+            data-region={entry.regionId}
+            data-veil={entry.veilOnly ? '1' : '0'}
+            data-order={String(idx)}
+            data-title={entry.title.toLowerCase()}
+            data-tags={entry.tags.map((t) => t.toLowerCase()).join('|')}
+            data-search={`${entry.title} ${entry.subtitle} ${entry.summary} ${entry.note} ${entry.regionName} ${entry.categoryLabel} ${entry.tags.join(' ')}`.toLowerCase()}
           >
-            <div class="lib-card-media" data-media-slot hidden></div>
+            <div class="lib-cover" hidden={!entry.coverUrl}>
+              <img src={entry.coverUrl || undefined} alt={entry.title} loading="lazy" />
+            </div>
+
             <div class="lib-card-top">
-              <div class="lib-card-badges">
-                <span class={`lib-cat-pill cat-${entry.category}`}>{entry.categoryLabel}</span>
-                <span class="lib-region-pill">{entry.regionName}</span>
-                {entry.veilOnly && <span class="lib-veil-pill">Veiled</span>}
+              <div class="lib-badges">
+                <span class={`tag ${entry.veilOnly ? 'tag-accent' : 'tag-warm'}`}>
+                  {entry.categoryLabel}
+                </span>
+                <span class="tag">{entry.regionName}</span>
+                {entry.veilOnly && <span class="tag lib-veil-pill">Veil</span>}
               </div>
-              <span class="lib-card-meta">{entry.meta}</span>
+              <span class="lib-meta-note">{entry.meta}</span>
             </div>
 
-            <div class="lib-card-body">
-              <h2>
-                {entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}
-              </h2>
-              <p class="lib-card-summary">{entry.summary}</p>
-              {entry.note && <p class="lib-card-note">{entry.note}</p>}
+            <h2 class="lib-title">{entry.title}</h2>
+            <p class="lib-subtitle">{entry.subtitle}</p>
+            <p class="lib-summary">{entry.summary}</p>
+            {entry.note && <p class="lib-note">{entry.note}</p>}
+
+            {entry.tags.length > 0 && (
+              <div class="lib-tags-row">
+                {entry.tags.map((t) => (
+                  <button type="button" class="lib-tag-pill" data-tag-click={t.toLowerCase()}>
+                    #{t}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {entry.linkedEntries.length > 0 && (
+              <div class="lib-links-row">
+                <span class="lib-links-label">Cross-linked:</span>
+                {entry.linkedEntries.map((lnk) => (
+                  <a href={lnk.href} class="lib-link-chip">
+                    {lnk.title} →
+                  </a>
+                ))}
+              </div>
+            )}
+
+            <div class="lib-card-actions">
+              <a href={entry.href} class="lib-go-link">
+                {entry.hrefLabel} →
+              </a>
             </div>
 
-            <div class="lib-card-footer">
-              {entry.href && (
-                <a href={entry.href} class="lib-card-link">
-                  {entry.hrefLabel ?? 'Inspect →'}
-                </a>
-              )}
-              <SocialBar
-                entityId={entry.id}
-                entityType={entry.category}
-                title={entry.title}
-                shareUrl={`/library#entry=${encodeURIComponent(entry.id)}`}
-                compact
-              />
-            </div>
+            <SocialBar
+              entityId={entry.id}
+              entityType={entry.category}
+              title={entry.title}
+              shareUrl={`/library#${encodeURIComponent(entry.id)}`}
+              compact
+            />
           </article>
         ))}
       </div>
 
-      <div class="lib-empty card" id="lib-empty" hidden>
-        <h3>No matching archive records</h3>
-        <p>Try clearing a filter or searching another island, sanctuary, or spirit across Nusantara.</p>
-        <button type="button" class="btn btn-secondary" id="lib-empty-reset">Show All Entries</button>
+      <div class="card lib-empty" id="lib-empty" hidden>
+        <h3>No matching entries in Nusantara</h3>
+        <p style="color:var(--ink-muted);margin-top:0.4rem;">
+          Adjust your category tab, region filter, tag, or search terms to bring hidden lore back into view.
+        </p>
+        <button type="button" class="btn btn-secondary" id="lib-reset-btn" style="margin-top:1rem;">
+          Reset Filters
+        </button>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .lib-hero {
-    padding-top: clamp(1.2rem, 3vw, 2.2rem);
+  .page-head {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
     padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
   }
+</style>
 
-  .lib-hero-panel {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.75rem;
-    padding: clamp(1.65rem, 3.6vw, 2.75rem);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 92% 14%, rgba(214, 152, 56, 0.16), transparent 42%),
-      radial-gradient(circle at 12% 88%, rgba(15, 118, 122, 0.14), transparent 46%),
-      var(--bg-card);
-    border: 1px solid var(--hairline-strong);
-    box-shadow: var(--shadow-md);
-  }
-
-  .lib-hero-copy {
-    max-width: 66ch;
-  }
-
-  .lib-badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: 0.9rem;
-  }
-
-  .lib-pill-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.28rem 0.72rem;
-    border-radius: 999px;
-    background: rgba(15, 118, 122, 0.13);
-    border: 1px solid rgba(53, 194, 182, 0.36);
-    color: var(--accent);
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 10px currentColor;
-  }
-
-  .lib-pill-count {
-    font-family: var(--font-ui);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--ink-subtle);
-  }
-
-  .lib-lead {
-    margin-top: 0.75rem;
-    margin-bottom: 0;
-    font-size: 1.04rem;
-  }
-
-  .lib-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-  }
-
-  /* Command Deck */
-  .lib-controls-section {
-    padding-bottom: 1.35rem;
-  }
-
-  .lib-deck {
-    padding: 1.15rem 1.25rem;
-    display: grid;
-    gap: 1rem;
+<style is:global>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .lib-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
   }
 
   .lib-tab {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.46rem 0.88rem;
+    padding: 0.48rem 0.9rem;
     border-radius: 999px;
     border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
+    background: var(--bg-card);
     color: var(--ink-muted);
     font-family: var(--font-ui);
     font-size: 0.78rem;
     font-weight: 600;
-    transition: all 180ms ease;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
   }
 
   .lib-tab:hover {
-    border-color: var(--accent-warm);
     color: var(--ink);
+    border-color: var(--accent);
   }
 
   .lib-tab.is-active {
     background: var(--accent);
-    border-color: var(--accent);
-    color: #fbf7ee;
+    color: var(--bg-deep);
+    border-color: transparent;
   }
 
-  :global(:root[data-sight='babaylan']) .lib-tab.is-active {
-    color: #06131a;
-  }
-
-  .lib-tab-count {
-    font-size: 0.68rem;
-    opacity: 0.78;
+  .tab-count {
+    font-size: 0.7rem;
+    opacity: 0.8;
     font-variant-numeric: tabular-nums;
   }
 
-  .lib-toolbar {
+  .lib-controls {
     display: grid;
-    grid-template-columns: 1.3fr auto;
-    gap: 0.75rem;
-    align-items: center;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(145px, 0.85fr));
+    gap: 0.65rem;
+    margin-top: 1rem;
   }
 
   .lib-search-wrap {
@@ -479,283 +475,224 @@ const categories = [
 
   .lib-search-wrap svg {
     position: absolute;
-    left: 0.9rem;
+    left: 0.85rem;
     color: var(--ink-subtle);
     pointer-events: none;
   }
 
-  .lib-search-wrap input {
+  .lib-search-wrap input,
+  .lib-select {
     width: 100%;
-    padding: 0.68rem 0.95rem 0.68rem 2.45rem;
+    padding: 0.58rem 0.85rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--hairline-strong);
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-family: var(--font-ui);
-    font-size: 0.88rem;
-  }
-
-  .lib-search-wrap input:focus,
-  .lib-selects select:focus {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
-
-  .lib-selects {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-
-  .lib-selects select {
-    padding: 0.66rem 0.85rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-surface);
+    background-color: var(--bg-surface, var(--bg-card));
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 0.82rem;
-    font-weight: 500;
   }
 
-  .lib-status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
+  .lib-search-wrap input {
+    padding-left: 2.35rem;
+  }
+
+  .lib-result-meta {
+    margin: 0.9rem 0 0;
     font-family: var(--font-ui);
     font-size: 0.78rem;
     color: var(--ink-subtle);
-    padding-top: 0.65rem;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .lib-reset-btn {
-    background: transparent;
-    border: none;
-    color: var(--accent);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-
-  .lib-reset-btn:hover {
-    text-decoration: underline;
-  }
-
-  /* Grid & Cards */
-  .lib-grid-section {
-    padding-bottom: clamp(4rem, 8vw, 6.5rem);
   }
 
   .lib-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
     gap: 1.25rem;
+    align-items: start;
   }
 
   .lib-card {
-    position: relative;
-    padding: 1.35rem 1.4rem 1.2rem;
+    padding: 1.45rem;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    transition: transform 240ms var(--ease-out), border-color 240ms ease, box-shadow 240ms ease;
-  }
-
-  .lib-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--accent-warm);
-    opacity: 0.82;
-  }
-
-  .lib-cat-dungeon::before,
-  .lib-cat-spirit::before {
-    background: var(--accent);
-  }
-
-  .lib-cat-tale::before {
-    background: #c86d44;
-  }
-
-  .lib-cat-event::before {
-    background: #d89b3c;
+    transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
   }
 
   .lib-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent-warm);
-    box-shadow: var(--shadow-md);
-  }
-
-  .lib-card.is-highlighted {
+    transform: translateY(-2px);
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent), var(--shadow-lg);
+    box-shadow: var(--shadow-card);
   }
 
-  .lib-card-media {
-    margin: -1.35rem -1.4rem 1rem;
+  .lib-cover {
+    margin: -1.45rem -1.45rem 1rem;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: #0d1d27;
     border-bottom: 1px solid var(--hairline);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 
-  .lib-card-media[hidden] {
-    display: none;
-  }
-
-  .lib-card-media :global(img) {
+  .lib-cover img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 420ms var(--ease-out);
-  }
-
-  .lib-card:hover .lib-card-media :global(img) {
-    transform: scale(1.03);
   }
 
   .lib-card-top {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 0.45rem;
     margin-bottom: 0.75rem;
   }
 
-  .lib-card-badges {
+  .lib-badges {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0.35rem;
   }
 
-  .lib-cat-pill,
-  .lib-region-pill,
   .lib-veil-pill {
+    border-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .lib-meta-note {
     font-family: var(--font-ui);
-    font-size: 0.67rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.2rem 0.54rem;
-    border-radius: 999px;
-  }
-
-  .lib-cat-pill {
-    background: rgba(180, 122, 34, 0.14);
-    color: var(--accent-warm);
-  }
-
-  .lib-cat-pill.cat-dungeon,
-  .lib-cat-pill.cat-spirit {
-    background: rgba(15, 118, 122, 0.14);
-    color: var(--accent);
-  }
-
-  .lib-region-pill {
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline);
+    font-size: 0.72rem;
     color: var(--ink-subtle);
   }
 
-  .lib-veil-pill {
-    background: rgba(53, 194, 182, 0.14);
-    border: 1px solid rgba(53, 194, 182, 0.36);
-    color: var(--accent);
+  .lib-title {
+    font-size: 1.24rem;
+    line-height: 1.25;
+    margin: 0;
   }
 
-  .lib-card-meta {
-    font-family: var(--font-ui);
-    font-size: 0.75rem;
-    color: var(--ink-subtle);
-  }
-
-  .lib-card-body {
-    flex: 1;
-  }
-
-  .lib-card-body h2 {
-    font-size: 1.32rem;
-    line-height: 1.24;
-    margin-bottom: 0.55rem;
-  }
-
-  .lib-card-body h2 a:hover {
-    color: var(--accent);
-  }
-
-  .lib-card-summary {
-    font-size: 0.94rem;
-    line-height: 1.56;
-    color: var(--ink-muted);
-    margin-bottom: 0.65rem;
-  }
-
-  .lib-card-note {
-    font-size: 0.84rem;
-    line-height: 1.5;
-    color: var(--ink-subtle);
-    font-style: italic;
-    margin-bottom: 0;
-  }
-
-  .lib-card-footer {
-    margin-top: 0.85rem;
-  }
-
-  .lib-card-link {
-    display: inline-block;
+  .lib-subtitle {
+    margin: 0.35rem 0 0;
     font-family: var(--font-ui);
     font-size: 0.78rem;
     font-weight: 600;
+    color: var(--accent-warm);
+  }
+
+  .lib-summary {
+    margin: 0.75rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--ink-muted);
+  }
+
+  .lib-note {
+    margin: 0.65rem 0 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--accent-warm);
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--ink-subtle);
+    font-style: italic;
+  }
+
+  .lib-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+  }
+
+  .lib-tag-pill {
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-soft);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 0.16rem 0.55rem;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .lib-tag-pill:hover {
+    border-color: var(--accent);
     color: var(--accent);
   }
 
-  .lib-card-link:hover {
+  .lib-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--hairline);
+  }
+
+  .lib-links-label {
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+  }
+
+  .lib-link-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--accent-soft);
+    background: rgba(212, 175, 55, 0.07);
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .lib-link-chip:hover {
+    border-color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .lib-card-actions {
+    margin-top: 0.9rem;
+  }
+
+  .lib-go-link {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .lib-go-link:hover {
     text-decoration: underline;
   }
 
   .lib-empty {
-    padding: 3rem 1.5rem;
+    padding: 2.5rem;
     text-align: center;
-    margin-top: 1rem;
+    max-width: 520px;
+    margin: 2rem auto;
   }
 
-  .lib-empty[hidden] {
-    display: none;
-  }
-
-  .lib-empty p {
-    color: var(--ink-muted);
-    margin: 0.6rem auto 1.25rem;
-    max-width: 44ch;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-
-  @media (max-width: 1080px) {
-    .lib-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 1020px) {
+    .lib-controls {
+      grid-template-columns: 1fr 1fr;
     }
+    .lib-search-wrap {
+      grid-column: 1 / -1;
+    }
+  }
 
-    .lib-toolbar {
+  @media (max-width: 580px) {
+    .lib-controls {
       grid-template-columns: 1fr;
     }
-  }
-
-  @media (max-width: 680px) {
     .lib-grid {
       grid-template-columns: 1fr;
     }
@@ -764,256 +701,393 @@ const categories = [
 
 <script is:inline>
   (function () {
-    function initLibrary() {
+    let activeCat = 'all';
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildSocialBarHtml(id, type, title, shareUrl) {
+      const eTitle = esc(title);
+      return `
+        <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(id)}" data-entity-type="${esc(type)}" data-entity-title="${eTitle}" data-share-url="${esc(shareUrl)}" data-inline-comments="0">
+          <div class="social-reactions">
+            <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" aria-label="Heart ${eTitle}" title="Heart">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span class="social-count" data-count="heart">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" aria-label="Like ${eTitle}" title="Like">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+              <span class="social-count" data-count="like">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" aria-label="Dislike ${eTitle}" title="Dislike">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+              <span class="social-count" data-count="dislike">0</span>
+            </button>
+          </div>
+          <div class="social-actions">
+            <button type="button" class="social-btn social-btn-comment" data-open-comments aria-label="Comments for ${eTitle}" title="Comments">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              <span class="social-count" data-count="comments">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-share" data-share-btn aria-label="Share ${eTitle}" title="Share link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyFilters() {
       const grid = document.getElementById('lib-grid');
-      if (!grid || grid.dataset.bound) return;
-      grid.dataset.bound = '1';
-
-      const tabs = Array.from(document.querySelectorAll('[data-lib-cat]'));
-      const searchInput = document.getElementById('lib-search');
-      const regionSelect = document.getElementById('lib-region');
-      const sightSelect = document.getElementById('lib-sight');
-      const sortSelect = document.getElementById('lib-sort');
-      const countEl = document.getElementById('lib-result-count');
-      const resetBtn = document.getElementById('lib-reset-btn');
+      if (!grid) return;
+      const cards = Array.from(grid.querySelectorAll('[data-entry-card]'));
+      const searchEl = document.getElementById('lib-search');
+      const regionEl = document.getElementById('lib-region');
+      const tagEl = document.getElementById('lib-tag');
+      const sightEl = document.getElementById('lib-sight');
+      const sortEl = document.getElementById('lib-sort');
       const emptyEl = document.getElementById('lib-empty');
-      const emptyResetBtn = document.getElementById('lib-empty-reset');
-      const allCards = Array.from(grid.querySelectorAll('[data-lib-card]'));
+      const metaEl = document.getElementById('lib-result-meta');
 
-      let activeCat = 'all';
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const region = regionEl?.value || 'all';
+      const tag = tagEl?.value || 'all';
+      const sight = sightEl?.value || 'all';
+      const sort = sortEl?.value || 'order';
 
-      function applySort() {
-        const mode = sortSelect ? sortSelect.value : 'featured';
-        const api = window.babaylanSocial;
-
-        const sorted = [...allCards].sort(function (a, b) {
-          if (mode === 'az') {
-            return (a.dataset.entryTitle || '').localeCompare(b.dataset.entryTitle || '');
-          }
-          if (mode === 'loved' && api) {
-            const sa = api.getEntityState(a.dataset.entryId || '');
-            const sb = api.getEntityState(b.dataset.entryId || '');
-            return (sb.counts.heart + sb.counts.like) - (sa.counts.heart + sa.counts.like);
-          }
-          if (mode === 'discussed' && api) {
-            const sa = api.getEntityState(a.dataset.entryId || '');
-            const sb = api.getEntityState(b.dataset.entryId || '');
-            if (sb.counts.comments !== sa.counts.comments) {
-              return sb.counts.comments - sa.counts.comments;
-            }
-            return sb.counts.heart - sa.counts.heart;
-          }
-          return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
-        });
-
-        sorted.forEach(function (card) {
-          grid.appendChild(card);
-        });
-      }
-
-      function applyFilters() {
-        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-        const region = regionSelect ? regionSelect.value : 'all';
-        const sight = sightSelect ? sightSelect.value : 'all';
-        let visible = 0;
-
-        allCards.forEach(function (card) {
-          const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
-          const matchRegion = region === 'all' || card.dataset.region === region;
-          const matchSight = sight === 'all' || card.dataset.veil === sight;
-          const matchQuery = !query || (card.dataset.search || '').includes(query);
-          const show = matchCat && matchRegion && matchSight && matchQuery;
-          card.style.display = show ? 'flex' : 'none';
-          if (show) visible++;
-        });
-
-        if (countEl) {
-          countEl.textContent = `Showing ${visible} of ${allCards.length} archive entries`;
+      const ordered = [...cards].sort((a, b) => {
+        if (sort === 'title') {
+          return (a.dataset.title || '').localeCompare(b.dataset.title || '');
         }
-
-        const dirty = activeCat !== 'all' || region !== 'all' || sight !== 'all' || Boolean(query);
-        if (resetBtn) resetBtn.hidden = !dirty;
-        if (emptyEl) emptyEl.hidden = visible > 0;
-      }
-
-      function resetAll() {
-        activeCat = 'all';
-        tabs.forEach(function (t, i) {
-          t.classList.toggle('is-active', i === 0);
-          t.setAttribute('aria-selected', String(i === 0));
-        });
-        if (searchInput) searchInput.value = '';
-        if (regionSelect) regionSelect.value = 'all';
-        if (sightSelect) sightSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'featured';
-        applySort();
-        applyFilters();
-      }
-
-      tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          activeCat = tab.getAttribute('data-lib-cat') || 'all';
-          tabs.forEach(function (t) {
-            const on = t === tab;
-            t.classList.toggle('is-active', on);
-            t.setAttribute('aria-selected', String(on));
-          });
-          applyFilters();
-        });
+        if (sort === 'loved') {
+          const ha = Number(a.querySelector('[data-count="heart"]')?.textContent || '0');
+          const hb = Number(b.querySelector('[data-count="heart"]')?.textContent || '0');
+          if (hb !== ha) return hb - ha;
+        }
+        return Number(a.dataset.order || '0') - Number(b.dataset.order || '0');
       });
 
-      if (searchInput) searchInput.addEventListener('input', applyFilters);
-      if (regionSelect) regionSelect.addEventListener('change', applyFilters);
-      if (sightSelect) sightSelect.addEventListener('change', applyFilters);
-      if (sortSelect) {
-        sortSelect.addEventListener('change', function () {
-          applySort();
-          applyFilters();
-        });
-      }
-      if (resetBtn) resetBtn.addEventListener('click', resetAll);
-      if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+      ordered.forEach((c) => grid.appendChild(c));
 
-      // Handle direct share deep-link (#entry=...)
-      function checkDeepLink() {
-        if (!window.location.hash || !window.location.hash.startsWith('#entry=')) return;
-        const targetId = decodeURIComponent(window.location.hash.slice(7));
-        const card = allCards.find((c) => c.dataset.entryId === targetId);
-        if (!card) return;
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        card.classList.add('is-highlighted');
-        setTimeout(() => card.classList.remove('is-highlighted'), 2600);
-        if (window.babaylanSocial) {
-          window.babaylanSocial.openCommentsDrawer(
-            targetId,
-            card.dataset.entryTitle || 'Archive Entry',
-            `/library#entry=${encodeURIComponent(targetId)}`
-          );
+      let visible = 0;
+      for (const card of ordered) {
+        const catOk =
+          activeCat === 'all' ||
+          card.dataset.cat === activeCat ||
+          card.dataset.catSlug === activeCat;
+        const regOk = region === 'all' || card.dataset.region === region;
+        const cardTags = (card.dataset.tags || '').split('|').filter(Boolean);
+        const tagOk = tag === 'all' || cardTags.includes(tag);
+        const isVeil = card.dataset.veil === '1';
+        const sightOk = sight === 'all' || (sight === 'veil' ? isVeil : !isVeil);
+        const searchOk = !q || (card.dataset.search || '').includes(q);
+        const show = catOk && regOk && tagOk && sightOk && searchOk;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (emptyEl) emptyEl.hidden = visible > 0;
+      if (metaEl) {
+        metaEl.innerHTML = `Showing <strong>${visible}</strong> of ${cards.length} catalogued world entries`;
+      }
+    }
+
+    function renderWorldEntryCard(entry, idx) {
+      const tags = Array.isArray(entry.tags) ? entry.tags : [];
+      const links = Array.isArray(entry.linkedEntries) ? entry.linkedEntries : [];
+      const shareUrl = `/library#${encodeURIComponent(entry.id)}`;
+      const searchStr = `${entry.title || ''} ${entry.subtitle || ''} ${entry.summary || ''} ${entry.note || ''} ${entry.regionName || ''} ${entry.categoryLabel || ''} ${tags.join(' ')}`.toLowerCase();
+      const article = document.createElement('article');
+      article.id = entry.id;
+      article.className = `card lib-card ${entry.veilOnly ? 'is-veil' : ''}`;
+      article.setAttribute('data-entry-card', '');
+      article.setAttribute('data-entity-id', entry.id);
+      article.setAttribute('data-cat', entry.category || 'custom');
+      article.setAttribute('data-cat-slug', entry.categorySlug || entry.category || '');
+      article.setAttribute('data-region', entry.regionId || 'region:maharlika');
+      article.setAttribute('data-veil', entry.veilOnly ? '1' : '0');
+      article.setAttribute('data-order', String(idx));
+      article.setAttribute('data-title', (entry.title || '').toLowerCase());
+      article.setAttribute('data-tags', tags.map((t) => String(t).toLowerCase()).join('|'));
+      article.setAttribute('data-search', searchStr);
+
+      article.innerHTML = `
+        <div class="lib-cover" ${entry.coverUrl ? '' : 'hidden'}>
+          <img src="${esc(entry.coverUrl)}" alt="${esc(entry.title)}" loading="lazy" />
+        </div>
+        <div class="lib-card-top">
+          <div class="lib-badges">
+            <span class="tag ${entry.veilOnly ? 'tag-accent' : 'tag-warm'}">${esc(entry.categoryLabel || entry.category)}</span>
+            <span class="tag">${esc(entry.regionName || 'Nusantara')}</span>
+            ${entry.veilOnly ? '<span class="tag lib-veil-pill">Veil</span>' : ''}
+          </div>
+          <span class="lib-meta-note">${esc(entry.meta || '')}</span>
+        </div>
+        <h2 class="lib-title">${esc(entry.title)}</h2>
+        ${entry.subtitle ? `<p class="lib-subtitle">${esc(entry.subtitle)}</p>` : ''}
+        <p class="lib-summary">${esc(entry.summary || '')}</p>
+        ${entry.note ? `<p class="lib-note">${esc(entry.note)}</p>` : ''}
+        ${
+          tags.length
+            ? `<div class="lib-tags-row">${tags
+                .map((t) => `<button type="button" class="lib-tag-pill" data-tag-click="${esc(String(t).toLowerCase())}">#${esc(t)}</button>`)
+                .join('')}</div>`
+            : ''
+        }
+        ${
+          links.length
+            ? `<div class="lib-links-row"><span class="lib-links-label">Cross-linked:</span>${links
+                .map((l) => `<a href="${esc(l.href || '#')}" class="lib-link-chip">${esc(l.title)} →</a>`)
+                .join('')}</div>`
+            : ''
+        }
+        <div class="lib-card-actions">
+          <a href="${esc(entry.href || '/atlas')}" class="lib-go-link">${esc((entry.hrefLabel || 'Explore in Atlas').replace(/\s*→\s*$/, ''))} →</a>
+        </div>
+        ${buildSocialBarHtml(entry.id, entry.category || 'world', entry.title, shareUrl)}
+      `;
+      return article;
+    }
+
+    function reconcileCatalog(data) {
+      const grid = document.getElementById('lib-grid');
+      if (!grid || !data || !Array.isArray(data.entries)) return;
+
+      const worldEntries = data.entries.filter(
+        (e) => e && e._table !== 'quests' && e.category !== 'tale'
+      );
+
+      if (data.pageSettings) {
+        const titleEl = document.getElementById('lib-page-title');
+        const subEl = document.getElementById('lib-page-subtitle');
+        if (titleEl && data.pageSettings.library_title) {
+          titleEl.textContent = data.pageSettings.library_title;
+        }
+        if (subEl && data.pageSettings.library_subtitle) {
+          subEl.textContent = data.pageSettings.library_subtitle;
         }
       }
 
-      // Hydrate any R2-uploaded artwork AND live Backoffice-published D1 entries
-      async function hydrateLiveCatalogAndMedia() {
-        const esc = (s) =>
-          String(s || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+      // Rebuild grid cleanly from D1 source of truth
+      grid.innerHTML = '';
+      worldEntries.forEach((entry, idx) => {
+        grid.appendChild(renderWorldEntryCard(entry, idx));
+      });
 
-        try {
-          const catRes = await fetch('/api/catalog', { credentials: 'same-origin' });
-          const ct = catRes.headers.get('content-type') || '';
-          if (catRes.ok && ct.includes('application/json')) {
-            const data = await catRes.json();
-            const d1Entries = (data && data.entries) || [];
-            let added = 0;
+      // Build dynamic category tabs (built-ins + any custom CMS categories)
+      const tabsEl = document.getElementById('lib-tabs');
+      if (tabsEl) {
+        const defaults = [
+          { key: 'person', label: 'People', slug: 'people' },
+          { key: 'place', label: 'Places', slug: 'places' },
+          { key: 'dungeon', label: 'Sanctuaries', slug: 'dungeons' },
+          { key: 'spirit', label: 'Spirits & Beasts', slug: 'monsters' },
+          { key: 'event', label: 'Events & Omens', slug: 'events' },
+          { key: 'item', label: 'Relics & Items', slug: 'items' },
+        ];
+        const customCats = Array.isArray(data.categories)
+          ? data.categories.filter(
+              (c) =>
+                (c.scope === 'library' || c.scope === 'all') &&
+                !defaults.some((d) => d.slug === c.slug || d.key === c.slug)
+            )
+          : [];
 
-            d1Entries.forEach(function (entry) {
-              if (!entry || !entry.id) return;
-              if (allCards.some((c) => c.dataset.entryId === entry.id)) return;
-              const art = document.createElement('article');
-              art.className = `card lib-card lib-cat-${entry.category}`;
-              art.id = `card-${entry.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-              art.setAttribute('data-lib-card', '');
-              art.dataset.entryId = entry.id;
-              art.dataset.entryTitle = entry.title;
-              art.dataset.cat = entry.category;
-              art.dataset.region = entry.regionSlug || 'all';
-              art.dataset.veil = entry.veilOnly ? 'spirit' : 'blood';
-              art.dataset.order = String(-1 - added);
-              art.dataset.search = `${entry.title} ${entry.categoryLabel} ${entry.meta} ${entry.regionName} ${entry.summary} ${entry.note || ''}`.toLowerCase();
+        const tabDefs = [
+          { key: 'all', label: 'All Entries', count: worldEntries.length },
+          ...defaults.map((d) => ({
+            key: d.key,
+            label: d.label,
+            count: worldEntries.filter((e) => e.category === d.key || e.categorySlug === d.slug).length,
+          })),
+          ...customCats.map((c) => ({
+            key: c.slug,
+            label: c.name,
+            count: worldEntries.filter((e) => e.categorySlug === c.slug || e.category === c.slug).length,
+          })),
+        ];
 
-              art.innerHTML = `
-                <div class="lib-card-media" data-media-slot ${entry.coverUrl ? '' : 'hidden'}>
-                  ${entry.coverUrl ? `<img src="${esc(entry.coverUrl)}" alt="${esc(entry.title)}" loading="lazy" />` : ''}
-                </div>
-                <div class="lib-card-top">
-                  <div class="lib-card-badges">
-                    <span class="lib-cat-pill cat-${esc(entry.category)}">${esc(entry.categoryLabel)}</span>
-                    <span class="lib-region-pill">${esc(entry.regionName || 'Nusantara')}</span>
-                    ${entry.veilOnly ? '<span class="lib-veil-pill">Veiled</span>' : ''}
-                  </div>
-                  <span class="lib-card-meta">${esc(entry.meta || '')}</span>
-                </div>
-                <div class="lib-card-body">
-                  <h2>${entry.href ? `<a href="${esc(entry.href)}">${esc(entry.title)}</a>` : esc(entry.title)}</h2>
-                  <p class="lib-card-summary">${esc(entry.summary)}</p>
-                  ${entry.note ? `<p class="lib-card-note">${esc(entry.note)}</p>` : ''}
-                </div>
-                <div class="lib-card-footer">
-                  ${entry.href ? `<a href="${esc(entry.href)}" class="lib-card-link">${esc(entry.hrefLabel || 'Inspect →')}</a>` : ''}
-                  <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(entry.id)}" data-entity-type="${esc(entry.category)}" data-entity-title="${esc(entry.title)}" data-share-url="/library#entry=${encodeURIComponent(entry.id)}" data-inline-comments="0">
-                    <div class="social-reactions">
-                      <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" title="Heart">♥ <span class="social-count" data-count="heart">0</span></button>
-                      <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" title="Like">Like <span class="social-count" data-count="like">0</span></button>
-                      <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" title="Dislike">Dislike <span class="social-count" data-count="dislike">0</span></button>
-                    </div>
-                    <div class="social-actions">
-                      <button type="button" class="social-btn social-btn-comment" data-open-comments title="Comments">💬 <span class="social-count" data-count="comments">0</span></button>
-                      <button type="button" class="social-btn social-btn-share" data-share-btn title="Share">↗</button>
-                    </div>
-                  </div>
-                </div>`;
-              grid.prepend(art);
-              allCards.unshift(art);
-              added++;
-            });
+        if (!tabDefs.some((t) => t.key === activeCat)) activeCat = 'all';
 
-            if (added > 0) {
-              // Refresh tab counts & hero total badge
-              const countsByCat = {};
-              allCards.forEach((c) => {
-                const cat = c.dataset.cat || '';
-                countsByCat[cat] = (countsByCat[cat] || 0) + 1;
-              });
-              tabs.forEach((t) => {
-                const cat = t.getAttribute('data-lib-cat');
-                const badge = t.querySelector('.lib-tab-count');
-                if (badge) badge.textContent = String(cat === 'all' ? allCards.length : countsByCat[cat] || 0);
-              });
-              const totalBadge = document.getElementById('lib-total-badge');
-              if (totalBadge) totalBadge.textContent = `${allCards.length} Catalogued Entries · 7 Collections`;
-              applyFilters();
-              if (window.babaylanSocial) window.babaylanSocial.hydratePage();
-            }
-          }
-        } catch {}
-
-        try {
-          const res = await fetch('/api/media', { credentials: 'same-origin' });
-          const ct = res.headers.get('content-type') || '';
-          if (!res.ok || !ct.includes('application/json')) return;
-          const data = await res.json();
-          const assets = (data && data.assets) || [];
-          const seen = new Set();
-          assets.forEach(function (a) {
-            if (!a || !a.entityId || seen.has(a.entityId)) return;
-            if (!(a.contentType || '').startsWith('image/')) return;
-            const card = allCards.find((c) => c.dataset.entryId === a.entityId);
-            if (!card) return;
-            const slot = card.querySelector('[data-media-slot]');
-            if (!slot || !slot.hidden) return;
-            seen.add(a.entityId);
-            const img = document.createElement('img');
-            img.src = a.url;
-            img.alt = a.altText || card.dataset.entryTitle || 'Archive artwork';
-            img.loading = 'lazy';
-            slot.innerHTML = '';
-            slot.appendChild(img);
-            slot.hidden = false;
-          });
-        } catch {}
+        tabsEl.innerHTML = tabDefs
+          .map(
+            (t) =>
+              `<button type="button" class="lib-tab ${t.key === activeCat ? 'is-active' : ''}" data-cat="${esc(t.key)}">${esc(t.label)} <span class="tab-count">${t.count}</span></button>`
+          )
+          .join('');
       }
 
-      hydrateLiveCatalogAndMedia();
-      setTimeout(checkDeepLink, 180);
+      // Rebuild tag selector
+      const tagSelect = document.getElementById('lib-tag');
+      if (tagSelect) {
+        const curTag = tagSelect.value || 'all';
+        const tagNames = new Map();
+        (data.tags || []).forEach((t) => {
+          if (t && (t.scope === 'library' || t.scope === 'all') && t.name) {
+            tagNames.set(String(t.name).toLowerCase(), t.name);
+          }
+        });
+        worldEntries.forEach((e) => {
+          (e.tags || []).forEach((t) => {
+            if (t) tagNames.set(String(t).toLowerCase(), String(t));
+          });
+        });
+        const sortedTags = Array.from(tagNames.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+        tagSelect.innerHTML =
+          '<option value="all">All Tags</option>' +
+          sortedTags.map(([val, label]) => `<option value="${esc(val)}">${esc(label)}</option>`).join('');
+        tagSelect.value = tagNames.has(curTag) ? curTag : 'all';
+      }
+
+      document.dispatchEvent(new Event('babaylan:hydrate-social'));
+      applyFilters();
+      focusHashEntry();
     }
 
-    if (!window.__libraryBound) {
-      window.__libraryBound = true;
-      document.addEventListener('astro:page-load', initLibrary);
+    function focusHashEntry() {
+      const rawHash = window.location.hash || '';
+      if (!rawHash || rawHash === '#') return;
+      let targetId = rawHash.slice(1);
+      if (targetId.startsWith('entry=')) {
+        targetId = targetId.slice('entry='.length);
+      }
+      try {
+        targetId = decodeURIComponent(targetId);
+      } catch {}
+      if (!targetId) return;
+      const cards = Array.from(document.querySelectorAll('[data-entry-card]'));
+      const match = cards.find((c) => c.getAttribute('data-entity-id') === targetId || c.id === targetId);
+      if (!match) return;
+      if (match.hidden) {
+        activeCat = 'all';
+        const tabsEl = document.getElementById('lib-tabs');
+        if (tabsEl) {
+          tabsEl.querySelectorAll('.lib-tab').forEach((b) => {
+            b.classList.toggle('is-active', b.getAttribute('data-cat') === 'all');
+          });
+        }
+        const regEl = document.getElementById('lib-region');
+        const tagEl = document.getElementById('lib-tag');
+        const sightEl = document.getElementById('lib-sight');
+        const searchEl = document.getElementById('lib-search');
+        if (regEl) regEl.value = 'all';
+        if (tagEl) tagEl.value = 'all';
+        if (sightEl) sightEl.value = 'all';
+        if (searchEl) searchEl.value = '';
+        applyFilters();
+      }
+      requestAnimationFrame(() => {
+        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const prevShadow = match.style.boxShadow;
+        const prevBorder = match.style.borderColor;
+        match.style.borderColor = 'var(--accent)';
+        match.style.boxShadow = '0 0 0 3px rgba(76, 194, 181, 0.35)';
+        setTimeout(() => {
+          match.style.borderColor = prevBorder;
+          match.style.boxShadow = prevShadow;
+        }, 2200);
+      });
     }
-    initLibrary();
+
+    async function hydrateLiveWorld() {
+      try {
+        const res = await fetch('/api/catalog?scope=library');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          reconcileCatalog(data);
+        }
+      } catch {}
+    }
+
+    function bindLibraryDom() {
+      const tabsEl = document.getElementById('lib-tabs');
+      const gridEl = document.getElementById('lib-grid');
+      if (!tabsEl || !gridEl) return;
+
+      // Support ?cat=... or ?tag=... deep links
+      const params = new URLSearchParams(window.location.search);
+      const qCat = params.get('cat');
+      const qTag = params.get('tag');
+      if (qCat) {
+        activeCat = qCat;
+        tabsEl.querySelectorAll('.lib-tab').forEach((t) => {
+          t.classList.toggle('is-active', t.getAttribute('data-cat') === activeCat);
+        });
+      }
+      if (qTag) {
+        const tagEl = document.getElementById('lib-tag');
+        if (tagEl) tagEl.value = qTag.toLowerCase();
+      }
+
+      if (!tabsEl.dataset.bound) {
+        tabsEl.dataset.bound = '1';
+        tabsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.lib-tab');
+          if (!btn) return;
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          tabsEl.querySelectorAll('.lib-tab').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          applyFilters();
+        });
+      }
+
+      if (!gridEl.dataset.boundTags) {
+        gridEl.dataset.boundTags = '1';
+        gridEl.addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-tag-click]');
+          if (!pill) return;
+          const tagEl = document.getElementById('lib-tag');
+          if (tagEl) {
+            tagEl.value = pill.getAttribute('data-tag-click') || 'all';
+            applyFilters();
+            tagEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
+
+      ['lib-search', 'lib-region', 'lib-tag', 'lib-sight', 'lib-sort'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.bound) return;
+        el.dataset.bound = '1';
+        el.addEventListener(id === 'lib-search' ? 'input' : 'change', applyFilters);
+      });
+
+      const resetBtn = document.getElementById('lib-reset-btn');
+      if (resetBtn && !resetBtn.dataset.bound) {
+        resetBtn.dataset.bound = '1';
+        resetBtn.addEventListener('click', () => {
+          activeCat = 'all';
+          tabsEl.querySelectorAll('.lib-tab').forEach((b, i) => b.classList.toggle('is-active', i === 0));
+          ['lib-search'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+          ['lib-region', 'lib-tag', 'lib-sight'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = 'all';
+          });
+          const sortEl = document.getElementById('lib-sort');
+          if (sortEl) sortEl.value = 'order';
+          applyFilters();
+        });
+      }
+
+      applyFilters();
+      focusHashEntry();
+      hydrateLiveWorld();
+    }
+
+    if (!window.__worldLibraryBound) {
+      window.__worldLibraryBound = true;
+      document.addEventListener('astro:page-load', bindLibraryDom);
+      window.addEventListener('hashchange', focusHashEntry);
+    }
+    bindLibraryDom();
   })();
 </script>

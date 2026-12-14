@@ -1,0 +1,354 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialBar from '../../components/social/SocialBar.astro';
+import CommentSection from '../../components/social/CommentSection.astro';
+---
+
+<BaseLayout
+  title="Chapter Reader"
+  description="Read archived novel chapters from the world of Babaylan: Blood & Spirit."
+  activeNav="novels"
+>
+  <div class="read-progress-track" aria-hidden="true">
+    <div class="read-progress-bar" id="ch-progress-bar"></div>
+  </div>
+
+  <article class="tale-article" id="ch-article">
+    <header class="tale-header">
+      <div class="container-narrow">
+        <a href="/novels" class="back-link">← Back to Novels</a>
+
+        <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
+          <span class="tag tag-warm" id="ch-novel-badge">Novel</span>
+          <span class="tag" id="ch-num-badge">Chapter</span>
+          <span class="tag tag-accent" id="ch-draft-tag" hidden>Preview</span>
+          <a id="ch-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="tag" hidden>Read Original ↗</a>
+        </div>
+
+        <h1 id="ch-title">Loading Chapter…</h1>
+        <p class="lead" id="ch-summary" style="margin-top:0.65rem;"></p>
+
+        <div class="reader-bar">
+          <p class="gloss-hint" id="ch-pub-hint">Archived web chapter from the Nusantara novels.</p>
+          <div class="reader-controls" role="group" aria-label="Reading text size">
+            <span class="reader-ctrl-label">Text</span>
+            <button type="button" class="reader-btn" data-ch-scale="0.92">A−</button>
+            <button type="button" class="reader-btn is-active" data-ch-scale="1">A</button>
+            <button type="button" class="reader-btn" data-ch-scale="1.14">A+</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
+      <div class="card" id="ch-author-note" hidden style="padding:1.25rem;margin-bottom:1.75rem;border-left:3px solid var(--accent-warm);">
+        <span class="eyebrow">Author’s Note</span>
+        <p id="ch-author-note-text" style="margin:0.4rem 0 0;color:var(--ink-muted);font-size:0.94rem;"></p>
+      </div>
+
+      <div class="prose" id="ch-prose">
+        <p style="color:var(--ink-subtle);">Fetching chapter from the harbour archive…</p>
+      </div>
+
+      <nav class="ch-nav" id="ch-nav" hidden aria-label="Chapter navigation">
+        <a href="/novels" class="btn btn-secondary" id="ch-prev-btn" hidden>← Previous Chapter</a>
+        <a href="/novels" class="btn btn-primary" id="ch-next-btn" hidden>Next Chapter →</a>
+      </nav>
+
+      <div id="ch-social-wrap" hidden>
+        <SocialBar entityId="chapter:loading" entityType="chapter" title="Chapter" shareUrl="/novels" inlineComments />
+        <CommentSection entityId="chapter:loading" entityType="chapter" title="Chapter" />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .read-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 80;
+    pointer-events: none;
+  }
+
+  .read-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-warm), var(--accent));
+  }
+
+  .tale-header {
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+  }
+
+  .back-link {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .reader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.05rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .gloss-hint {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+    margin: 0;
+  }
+
+  .reader-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .reader-ctrl-label {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+    margin-right: 0.25rem;
+  }
+
+  .reader-btn {
+    padding: 0.25rem 0.58rem;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reader-btn.is-active {
+    background: var(--accent);
+    color: var(--bg-deep);
+    border-color: transparent;
+  }
+
+  .ch-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin: 2rem 0 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function inlineFmt(str) {
+      return esc(str)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+    }
+
+    function renderMd(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let para = [];
+      const flushPara = () => {
+        if (!para.length) return;
+        out.push(`<p>${inlineFmt(para.join(' '))}</p>`);
+        para = [];
+      };
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (!line.trim()) {
+          flushPara();
+          continue;
+        }
+        if (/^---+$/.test(line.trim())) {
+          flushPara();
+          out.push('<hr />');
+          continue;
+        }
+        if (line.startsWith('### ')) {
+          flushPara();
+          out.push(`<h3>${inlineFmt(line.slice(4))}</h3>`);
+          continue;
+        }
+        if (line.startsWith('## ')) {
+          flushPara();
+          out.push(`<h2>${inlineFmt(line.slice(3))}</h2>`);
+          continue;
+        }
+        if (line.startsWith('# ')) {
+          flushPara();
+          out.push(`<h2>${inlineFmt(line.slice(2))}</h2>`);
+          continue;
+        }
+        if (line.startsWith('> ')) {
+          flushPara();
+          out.push(`<blockquote><p>${inlineFmt(line.slice(2))}</p></blockquote>`);
+          continue;
+        }
+        para.push(line.trim());
+      }
+      flushPara();
+      return out.join('') || '<p>No chapter prose published yet.</p>';
+    }
+
+    async function loadChapter() {
+      const params = new URLSearchParams(window.location.search);
+      const novelSlug = params.get('novel') || '';
+      const chapterSlug = params.get('chapter') || params.get('slug') || '';
+
+      const titleEl = document.getElementById('ch-title');
+      const sumEl = document.getElementById('ch-summary');
+      const novelBadge = document.getElementById('ch-novel-badge');
+      const numBadge = document.getElementById('ch-num-badge');
+      const draftTag = document.getElementById('ch-draft-tag');
+      const extLink = document.getElementById('ch-ext-link');
+      const noteBox = document.getElementById('ch-author-note');
+      const noteText = document.getElementById('ch-author-note-text');
+      const proseEl = document.getElementById('ch-prose');
+      const socialWrap = document.getElementById('ch-social-wrap');
+      const navEl = document.getElementById('ch-nav');
+      const prevBtn = document.getElementById('ch-prev-btn');
+      const nextBtn = document.getElementById('ch-next-btn');
+
+      if (!novelSlug || !chapterSlug) {
+        if (titleEl) titleEl.textContent = 'Chapter Not Specified';
+        if (proseEl) proseEl.innerHTML = '<p>Return to <a href="/novels">The Novels</a> to choose a chapter.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/novels/${encodeURIComponent(novelSlug)}/chapters/${encodeURIComponent(chapterSlug)}`
+        );
+        if (!res.ok) {
+          if (titleEl) titleEl.textContent = 'Chapter Currently Unavailable';
+          if (proseEl) {
+            proseEl.innerHTML =
+              '<p>This chapter may be hidden or unpublished. Return to <a href="/novels">The Novels</a>.</p>';
+          }
+          return;
+        }
+
+        const data = await res.json();
+        const novel = data.novel || {};
+        const ch = data.chapter || {};
+
+        document.title = `${ch.title || 'Chapter'} — ${novel.title || 'Babaylan: Blood & Spirit'}`;
+        if (novelBadge) novelBadge.textContent = novel.title || 'Novel';
+        if (numBadge) numBadge.textContent = ch.chapterNumber ? `Chapter ${ch.chapterNumber}` : 'Chapter';
+        if (draftTag) draftTag.hidden = ch.status === 'published';
+        if (titleEl) titleEl.textContent = ch.title || 'Untitled Chapter';
+        if (sumEl) sumEl.textContent = ch.summary || '';
+        if (extLink && ch.externalUrl) {
+          extLink.href = ch.externalUrl;
+          extLink.hidden = false;
+        }
+        if (noteBox && noteText && ch.authorNote) {
+          noteText.textContent = ch.authorNote;
+          noteBox.hidden = false;
+        }
+        if (proseEl) proseEl.innerHTML = renderMd(ch.bodyMd || '');
+
+        if (navEl) {
+          const hasPrev = Boolean(data.prevChapter && data.prevChapter.slug);
+          const hasNext = Boolean(data.nextChapter && data.nextChapter.slug);
+          if (prevBtn && hasPrev) {
+            prevBtn.href = `/novels/read?novel=${encodeURIComponent(novelSlug)}&chapter=${encodeURIComponent(data.prevChapter.slug)}`;
+            prevBtn.textContent = `← ${data.prevChapter.title}`;
+            prevBtn.hidden = false;
+          }
+          if (nextBtn && hasNext) {
+            nextBtn.href = `/novels/read?novel=${encodeURIComponent(novelSlug)}&chapter=${encodeURIComponent(data.nextChapter.slug)}`;
+            nextBtn.textContent = `${data.nextChapter.title} →`;
+            nextBtn.hidden = false;
+          }
+          navEl.hidden = !hasPrev && !hasNext;
+        }
+
+        if (socialWrap) {
+          const shareUrl = window.location.pathname + window.location.search;
+          const bar = socialWrap.querySelector('[data-social-bar]');
+          const cBox = socialWrap.querySelector('[data-inline-comment-box]');
+          if (bar) {
+            bar.setAttribute('data-entity-id', ch.id);
+            bar.setAttribute('data-entity-title', ch.title);
+            bar.setAttribute('data-share-url', shareUrl);
+          }
+          if (cBox) {
+            cBox.setAttribute('data-entity-id', ch.id);
+            cBox.setAttribute('data-entity-title', ch.title);
+          }
+          socialWrap.hidden = false;
+          document.dispatchEvent(new Event('babaylan:hydrate-social'));
+        }
+      } catch {
+        if (titleEl) titleEl.textContent = 'Offline Archive';
+        if (proseEl) proseEl.innerHTML = '<p>Unable to load chapter right now.</p>';
+      }
+    }
+
+    function bindReaderUi() {
+      document.querySelectorAll('[data-ch-scale]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-ch-scale]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          const prose = document.getElementById('ch-prose');
+          if (prose) prose.style.fontSize = `${btn.getAttribute('data-ch-scale') || '1'}em`;
+        });
+      });
+
+      if (!window.__chScrollBound) {
+        window.__chScrollBound = true;
+        window.addEventListener(
+          'scroll',
+          () => {
+            const art = document.getElementById('ch-article');
+            const bar = document.getElementById('ch-progress-bar');
+            if (!art || !bar) return;
+            const total = art.scrollHeight - window.innerHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+          },
+          { passive: true }
+        );
+      }
+
+      loadChapter();
+    }
+
+    if (!window.__novelReaderBound) {
+      window.__novelReaderBound = true;
+      document.addEventListener('astro:page-load', bindReaderUi);
+    }
+    bindReaderUi();
+  })();
+</script>

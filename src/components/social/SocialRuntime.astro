@@ -87,7 +87,6 @@ const pathOptions = [
         </div>
       </div>
       <div style="display:grid;gap:0.55rem;">
-        <a href="/admin" class="btn btn-primary" id="sm-backoffice-link" style="width:100%;justify-content:center;" hidden>Open Sanctuary Backoffice →</a>
         <button type="button" class="btn btn-secondary" id="sm-signout-btn" style="width:100%;justify-content:center;">Sign Out</button>
       </div>
     </div>
@@ -964,7 +963,6 @@ const pathOptions = [
           const signForm = document.getElementById('sm-signin-form');
           const prof = document.getElementById('sm-profile');
           const heading = document.getElementById('sm-heading');
-          const boLink = document.getElementById('sm-backoffice-link');
           const inviteField = document.getElementById('sm-invite-field');
           const inviteInput = document.getElementById('reg-invite');
 
@@ -983,18 +981,6 @@ const pathOptions = [
             if (pPath) pPath.textContent = `Path of the ${PATH_NAMES[user.path] || 'Wayfarer'}${roleTag}`;
             if (pName) pName.textContent = user.name;
             if (pEmail) pEmail.textContent = user.email;
-
-            if (boLink) {
-              if (user.role === 'admin' || user.role === 'editor') {
-                boLink.textContent = 'Open Sanctuary Backoffice →';
-                boLink.hidden = false;
-              } else if (!this.hasAdmin) {
-                boLink.textContent = 'Claim Sanctuary Admin (/admin) →';
-                boLink.hidden = false;
-              } else {
-                boLink.hidden = true;
-              }
-            }
 
             if (this.mode === 'api' && user.stats) {
               if (sReact) sReact.textContent = String(user.stats.reactions || 0);
@@ -1362,9 +1348,11 @@ const pathOptions = [
       api.hydratePage();
     }
 
+    window.BabaylanSocial = api;
     if (!window.__socialRuntimeBound) {
       window.__socialRuntimeBound = true;
       document.addEventListener('astro:page-load', bindSocialDom);
+      document.addEventListener('babaylan:hydrate-social', () => api.hydratePage());
     }
     bindSocialDom();
   })();

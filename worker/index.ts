@@ -1,7 +1,9 @@
 // Cloudflare Worker entrypoint for babaylantales.com
-// Handles /api/* (D1 Auth, Roles, Invites, Backoffice CMS, Reactions, Comments, Media)
+// Handles /api/* (D1 Auth, Roles, Invites, World/Tales/Novels CMS, Taxonomies, Reactions, Comments, Media)
 // and /media/* (R2 Image/Asset Delivery).
-// All static Astro pages & bundles in ./dist are served directly from Cloudflare Edge Assets.
+// Static Astro pages & bundles in ./dist are served from Cloudflare Edge Assets.
+
+import { seedInitialCms } from './seed';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -60,9 +62,26 @@ interface UserRecord {
   is_banned: number;
 }
 
+interface LinkedEntryRef {
+  id: string;
+  type: string;
+  title: string;
+  href: string;
+}
+
 const VALID_PATHS = new Set(['nakhoda', 'pahlawan', 'dukun', 'pandai', 'pemburu', 'raja']);
 const VALID_ROLES = new Set(['reader', 'editor', 'admin']);
 const VALID_REG_MODES = new Set(['open', 'invite_only', 'closed']);
+const VALID_STATUSES = new Set(['published', 'draft', 'hidden']);
+
+const PAGE_SETTING_KEYS = [
+  'library_title',
+  'library_subtitle',
+  'tales_title',
+  'tales_subtitle',
+  'novels_title',
+  'novels_subtitle',
+] as const;
 
 const PATH_NAMES: Record<string, string> = {
   nakhoda: 'Nakhoda',
@@ -93,10 +112,45 @@ const ALLOWED_MEDIA_TYPES: Record<string, string> = {
 
 const SESSION_COOKIE = 'babaylan_session';
 const VISITOR_COOKIE = 'babaylan_vid';
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const VISITOR_TTL_SECONDS = 60 * 60 * 24 * 365; // 1 year
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+const VISITOR_TTL_SECONDS = 60 * 60 * 24 * 365;
+
+const WORLD_TABLES = [
+  'people',
+  'places',
+  'dungeons',
+  'monsters',
+  'events',
+  'items',
+  'world_entries',
+] as const;
+
+const ARCHIVE_TABLES = new Set([
+  'quests',
+  'people',
+  'places',
+  'dungeons',
+  'monsters',
+  'events',
+  'items',
+  'world_entries',
+]);
 
 let schemaPromise: Promise<void> | null = null;
+
+async function ensureColumns(
+  db: D1Database,
+  table: string,
+  required: Array<{ name: string; ddl: string }>
+): Promise<void> {
+  const cols = await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>();
+  const existing = new Set(cols.results.map((c) => c.name));
+  for (const col of required) {
+    if (!existing.has(col.name)) {
+      await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${col.ddl}`).run();
+    }
+  }
+}
 
 function ensureSchema(db: D1Database): Promise<void> {
   if (!schemaPromise) {
@@ -123,6 +177,17 @@ function ensureSchema(db: D1Database): Promise<void> {
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
         `CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`,
+        `CREATE TABLE IF NOT EXISTS taxonomies (
+          id TEXT PRIMARY KEY,
+          kind TEXT NOT NULL CHECK (kind IN ('category', 'tag')),
+          scope TEXT NOT NULL DEFAULT 'library',
+          slug TEXT NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT,
+          sort_order INTEGER NOT NULL DEFAULT 100,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          UNIQUE(kind, slug)
+        )`,
         `CREATE TABLE IF NOT EXISTS reactions (
           id TEXT PRIMARY KEY,
           entity_type TEXT NOT NULL,
@@ -178,7 +243,6 @@ function ensureSchema(db: D1Database): Promise<void> {
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
         `INSERT OR IGNORE INTO site_settings (key, value) VALUES ('registration_mode', 'open')`,
-        // World Archive & Story Publishing Tables
         `CREATE TABLE IF NOT EXISTS people (
           id TEXT PRIMARY KEY,
           slug TEXT NOT NULL UNIQUE,
@@ -191,6 +255,9 @@ function ensureSchema(db: D1Database): Promise<void> {
           summary TEXT NOT NULL,
           lore_note TEXT,
           cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'people',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
@@ -208,6 +275,9 @@ function ensureSchema(db: D1Database): Promise<void> {
           second_age TEXT,
           folklore_note TEXT,
           cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'places',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
@@ -225,6 +295,9 @@ function ensureSchema(db: D1Database): Promise<void> {
           first_age TEXT,
           second_age TEXT,
           cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'dungeons',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
@@ -241,6 +314,9 @@ function ensureSchema(db: D1Database): Promise<void> {
           spirit_etiquette TEXT NOT NULL DEFAULT '',
           heritage_credit TEXT,
           cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'monsters',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
@@ -255,22 +331,10 @@ function ensureSchema(db: D1Database): Promise<void> {
           summary TEXT NOT NULL,
           lore_note TEXT,
           cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'events',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
-          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-        )`,
-        `CREATE TABLE IF NOT EXISTS quests (
-          id TEXT PRIMARY KEY,
-          slug TEXT NOT NULL UNIQUE,
-          region_id TEXT,
-          title TEXT NOT NULL,
-          subtitle TEXT,
-          era_label TEXT,
-          novel_tie TEXT,
-          excerpt TEXT NOT NULL,
-          body_md TEXT,
-          cover_r2_key TEXT,
-          status TEXT NOT NULL DEFAULT 'published',
-          published_at TEXT,
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
         `CREATE TABLE IF NOT EXISTS items (
@@ -285,17 +349,105 @@ function ensureSchema(db: D1Database): Promise<void> {
           lore_note TEXT,
           cover_r2_key TEXT,
           model_r2_key TEXT,
+          category_slug TEXT DEFAULT 'items',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
           status TEXT NOT NULL DEFAULT 'published',
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )`,
+        `CREATE TABLE IF NOT EXISTS world_entries (
+          id TEXT PRIMARY KEY,
+          slug TEXT NOT NULL UNIQUE,
+          category_slug TEXT NOT NULL,
+          region_id TEXT,
+          name TEXT NOT NULL,
+          subtitle TEXT,
+          veil_only INTEGER NOT NULL DEFAULT 0,
+          summary TEXT NOT NULL,
+          lore_note TEXT,
+          cover_r2_key TEXT,
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
+          status TEXT NOT NULL DEFAULT 'published',
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )`,
+        `CREATE TABLE IF NOT EXISTS quests (
+          id TEXT PRIMARY KEY,
+          slug TEXT NOT NULL UNIQUE,
+          region_id TEXT,
+          title TEXT NOT NULL,
+          subtitle TEXT,
+          era_label TEXT,
+          novel_tie TEXT,
+          excerpt TEXT NOT NULL,
+          body_md TEXT,
+          cover_r2_key TEXT,
+          category_slug TEXT DEFAULT 'chronicle',
+          tags TEXT NOT NULL DEFAULT '[]',
+          linked_entries TEXT NOT NULL DEFAULT '[]',
+          status TEXT NOT NULL DEFAULT 'published',
+          published_at TEXT,
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )`,
+        `CREATE TABLE IF NOT EXISTS novels (
+          id TEXT PRIMARY KEY,
+          slug TEXT NOT NULL UNIQUE,
+          volume_number INTEGER NOT NULL DEFAULT 1,
+          series_label TEXT DEFAULT 'Babaylan: Blood & Spirit',
+          title TEXT NOT NULL,
+          subtitle TEXT,
+          description TEXT NOT NULL,
+          status_badge TEXT DEFAULT 'Serializing',
+          cover_r2_key TEXT,
+          primary_platform_name TEXT DEFAULT 'Royal Road',
+          primary_platform_url TEXT,
+          secondary_platform_name TEXT,
+          secondary_platform_url TEXT,
+          release_note TEXT,
+          category_slug TEXT DEFAULT 'main-series',
+          tags TEXT NOT NULL DEFAULT '[]',
+          status TEXT NOT NULL DEFAULT 'published',
+          sort_order INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )`,
+        `CREATE TABLE IF NOT EXISTS novel_chapters (
+          id TEXT PRIMARY KEY,
+          novel_id TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+          chapter_number INTEGER NOT NULL DEFAULT 1,
+          slug TEXT NOT NULL,
+          title TEXT NOT NULL,
+          summary TEXT,
+          body_md TEXT NOT NULL DEFAULT '',
+          author_note TEXT,
+          external_url TEXT,
+          tags TEXT NOT NULL DEFAULT '[]',
+          status TEXT NOT NULL DEFAULT 'published',
+          published_at TEXT,
+          updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+          UNIQUE(novel_id, slug)
+        )`,
+        `CREATE INDEX IF NOT EXISTS idx_chapters_novel ON novel_chapters(novel_id, chapter_number)`,
       ];
       await db.batch(ddl.map((sql) => db.prepare(sql)));
 
-      // Safe upgrade for existing live D1 databases created before is_banned existed
-      const cols = await db.prepare(`PRAGMA table_info(users)`).all<{ name: string }>();
-      if (!cols.results.some((c) => c.name === 'is_banned')) {
-        await db.prepare(`ALTER TABLE users ADD COLUMN is_banned INTEGER NOT NULL DEFAULT 0`).run();
+      await ensureColumns(db, 'users', [{ name: 'is_banned', ddl: 'is_banned INTEGER NOT NULL DEFAULT 0' }]);
+      for (const [tbl, defCat] of [
+        ['people', "'people'"],
+        ['places', "'places'"],
+        ['dungeons', "'dungeons'"],
+        ['monsters', "'monsters'"],
+        ['events', "'events'"],
+        ['items', "'items'"],
+        ['quests', "'chronicle'"],
+      ]) {
+        await ensureColumns(db, tbl, [
+          { name: 'category_slug', ddl: `category_slug TEXT DEFAULT ${defCat}` },
+          { name: 'tags', ddl: `tags TEXT NOT NULL DEFAULT '[]'` },
+          { name: 'linked_entries', ddl: `linked_entries TEXT NOT NULL DEFAULT '[]'` },
+        ]);
       }
+
+      await seedInitialCms(db);
     })().catch((err) => {
       schemaPromise = null;
       throw err;
@@ -305,7 +457,7 @@ function ensureSchema(db: D1Database): Promise<void> {
 }
 
 // -----------------------------------------------------------------------------
-// Crypto, Slug & Cookie Utilities
+// Helpers
 // -----------------------------------------------------------------------------
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -335,6 +487,57 @@ function slugify(input: string): string {
       .replace(/^-+|-+$/g, '')
       .slice(0, 64) || `entry-${randomHex(3)}`
   );
+}
+
+function normalizeStatus(val: unknown): 'published' | 'draft' | 'hidden' {
+  const s = String(val || '').trim().toLowerCase();
+  if (VALID_STATUSES.has(s)) return s as 'published' | 'draft' | 'hidden';
+  return 'published';
+}
+
+function parseJsonArray<T = unknown>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[];
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as T[]) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function cleanTagsInput(raw: unknown): string[] {
+  const arr = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string'
+      ? raw.split(',')
+      : [];
+  const out = new Set<string>();
+  for (const item of arr) {
+    const s = slugify(String(item || ''));
+    if (s && !s.startsWith('entry-')) out.add(s);
+  }
+  return Array.from(out);
+}
+
+function cleanLinkedEntriesInput(raw: unknown): LinkedEntryRef[] {
+  const arr = parseJsonArray<Record<string, unknown>>(raw);
+  const out: LinkedEntryRef[] = [];
+  for (const x of arr) {
+    const id = String(x.id || '').trim();
+    const title = String(x.title || '').trim();
+    if (!id || !title) continue;
+    const type = String(x.type || inferEntityType(id)).trim();
+    const href =
+      String(x.href || '').trim() ||
+      (type === 'tale' || type === 'quest'
+        ? `/tales/read?slug=${encodeURIComponent(id.replace(/^tale:/, ''))}`
+        : `/library#entry=${encodeURIComponent(id)}`);
+    out.push({ id, type, title, href });
+  }
+  return out;
 }
 
 async function sha256Hex(input: string): Promise<string> {
@@ -455,11 +658,29 @@ async function getRegistrationMode(db: D1Database): Promise<string> {
   return row && VALID_REG_MODES.has(row.value) ? row.value : 'open';
 }
 
-async function hasAnyAdmin(db: D1Database): Promise<boolean> {
-  const row = await db
-    .prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_banned = 0`)
-    .first<{ cnt: number }>();
-  return Number(row?.cnt ?? 0) > 0;
+async function getPageSettings(db: D1Database): Promise<Record<string, string>> {
+  const rows = await db
+    .prepare(
+      `SELECT key, value FROM site_settings WHERE key IN (${PAGE_SETTING_KEYS.map(() => '?').join(',')})`
+    )
+    .bind(...PAGE_SETTING_KEYS)
+    .all<{ key: string; value: string }>();
+  const out: Record<string, string> = {};
+  for (const r of rows.results) out[r.key] = r.value;
+  return out;
+}
+
+async function getAuthFlags(db: D1Database) {
+  const [regMode, adminCnt, userCnt] = await Promise.all([
+    getRegistrationMode(db),
+    db.prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_banned = 0`).first<{ cnt: number }>(),
+    db.prepare(`SELECT COUNT(*) AS cnt FROM users`).first<{ cnt: number }>(),
+  ]);
+  return {
+    registrationMode: regMode,
+    hasAdmin: Number(adminCnt?.cnt ?? 0) > 0,
+    hasAnyUser: Number(userCnt?.cnt ?? 0) > 0,
+  };
 }
 
 async function getAuthenticatedUser(
@@ -484,10 +705,7 @@ async function getAuthenticatedUser(
 
 async function getUserStats(db: D1Database, userId: string) {
   const [reactRow, cmtRow] = await Promise.all([
-    db
-      .prepare(`SELECT COUNT(*) AS cnt FROM reactions WHERE user_id = ?`)
-      .bind(userId)
-      .first<{ cnt: number }>(),
+    db.prepare(`SELECT COUNT(*) AS cnt FROM reactions WHERE user_id = ?`).bind(userId).first<{ cnt: number }>(),
     db
       .prepare(`SELECT COUNT(*) AS cnt FROM comments WHERE user_id = ? AND deleted_at IS NULL`)
       .bind(userId)
@@ -548,7 +766,9 @@ function inferEntityType(entityId: string, fallback = 'item'): string {
         'quest',
         'item',
         'person',
+        'world',
         'novel',
+        'chapter',
         'path',
         'class',
       ].includes(prefix)
@@ -626,38 +846,47 @@ async function getEntitySummary(db: D1Database, entityIds: string[], actorKey: s
 }
 
 // -----------------------------------------------------------------------------
-// World Archive & Story Helpers (7 D1 tables)
+// Catalog Serialization Helpers
 // -----------------------------------------------------------------------------
-const ARCHIVE_TABLES = new Set([
-  'quests',
-  'people',
-  'places',
-  'dungeons',
-  'monsters',
-  'events',
-  'items',
-]);
+interface TaxonomyRow {
+  id: string;
+  kind: 'category' | 'tag';
+  scope: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+}
 
-async function fetchPublishedCatalog(db: D1Database) {
-  const [quests, people, places, dungeons, monsters, events, items] = await Promise.all([
-    db.prepare(`SELECT * FROM quests WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM people WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM places WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM dungeons WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM monsters WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM events WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-    db.prepare(`SELECT * FROM items WHERE status = 'published' ORDER BY updated_at DESC`).all<Record<string, unknown>>(),
-  ]);
+async function fetchTaxonomies(db: D1Database): Promise<{ categories: TaxonomyRow[]; tags: TaxonomyRow[] }> {
+  const rows = await db
+    .prepare(`SELECT id, kind, scope, slug, name, description, sort_order FROM taxonomies ORDER BY sort_order ASC, name ASC`)
+    .all<TaxonomyRow>();
+  return {
+    categories: rows.results.filter((r) => r.kind === 'category'),
+    tags: rows.results.filter((r) => r.kind === 'tag'),
+  };
+}
 
-  const entries: Array<Record<string, unknown>> = [];
+function serializeWorldRow(
+  table: string,
+  r: Record<string, unknown>,
+  catNameMap: Map<string, string>
+) {
+  const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
+  const tags = parseJsonArray<string>(r.tags);
+  const linkedEntries = parseJsonArray<LinkedEntryRef>(r.linked_entries);
+  const coverUrl = normalizeMediaUrl(r.cover_r2_key as string | null);
 
-  for (const r of quests.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
-    entries.push({
+  if (table === 'quests') {
+    const catSlug = String(r.category_slug || 'chronicle');
+    return {
       id: r.id,
+      _table: 'quests',
       slug: r.slug,
       category: 'tale',
-      categoryLabel: 'Chronicles',
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Chronicle',
       title: r.title,
       subtitle: r.subtitle || '',
       meta: String(r.era_label || 'Chronicle'),
@@ -666,22 +895,28 @@ async function fetchPublishedCatalog(db: D1Database) {
       regionSlug: reg.slug,
       summary: r.excerpt,
       note: r.novel_tie ? `Echoes ${r.novel_tie}` : '',
+      bodyMd: r.body_md || '',
       veilOnly: false,
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: `/tales/read?slug=${encodeURIComponent(String(r.slug))}`,
       hrefLabel: 'Read Chronicle →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of people.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
+  if (table === 'people') {
+    const catSlug = String(r.category_slug || 'people');
     const pathLabel = PATH_NAMES[String(r.path_slug || '')] || String(r.path_slug || '');
-    entries.push({
+    return {
       id: r.id,
+      _table: 'people',
       slug: r.slug,
-      category: 'person',
-      categoryLabel: 'People',
+      category: catSlug === 'people' ? 'person' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'People',
       title: r.name,
       meta: [r.epithet, pathLabel, r.era_label].filter(Boolean).join(' · ') || 'Figure of Nusantara',
       regionId: r.region_id || '',
@@ -690,20 +925,25 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.summary,
       note: r.lore_note || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
-      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/library',
+      tags,
+      linkedEntries,
+      coverUrl,
+      href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/codex',
       hrefLabel: 'Homeland Shore →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of places.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
-    entries.push({
+  if (table === 'places') {
+    const catSlug = String(r.category_slug || 'places');
+    return {
       id: r.id,
+      _table: 'places',
       slug: r.slug,
-      category: 'place',
-      categoryLabel: 'Places',
+      category: catSlug === 'places' ? 'place' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Places',
       title: r.name,
       meta: String(r.kind || 'Landmark'),
       regionId: r.region_id || '',
@@ -712,20 +952,25 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.summary,
       note: r.folklore_note || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/atlas',
       hrefLabel: 'Region Dossier →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of dungeons.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
-    entries.push({
+  if (table === 'dungeons') {
+    const catSlug = String(r.category_slug || 'dungeons');
+    return {
       id: r.id,
+      _table: 'dungeons',
       slug: r.slug,
-      category: 'dungeon',
-      categoryLabel: 'Sanctuaries',
+      category: catSlug === 'dungeons' ? 'dungeon' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Sanctuaries',
       title: r.name,
       meta: `Ilalim: ${r.ilalim_layer || 'Ugat'} · ${r.kind === 'secret' ? 'Hidden Sanctuary' : 'Root Threshold'}`,
       regionId: r.region_id || '',
@@ -734,20 +979,25 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.summary,
       note: r.first_age || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/atlas',
       hrefLabel: 'Locate in Atlas →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of monsters.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
-    entries.push({
+  if (table === 'monsters') {
+    const catSlug = String(r.category_slug || 'monsters');
+    return {
       id: r.id,
+      _table: 'monsters',
       slug: r.slug,
-      category: 'spirit',
-      categoryLabel: 'Spirits & Beasts',
+      category: catSlug === 'monsters' ? 'spirit' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Spirits & Beasts',
       title: r.name,
       meta: [r.epithet, r.pronunciation].filter(Boolean).join(' · ') || 'Entity',
       regionId: r.region_id || '',
@@ -756,20 +1006,25 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.mortal_rumor,
       note: r.spirit_etiquette || r.heritage_credit || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: '/codex#spirits',
       hrefLabel: 'View in Codex →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of events.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
-    entries.push({
+  if (table === 'events') {
+    const catSlug = String(r.category_slug || 'events');
+    return {
       id: r.id,
+      _table: 'events',
       slug: r.slug,
-      category: 'event',
-      categoryLabel: 'Events',
+      category: catSlug === 'events' ? 'event' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Events',
       title: r.name,
       meta: [r.kind, r.season].filter(Boolean).join(' · ') || 'World Event',
       regionId: r.region_id || '',
@@ -778,21 +1033,26 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.summary,
       note: r.lore_note || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/atlas',
       hrefLabel: 'Explore Coast →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  for (const r of items.results) {
-    const reg = REGION_META[String(r.region_id || '')] || { name: 'Nusantara', slug: 'all' };
+  if (table === 'items') {
+    const catSlug = String(r.category_slug || 'items');
     const pathLabel = PATH_NAMES[String(r.path_slug || '')] || String(r.path_slug || '');
-    entries.push({
+    return {
       id: r.id,
+      _table: 'items',
       slug: r.slug,
-      category: 'item',
-      categoryLabel: 'Relics & Items',
+      category: catSlug === 'items' ? 'item' : catSlug,
+      categorySlug: catSlug,
+      categoryLabel: catNameMap.get(catSlug) || 'Relics & Items',
       title: r.name,
       meta: [r.kind, pathLabel].filter(Boolean).join(' · ') || 'Relic',
       regionId: r.region_id || '',
@@ -801,14 +1061,76 @@ async function fetchPublishedCatalog(db: D1Database) {
       summary: r.summary,
       note: r.lore_note || '',
       veilOnly: Boolean(r.veil_only),
-      coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+      tags,
+      linkedEntries,
+      coverUrl,
       href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/codex',
       hrefLabel: 'Origin Shore →',
+      status: r.status || 'published',
       updatedAt: r.updated_at,
-    });
+    };
   }
 
-  return entries;
+  // world_entries (custom library categories)
+  const catSlug = String(r.category_slug || 'lore');
+  return {
+    id: r.id,
+    _table: 'world_entries',
+    slug: r.slug,
+    category: catSlug,
+    categorySlug: catSlug,
+    categoryLabel: catNameMap.get(catSlug) || catSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    title: r.name,
+    meta: String(r.subtitle || ''),
+    regionId: r.region_id || '',
+    regionName: reg.name,
+    regionSlug: reg.slug,
+    summary: r.summary,
+    note: r.lore_note || '',
+    veilOnly: Boolean(r.veil_only),
+    tags,
+    linkedEntries,
+    coverUrl,
+    href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/library',
+    hrefLabel: 'Explore Shore →',
+    status: r.status || 'published',
+    updatedAt: r.updated_at,
+  };
+}
+
+async function fetchPublicCatalog(db: D1Database, scope: string) {
+  const [{ categories, tags }, pageSettings] = await Promise.all([
+    fetchTaxonomies(db),
+    getPageSettings(db),
+  ]);
+  const catNameMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+  const tablesToQuery: string[] =
+    scope === 'library'
+      ? [...WORLD_TABLES]
+      : scope === 'tales'
+        ? ['quests']
+        : [...WORLD_TABLES, 'quests'];
+
+  const results = await Promise.all(
+    tablesToQuery.map(async (tbl) => {
+      const q = await db
+        .prepare(`SELECT * FROM ${tbl} WHERE status = 'published' ORDER BY updated_at DESC`)
+        .all<Record<string, unknown>>();
+      return q.results.map((row) => serializeWorldRow(tbl, row, catNameMap));
+    })
+  );
+
+  const entries = results.flat();
+  const filteredCats = categories.filter((c) => scope === 'all' || c.scope === scope || c.scope === 'all');
+  const filteredTags = tags.filter((t) => scope === 'all' || t.scope === scope || t.scope === 'all');
+
+  return {
+    entries,
+    categories: filteredCats,
+    tags: filteredTags,
+    pageSettings,
+  };
 }
 
 // -----------------------------------------------------------------------------
@@ -867,10 +1189,7 @@ export default {
 
         // Health Check
         if (pathname === '/api/health' && request.method === 'GET') {
-          const [registrationMode, hasAdmin] = await Promise.all([
-            getRegistrationMode(env.DB),
-            hasAnyAdmin(env.DB),
-          ]);
+          const flags = await getAuthFlags(env.DB);
           return jsonResponse(
             {
               ok: true,
@@ -878,38 +1197,29 @@ export default {
               r2: Boolean(env.MEDIA),
               authenticated: Boolean(user),
               role: user?.role ?? null,
-              registrationMode,
-              hasAdmin,
+              ...flags,
             },
             200,
             setCookies
           );
         }
 
-        // Auth: Current Reader + Site Flags
+        // Auth: Current User + Site Flags
         if (pathname === '/api/auth/me' && request.method === 'GET') {
-          const [registrationMode, hasAdmin] = await Promise.all([
-            getRegistrationMode(env.DB),
-            hasAnyAdmin(env.DB),
-          ]);
+          const flags = await getAuthFlags(env.DB);
           if (!user) {
-            return jsonResponse({ user: null, registrationMode, hasAdmin }, 200, setCookies);
+            return jsonResponse({ user: null, ...flags }, 200, setCookies);
           }
           const stats = await getUserStats(env.DB, user.id);
-          return jsonResponse(
-            { user: serializeUser(user, stats), registrationMode, hasAdmin },
-            200,
-            setCookies
-          );
+          return jsonResponse({ user: serializeUser(user, stats), ...flags }, 200, setCookies);
         }
 
-        // Invites: Check Code Validity (Public)
+        // Invites: Check Code Validity
         if (pathname === '/api/invites/check' && request.method === 'GET') {
           const code = (url.searchParams.get('code') || '').trim();
           if (!code) return jsonResponse({ ok: false, valid: false }, 400);
           const inv = await env.DB.prepare(
-            `SELECT id, role, email, expires_at, used_at, revoked_at
-             FROM invites WHERE code = ? LIMIT 1`
+            `SELECT id, role, email, expires_at, used_at, revoked_at FROM invites WHERE code = ? LIMIT 1`
           )
             .bind(code)
             .first<{
@@ -932,7 +1242,7 @@ export default {
           });
         }
 
-        // Invites: Redeem Code for Existing Signed-In Account
+        // Invites: Redeem Code
         if (pathname === '/api/invites/accept' && request.method === 'POST') {
           if (!user) return jsonResponse({ ok: false, error: 'Sign in first to redeem an invite.' }, 401);
           const body = (await request.json().catch(() => ({}))) as Record<string, string>;
@@ -940,8 +1250,7 @@ export default {
           if (!code) return jsonResponse({ ok: false, error: 'Invite code required.' }, 400);
 
           const inv = await env.DB.prepare(
-            `SELECT id, role, email, expires_at, used_at, revoked_at
-             FROM invites WHERE code = ? LIMIT 1`
+            `SELECT id, role, email, expires_at, used_at, revoked_at FROM invites WHERE code = ? LIMIT 1`
           )
             .bind(code)
             .first<{
@@ -962,20 +1271,14 @@ export default {
 
           const nextRole = user.role === 'admin' ? 'admin' : inv.role;
           await env.DB.batch([
-            env.DB.prepare(`UPDATE users SET role = ?, updated_at = datetime('now') WHERE id = ?`).bind(
-              nextRole,
-              user.id
-            ),
-            env.DB.prepare(`UPDATE invites SET used_by = ?, used_at = datetime('now') WHERE id = ?`).bind(
-              user.id,
-              inv.id
-            ),
+            env.DB.prepare(`UPDATE users SET role = ?, updated_at = datetime('now') WHERE id = ?`).bind(nextRole, user.id),
+            env.DB.prepare(`UPDATE invites SET used_by = ?, used_at = datetime('now') WHERE id = ?`).bind(user.id, inv.id),
           ]);
           const stats = await getUserStats(env.DB, user.id);
           return jsonResponse({ ok: true, user: serializeUser({ ...user, role: nextRole }, stats) }, 200, setCookies);
         }
 
-        // Auth: Register (Respects registration_mode + optional inviteCode + env.ADMIN_EMAIL)
+        // Auth: Register
         if (pathname === '/api/auth/register' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as Record<string, string>;
           const name = (body.name || '').trim();
@@ -1018,29 +1321,19 @@ export default {
               return jsonResponse({ ok: false, error: 'Invite code is invalid or expired.' }, 400);
             }
             if (inviteRow.email && inviteRow.email.toLowerCase() !== email) {
-              return jsonResponse(
-                { ok: false, error: `This invite is locked to ${inviteRow.email}.` },
-                403
-              );
+              return jsonResponse({ ok: false, error: `This invite is locked to ${inviteRow.email}.` }, 403);
             }
           }
 
-          const regMode = await getRegistrationMode(env.DB);
-          const isEnvAdmin =
-            Boolean(env.ADMIN_EMAIL) && env.ADMIN_EMAIL!.trim().toLowerCase() === email;
+          const flags = await getAuthFlags(env.DB);
+          const isEnvAdmin = Boolean(env.ADMIN_EMAIL) && env.ADMIN_EMAIL!.trim().toLowerCase() === email;
 
-          if (!inviteRow && !isEnvAdmin) {
-            if (regMode === 'closed') {
-              return jsonResponse(
-                { ok: false, error: 'New registrations are currently closed by the Sanctuary Admin.' },
-                403
-              );
+          if (!inviteRow && !isEnvAdmin && flags.hasAnyUser) {
+            if (flags.registrationMode === 'closed') {
+              return jsonResponse({ ok: false, error: 'New registrations are currently closed.' }, 403);
             }
-            if (regMode === 'invite_only') {
-              return jsonResponse(
-                { ok: false, error: 'Registration currently requires an invite code.' },
-                403
-              );
+            if (flags.registrationMode === 'invite_only') {
+              return jsonResponse({ ok: false, error: 'Registration currently requires an invite code.' }, 403);
             }
           }
 
@@ -1048,10 +1341,7 @@ export default {
             .bind(email)
             .first<{ id: string }>();
           if (existing) {
-            return jsonResponse(
-              { ok: false, error: 'An account with this email is already registered.' },
-              409
-            );
+            return jsonResponse({ ok: false, error: 'An account with this email is already registered.' }, 409);
           }
 
           const baseHandle = slugify(name).slice(0, 24) || 'wayfarer';
@@ -1112,19 +1402,12 @@ export default {
             .first<UserRecord>();
 
           if (!found || !(await verifyPassword(password, found.password_hash))) {
-            return jsonResponse(
-              { ok: false, error: 'No matching reader account or passphrase found.' },
-              401
-            );
+            return jsonResponse({ ok: false, error: 'Invalid credentials.' }, 401);
           }
           if (found.is_banned) {
-            return jsonResponse(
-              { ok: false, error: 'This account has been suspended by the Sanctuary Admin.' },
-              403
-            );
+            return jsonResponse({ ok: false, error: 'This account has been suspended.' }, 403);
           }
 
-          // Auto-promote if ADMIN_EMAIL env var matches
           if (
             env.ADMIN_EMAIL &&
             env.ADMIN_EMAIL.trim().toLowerCase() === found.email.toLowerCase() &&
@@ -1151,21 +1434,135 @@ export default {
           return jsonResponse({ ok: true }, 200, setCookies);
         }
 
-        // Public Live Catalog (Published Stories + People + Places + Dungeons + Monsters + Events + Items)
+        // Public Live Catalog (?scope=library|tales|all)
         if (pathname === '/api/catalog' && request.method === 'GET') {
-          const entries = await fetchPublishedCatalog(env.DB);
-          return jsonResponse({ ok: true, entries }, 200, setCookies);
+          const scope = (url.searchParams.get('scope') || 'all').trim();
+          const validScope = scope === 'library' || scope === 'tales' ? scope : 'all';
+          const catalog = await fetchPublicCatalog(env.DB, validScope);
+          return jsonResponse({ ok: true, scope: validScope, ...catalog }, 200, setCookies);
         }
 
-        // Public Story Reader by Slug (D1-published Chronicles)
+        // Public Novels Showcase & Delayed Serialized Chapters
+        if (pathname === '/api/novels' && request.method === 'GET') {
+          const [novelsRes, chaptersRes, taxRes, pageSettings] = await Promise.all([
+            dbQueryNovels(env.DB, true),
+            env.DB.prepare(
+              `SELECT id, novel_id, chapter_number, slug, title, summary, external_url, published_at, tags
+               FROM novel_chapters
+               WHERE status = 'published'
+               ORDER BY chapter_number ASC, published_at ASC`
+            ).all<Record<string, unknown>>(),
+            fetchTaxonomies(env.DB),
+            getPageSettings(env.DB),
+          ]);
+
+          const chaptersByNovel = new Map<string, Array<Record<string, unknown>>>();
+          for (const ch of chaptersRes.results) {
+            const nid = String(ch.novel_id);
+            const arr = chaptersByNovel.get(nid) || [];
+            arr.push({
+              id: ch.id,
+              novelId: nid,
+              chapterNumber: Number(ch.chapter_number),
+              slug: ch.slug,
+              title: ch.title,
+              summary: ch.summary || '',
+              externalUrl: ch.external_url || '',
+              publishedAt: ch.published_at || '',
+              tags: parseJsonArray<string>(ch.tags),
+            });
+            chaptersByNovel.set(nid, arr);
+          }
+
+          const novels = novelsRes.map((n) => ({
+            ...n,
+            chapters: chaptersByNovel.get(String(n.id)) || [],
+          }));
+
+          return jsonResponse(
+            {
+              ok: true,
+              novels,
+              categories: taxRes.categories.filter((c) => c.scope === 'novels' || c.scope === 'all'),
+              tags: taxRes.tags.filter((t) => t.scope === 'novels' || t.scope === 'all'),
+              pageSettings,
+            },
+            200,
+            setCookies
+          );
+        }
+
+        // Public Novel Chapter Reader (/api/novels/:novelSlug/chapters/:chapterSlug)
+        const chMatch = pathname.match(/^\/api\/novels\/([^/]+)\/chapters\/([^/]+)$/);
+        if (chMatch && request.method === 'GET') {
+          const novelSlug = decodeURIComponent(chMatch[1]);
+          const chSlug = decodeURIComponent(chMatch[2]);
+
+          const novelRow = await env.DB.prepare(
+            `SELECT * FROM novels WHERE slug = ? OR id = ? LIMIT 1`
+          )
+            .bind(novelSlug, novelSlug)
+            .first<Record<string, unknown>>();
+          if (!novelRow || (novelRow.status !== 'published' && !isEditorOrAdmin(user))) {
+            return jsonResponse({ ok: false, error: 'Novel not found.' }, 404);
+          }
+
+          const chRow = await env.DB.prepare(
+            `SELECT * FROM novel_chapters WHERE novel_id = ? AND slug = ? LIMIT 1`
+          )
+            .bind(String(novelRow.id), chSlug)
+            .first<Record<string, unknown>>();
+          if (!chRow || (chRow.status !== 'published' && !isEditorOrAdmin(user))) {
+            return jsonResponse({ ok: false, error: 'Chapter not found.' }, 404);
+          }
+
+          const siblings = await env.DB.prepare(
+            `SELECT id, chapter_number, slug, title FROM novel_chapters
+             WHERE novel_id = ? AND status = 'published'
+             ORDER BY chapter_number ASC, published_at ASC`
+          )
+            .bind(String(novelRow.id))
+            .all<{ id: string; chapter_number: number; slug: string; title: string }>();
+
+          const idx = siblings.results.findIndex((s) => s.slug === chRow.slug);
+          const prevChapter = idx > 0 ? siblings.results[idx - 1] : null;
+          const nextChapter = idx >= 0 && idx < siblings.results.length - 1 ? siblings.results[idx + 1] : null;
+
+          return jsonResponse(
+            {
+              ok: true,
+              novel: serializeNovel(novelRow),
+              chapter: {
+                id: chRow.id,
+                novelId: chRow.novel_id,
+                chapterNumber: Number(chRow.chapter_number),
+                slug: chRow.slug,
+                title: chRow.title,
+                summary: chRow.summary || '',
+                bodyMd: chRow.body_md || '',
+                authorNote: chRow.author_note || '',
+                externalUrl: chRow.external_url || '',
+                tags: parseJsonArray<string>(chRow.tags),
+                status: chRow.status,
+                publishedAt: chRow.published_at || chRow.updated_at,
+              },
+              prevChapter,
+              nextChapter,
+            },
+            200,
+            setCookies
+          );
+        }
+
+        // Public Story Reader by Slug
         if (pathname.startsWith('/api/stories/') && request.method === 'GET') {
           const slug = decodeURIComponent(pathname.slice('/api/stories/'.length)).trim();
           if (!slug) return jsonResponse({ ok: false, error: 'Slug required' }, 400);
-          const row = await env.DB.prepare(`SELECT * FROM quests WHERE slug = ? LIMIT 1`)
-            .bind(slug)
+          const row = await env.DB.prepare(`SELECT * FROM quests WHERE slug = ? OR id = ? LIMIT 1`)
+            .bind(slug, `tale:${slug}`)
             .first<Record<string, unknown>>();
           if (!row || (row.status !== 'published' && !isEditorOrAdmin(user))) {
-            return jsonResponse({ ok: false, error: 'Chronicle not found.' }, 404);
+            return jsonResponse({ ok: false, error: 'Story not found.' }, 404);
           }
           const reg = REGION_META[String(row.region_id || '')] || { name: 'Nusantara', slug: 'all' };
           return jsonResponse(
@@ -1178,11 +1575,15 @@ export default {
                 subtitle: row.subtitle || '',
                 eraLabel: row.era_label || 'Chronicle of Nusantara',
                 novelTie: row.novel_tie || '',
+                regionId: row.region_id || '',
                 regionName: reg.name,
                 regionSlug: reg.slug,
                 excerpt: row.excerpt,
                 bodyMd: row.body_md || '',
                 coverUrl: normalizeMediaUrl(row.cover_r2_key as string | null),
+                categorySlug: row.category_slug || 'chronicle',
+                tags: parseJsonArray<string>(row.tags),
+                linkedEntries: parseJsonArray<LinkedEntryRef>(row.linked_entries),
                 status: row.status,
                 publishedAt: row.published_at || row.updated_at,
               },
@@ -1198,13 +1599,13 @@ export default {
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean)
-            .slice(0, 120);
+            .slice(0, 150);
           const uniqueIds = Array.from(new Set(rawIds));
           const items = await getEntitySummary(env.DB, uniqueIds, actorKey);
           return jsonResponse({ ok: true, items }, 200, setCookies);
         }
 
-        // Social: Toggle Reaction
+        // Social: Toggle Reaction (Guests + Users)
         if (pathname === '/api/social/react' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as Record<string, string>;
           const entityId = (body.entityId || '').trim();
@@ -1288,7 +1689,7 @@ export default {
           return jsonResponse({ ok: true, comments }, 200, setCookies);
         }
 
-        // Social: Post Comment (Auth Required)
+        // Social: Post Comment (Registered Users Only)
         if (pathname === '/api/social/comments' && request.method === 'POST') {
           if (!user) {
             return jsonResponse({ ok: false, error: 'Please register or sign in to comment.' }, 401);
@@ -1330,7 +1731,7 @@ export default {
           );
         }
 
-        // Social: Delete Comment (Owner, Editor, or Admin)
+        // Social: Delete Comment
         if (pathname.startsWith('/api/social/comments/') && request.method === 'DELETE') {
           if (!user) return jsonResponse({ ok: false, error: 'Sign in required.' }, 401);
           const commentId = decodeURIComponent(pathname.slice('/api/social/comments/'.length));
@@ -1353,16 +1754,13 @@ export default {
           return jsonResponse({ ok: true }, 200, setCookies);
         }
 
-        // Media: Upload Image / 3D Asset to R2 (LOCKED to Admin & Editor)
+        // Media Upload (Admin / Editor Only)
         if (pathname === '/api/media/upload' && request.method === 'POST') {
           if (!env.MEDIA) {
             return jsonResponse({ ok: false, error: 'R2 bucket MEDIA is not bound.' }, 503);
           }
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse(
-              { ok: false, error: 'Media upload is restricted to Admins & Invited Lorekeepers.' },
-              403
-            );
+            return jsonResponse({ ok: false, error: 'Media upload requires Admin or Editor access.' }, 403);
           }
 
           const form = await request.formData();
@@ -1421,7 +1819,7 @@ export default {
           );
         }
 
-        // Media: List Assets (Public Read for Library Thumbnail Hydration)
+        // Media List
         if (pathname === '/api/media' && request.method === 'GET') {
           const entityId = (url.searchParams.get('entityId') || '').trim();
           const query = entityId
@@ -1464,7 +1862,7 @@ export default {
           );
         }
 
-        // Media: Delete Asset (LOCKED to Admin & Editor)
+        // Media Delete
         if (pathname.startsWith('/api/media/') && request.method === 'DELETE') {
           if (!isEditorOrAdmin(user)) {
             return jsonResponse({ ok: false, error: 'Restricted to Admins & Editors.' }, 403);
@@ -1480,34 +1878,27 @@ export default {
         }
 
         // =====================================================================
-        // BACKOFFICE ADMIN & EDITOR ENDPOINTS (/api/admin/*)
+        // ADMIN CMS ENDPOINTS (/api/admin/*)
         // =====================================================================
 
-        // One-Time First Admin Bootstrap (Permanently locks once 1 admin exists)
+        // One-Time First Admin Bootstrap
         if (pathname === '/api/admin/claim' && request.method === 'POST') {
-          if (!user) return jsonResponse({ ok: false, error: 'Sign in first to claim Admin.' }, 401);
-          const alreadyHasAdmin = await hasAnyAdmin(env.DB);
-          if (alreadyHasAdmin) {
-            return jsonResponse(
-              { ok: false, error: 'An Admin already exists. Ask the Admin for an invite link.' },
-              403
-            );
+          if (!user) return jsonResponse({ ok: false, error: 'Sign in first to initialize Admin.' }, 401);
+          const flags = await getAuthFlags(env.DB);
+          if (flags.hasAdmin) {
+            return jsonResponse({ ok: false, error: 'An Admin account already exists.' }, 403);
           }
           await env.DB.prepare(`UPDATE users SET role = 'admin', updated_at = datetime('now') WHERE id = ?`)
             .bind(user.id)
             .run();
           const stats = await getUserStats(env.DB, user.id);
-          return jsonResponse(
-            { ok: true, user: serializeUser({ ...user, role: 'admin' }, stats) },
-            200,
-            setCookies
-          );
+          return jsonResponse({ ok: true, user: serializeUser({ ...user, role: 'admin' }, stats) }, 200, setCookies);
         }
 
-        // Backoffice Overview (Editor or Admin)
+        // Admin Overview
         if (pathname === '/api/admin/overview' && request.method === 'GET') {
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse({ ok: false, error: 'Backoffice access requires Editor or Admin role.' }, 403);
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
           }
           const [
             qCnt,
@@ -1517,10 +1908,15 @@ export default {
             monCnt,
             evCnt,
             itCnt,
+            weCnt,
+            novCnt,
+            chCnt,
+            taxCnt,
             usrCnt,
             cmtCnt,
             medCnt,
             regMode,
+            pageSettings,
           ] = await Promise.all([
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM quests`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM people`).first<{ cnt: number }>(),
@@ -1529,18 +1925,34 @@ export default {
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM monsters`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM events`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM items`).first<{ cnt: number }>(),
+            env.DB.prepare(`SELECT COUNT(*) AS cnt FROM world_entries`).first<{ cnt: number }>(),
+            env.DB.prepare(`SELECT COUNT(*) AS cnt FROM novels`).first<{ cnt: number }>(),
+            env.DB.prepare(`SELECT COUNT(*) AS cnt FROM novel_chapters`).first<{ cnt: number }>(),
+            env.DB.prepare(`SELECT COUNT(*) AS cnt FROM taxonomies`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM users`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM comments WHERE deleted_at IS NULL`).first<{ cnt: number }>(),
             env.DB.prepare(`SELECT COUNT(*) AS cnt FROM media_assets`).first<{ cnt: number }>(),
             getRegistrationMode(env.DB),
+            getPageSettings(env.DB),
           ]);
+
+          const worldTotal =
+            Number(peoCnt?.cnt ?? 0) +
+            Number(plaCnt?.cnt ?? 0) +
+            Number(dunCnt?.cnt ?? 0) +
+            Number(monCnt?.cnt ?? 0) +
+            Number(evCnt?.cnt ?? 0) +
+            Number(itCnt?.cnt ?? 0) +
+            Number(weCnt?.cnt ?? 0);
 
           return jsonResponse(
             {
               ok: true,
               registrationMode: regMode,
+              pageSettings,
               r2Configured: Boolean(env.MEDIA),
               counts: {
+                world: worldTotal,
                 quests: Number(qCnt?.cnt ?? 0),
                 people: Number(peoCnt?.cnt ?? 0),
                 places: Number(plaCnt?.cnt ?? 0),
@@ -1548,6 +1960,10 @@ export default {
                 monsters: Number(monCnt?.cnt ?? 0),
                 events: Number(evCnt?.cnt ?? 0),
                 items: Number(itCnt?.cnt ?? 0),
+                world_entries: Number(weCnt?.cnt ?? 0),
+                novels: Number(novCnt?.cnt ?? 0),
+                chapters: Number(chCnt?.cnt ?? 0),
+                taxonomies: Number(taxCnt?.cnt ?? 0),
                 users: Number(usrCnt?.cnt ?? 0),
                 comments: Number(cmtCnt?.cnt ?? 0),
                 media: Number(medCnt?.cnt ?? 0),
@@ -1558,24 +1974,50 @@ export default {
           );
         }
 
-        // Backoffice: List Entries by Table (includes Drafts & Published)
+        // Admin Entries List (supports type = all_world or any ARCHIVE_TABLES)
         if (pathname === '/api/admin/entries' && request.method === 'GET') {
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse({ ok: false, error: 'Editor or Admin access required.' }, 403);
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
           }
-          const table = (url.searchParams.get('type') || 'quests').trim();
-          if (!ARCHIVE_TABLES.has(table)) {
+          const reqType = (url.searchParams.get('type') || 'quests').trim();
+          const { categories } = await fetchTaxonomies(env.DB);
+          const catNameMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+          if (reqType === 'all_world') {
+            const results = await Promise.all(
+              WORLD_TABLES.map(async (tbl) => {
+                const q = await env.DB.prepare(`SELECT * FROM ${tbl} ORDER BY updated_at DESC LIMIT 200`).all<
+                  Record<string, unknown>
+                >();
+                return q.results.map((r) => ({
+                  ...r,
+                  _table: tbl,
+                  normalized: serializeWorldRow(tbl, r, catNameMap),
+                  tags: parseJsonArray<string>(r.tags),
+                  linkedEntries: parseJsonArray<LinkedEntryRef>(r.linked_entries),
+                  coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
+                }));
+              })
+            );
+            return jsonResponse({ ok: true, type: 'all_world', entries: results.flat() }, 200, setCookies);
+          }
+
+          if (!ARCHIVE_TABLES.has(reqType)) {
             return jsonResponse({ ok: false, error: 'Unknown archive type.' }, 400);
           }
-          const rows = await env.DB.prepare(`SELECT * FROM ${table} ORDER BY updated_at DESC LIMIT 200`).all<
+          const rows = await env.DB.prepare(`SELECT * FROM ${reqType} ORDER BY updated_at DESC LIMIT 250`).all<
             Record<string, unknown>
           >();
           return jsonResponse(
             {
               ok: true,
-              type: table,
+              type: reqType,
               entries: rows.results.map((r) => ({
                 ...r,
+                _table: reqType,
+                normalized: serializeWorldRow(reqType, r, catNameMap),
+                tags: parseJsonArray<string>(r.tags),
+                linkedEntries: parseJsonArray<LinkedEntryRef>(r.linked_entries),
                 coverUrl: normalizeMediaUrl(r.cover_r2_key as string | null),
               })),
             },
@@ -1584,10 +2026,10 @@ export default {
           );
         }
 
-        // Backoffice: Create or Update Entry in Any of the 7 World Tables
+        // Admin Entries Save (Create or Update any of the 8 CMS entry tables)
         if (pathname === '/api/admin/entries' && request.method === 'POST') {
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse({ ok: false, error: 'Editor or Admin access required.' }, 403);
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
           }
           const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
           const table = String(body.type || '').trim();
@@ -1595,10 +2037,12 @@ export default {
             return jsonResponse({ ok: false, error: 'Unknown archive type.' }, 400);
           }
 
-          const status = body.status === 'draft' ? 'draft' : 'published';
+          const status = normalizeStatus(body.status);
           const regionId = String(body.regionId || 'region:maharlika').trim() || null;
           const veilOnly = body.veilOnly ? 1 : 0;
           const coverKey = stripMediaPrefix(String(body.coverR2Key || ''));
+          const tagsJson = JSON.stringify(cleanTagsInput(body.tags));
+          const linkedJson = JSON.stringify(cleanLinkedEntriesInput(body.linkedEntries));
 
           if (table === 'quests') {
             const title = String(body.title || '').trim();
@@ -1608,14 +2052,16 @@ export default {
             }
             const slug = slugify(String(body.slug || title));
             const id = String(body.id || `tale:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'chronicle').trim() || 'chronicle';
             await env.DB.prepare(
-              `INSERT INTO quests (id, slug, region_id, title, subtitle, era_label, novel_tie, excerpt, body_md, cover_r2_key, status, published_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'published' THEN datetime('now') ELSE NULL END, datetime('now'))
+              `INSERT INTO quests (id, slug, region_id, title, subtitle, era_label, novel_tie, excerpt, body_md, cover_r2_key, category_slug, tags, linked_entries, status, published_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'published' THEN datetime('now') ELSE NULL END, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, title=excluded.title, subtitle=excluded.subtitle,
                  era_label=excluded.era_label, novel_tie=excluded.novel_tie, excerpt=excluded.excerpt,
-                 body_md=excluded.body_md, cover_r2_key=excluded.cover_r2_key, status=excluded.status,
-                 published_at=COALESCE(quests.published_at, excluded.published_at), updated_at=datetime('now')`
+                 body_md=excluded.body_md, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
+                 status=excluded.status, published_at=COALESCE(quests.published_at, excluded.published_at), updated_at=datetime('now')`
             )
               .bind(
                 id,
@@ -1628,6 +2074,9 @@ export default {
                 excerpt,
                 String(body.bodyMd || '').trim(),
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status,
                 status
               )
@@ -1644,13 +2093,15 @@ export default {
 
           if (table === 'people') {
             const id = String(body.id || `person:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'people').trim() || 'people';
             await env.DB.prepare(
-              `INSERT INTO people (id, slug, region_id, name, epithet, path_slug, era_label, veil_only, summary, lore_note, cover_r2_key, status, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+              `INSERT INTO people (id, slug, region_id, name, epithet, path_slug, era_label, veil_only, summary, lore_note, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, epithet=excluded.epithet,
                  path_slug=excluded.path_slug, era_label=excluded.era_label, veil_only=excluded.veil_only,
                  summary=excluded.summary, lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
                  status=excluded.status, updated_at=datetime('now')`
             )
               .bind(
@@ -1665,6 +2116,9 @@ export default {
                 summary,
                 String(body.loreNote || '').trim() || null,
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status
               )
               .run();
@@ -1673,14 +2127,16 @@ export default {
 
           if (table === 'places') {
             const id = String(body.id || `place:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'places').trim() || 'places';
             await env.DB.prepare(
-              `INSERT INTO places (id, slug, region_id, name, kind, veil_only, summary, first_age, second_age, folklore_note, cover_r2_key, status, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+              `INSERT INTO places (id, slug, region_id, name, kind, veil_only, summary, first_age, second_age, folklore_note, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, kind=excluded.kind,
                  veil_only=excluded.veil_only, summary=excluded.summary, first_age=excluded.first_age,
-                 second_age=excluded.second_age, folklore_note=excluded.folklore_note,
-                 cover_r2_key=excluded.cover_r2_key, status=excluded.status, updated_at=datetime('now')`
+                 second_age=excluded.second_age, folklore_note=excluded.folklore_note, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
+                 status=excluded.status, updated_at=datetime('now')`
             )
               .bind(
                 id,
@@ -1694,6 +2150,9 @@ export default {
                 String(body.secondAge || '').trim() || null,
                 String(body.loreNote || '').trim() || null,
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status
               )
               .run();
@@ -1702,13 +2161,15 @@ export default {
 
           if (table === 'dungeons') {
             const id = String(body.id || `dungeon:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'dungeons').trim() || 'dungeons';
             await env.DB.prepare(
-              `INSERT INTO dungeons (id, slug, region_id, name, kind, ilalim_layer, veil_only, summary, first_age, second_age, cover_r2_key, status, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+              `INSERT INTO dungeons (id, slug, region_id, name, kind, ilalim_layer, veil_only, summary, first_age, second_age, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, kind=excluded.kind,
                  ilalim_layer=excluded.ilalim_layer, veil_only=excluded.veil_only, summary=excluded.summary,
                  first_age=excluded.first_age, second_age=excluded.second_age, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
                  status=excluded.status, updated_at=datetime('now')`
             )
               .bind(
@@ -1720,9 +2181,12 @@ export default {
                 String(body.ilalimLayer || 'Ugat').trim(),
                 veilOnly,
                 summary,
-                String(body.firstAge || '').trim() || null,
+                String(body.firstAge || body.loreNote || '').trim() || null,
                 String(body.secondAge || '').trim() || null,
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status
               )
               .run();
@@ -1731,14 +2195,16 @@ export default {
 
           if (table === 'monsters') {
             const id = String(body.id || `spirit:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'monsters').trim() || 'monsters';
             await env.DB.prepare(
-              `INSERT INTO monsters (id, slug, region_id, name, pronunciation, epithet, kind, veil_only, mortal_rumor, spirit_etiquette, heritage_credit, cover_r2_key, status, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+              `INSERT INTO monsters (id, slug, region_id, name, pronunciation, epithet, kind, veil_only, mortal_rumor, spirit_etiquette, heritage_credit, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, pronunciation=excluded.pronunciation,
                  epithet=excluded.epithet, kind=excluded.kind, veil_only=excluded.veil_only,
                  mortal_rumor=excluded.mortal_rumor, spirit_etiquette=excluded.spirit_etiquette,
                  heritage_credit=excluded.heritage_credit, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
                  status=excluded.status, updated_at=datetime('now')`
             )
               .bind(
@@ -1754,6 +2220,9 @@ export default {
                 String(body.loreNote || '').trim(),
                 String(body.heritageCredit || '').trim() || null,
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status
               )
               .run();
@@ -1762,14 +2231,16 @@ export default {
 
           if (table === 'events') {
             const id = String(body.id || `event:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'events').trim() || 'events';
             await env.DB.prepare(
-              `INSERT INTO events (id, slug, region_id, name, kind, season, veil_only, summary, lore_note, cover_r2_key, status, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+              `INSERT INTO events (id, slug, region_id, name, kind, season, veil_only, summary, lore_note, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                ON CONFLICT(id) DO UPDATE SET
                  slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, kind=excluded.kind,
                  season=excluded.season, veil_only=excluded.veil_only, summary=excluded.summary,
-                 lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key, status=excluded.status,
-                 updated_at=datetime('now')`
+                 lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
+                 status=excluded.status, updated_at=datetime('now')`
             )
               .bind(
                 id,
@@ -1782,44 +2253,102 @@ export default {
                 summary,
                 String(body.loreNote || '').trim() || null,
                 coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
                 status
               )
               .run();
             return jsonResponse({ ok: true, id, slug, table }, 200, setCookies);
           }
 
-          // items
-          const id = String(body.id || `item:${slug}`).trim();
+          if (table === 'items') {
+            const id = String(body.id || `item:${slug}`).trim();
+            const catSlug = String(body.categorySlug || 'items').trim() || 'items';
+            await env.DB.prepare(
+              `INSERT INTO items (id, slug, region_id, name, kind, path_slug, veil_only, summary, lore_note, cover_r2_key, category_slug, tags, linked_entries, status, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+               ON CONFLICT(id) DO UPDATE SET
+                 slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, kind=excluded.kind,
+                 path_slug=excluded.path_slug, veil_only=excluded.veil_only, summary=excluded.summary,
+                 lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key,
+                 category_slug=excluded.category_slug, tags=excluded.tags, linked_entries=excluded.linked_entries,
+                 status=excluded.status, updated_at=datetime('now')`
+            )
+              .bind(
+                id,
+                slug,
+                regionId,
+                name,
+                String(body.kind || 'Relic').trim(),
+                String(body.pathSlug || '').trim() || null,
+                veilOnly,
+                summary,
+                String(body.loreNote || '').trim() || null,
+                coverKey,
+                catSlug,
+                tagsJson,
+                linkedJson,
+                status
+              )
+              .run();
+            return jsonResponse({ ok: true, id, slug, table }, 200, setCookies);
+          }
+
+          // world_entries (custom library categories)
+          const id = String(body.id || `world:${slug}`).trim();
+          const catSlug = slugify(String(body.categorySlug || 'lore'));
           await env.DB.prepare(
-            `INSERT INTO items (id, slug, region_id, name, kind, path_slug, veil_only, summary, lore_note, cover_r2_key, status, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+            `INSERT INTO world_entries (id, slug, category_slug, region_id, name, subtitle, veil_only, summary, lore_note, cover_r2_key, tags, linked_entries, status, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
              ON CONFLICT(id) DO UPDATE SET
-               slug=excluded.slug, region_id=excluded.region_id, name=excluded.name, kind=excluded.kind,
-               path_slug=excluded.path_slug, veil_only=excluded.veil_only, summary=excluded.summary,
-               lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key, status=excluded.status,
-               updated_at=datetime('now')`
+               slug=excluded.slug, category_slug=excluded.category_slug, region_id=excluded.region_id,
+               name=excluded.name, subtitle=excluded.subtitle, veil_only=excluded.veil_only,
+               summary=excluded.summary, lore_note=excluded.lore_note, cover_r2_key=excluded.cover_r2_key,
+               tags=excluded.tags, linked_entries=excluded.linked_entries, status=excluded.status, updated_at=datetime('now')`
           )
             .bind(
               id,
               slug,
+              catSlug,
               regionId,
               name,
-              String(body.kind || 'Relic').trim(),
-              String(body.pathSlug || '').trim() || null,
+              String(body.subtitle || body.kind || '').trim() || null,
               veilOnly,
               summary,
               String(body.loreNote || '').trim() || null,
               coverKey,
+              tagsJson,
+              linkedJson,
               status
             )
             .run();
           return jsonResponse({ ok: true, id, slug, table }, 200, setCookies);
         }
 
-        // Backoffice: Delete Entry
+        // Quick 1-click Hide / Publish / Draft status toggle
+        const stMatch = pathname.match(/^\/api\/admin\/entries\/([^/]+)\/(.+)\/status$/);
+        if (stMatch && request.method === 'PATCH') {
+          if (!isEditorOrAdmin(user)) {
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
+          }
+          const table = decodeURIComponent(stMatch[1]);
+          const id = decodeURIComponent(stMatch[2]);
+          if (!ARCHIVE_TABLES.has(table) || !id) {
+            return jsonResponse({ ok: false, error: 'Invalid entry target.' }, 400);
+          }
+          const body = (await request.json().catch(() => ({}))) as Record<string, string>;
+          const nextStatus = normalizeStatus(body.status);
+          await env.DB.prepare(`UPDATE ${table} SET status = ?, updated_at = datetime('now') WHERE id = ?`)
+            .bind(nextStatus, id)
+            .run();
+          return jsonResponse({ ok: true, id, table, status: nextStatus }, 200, setCookies);
+        }
+
+        // Delete World/Tale Entry
         if (pathname.startsWith('/api/admin/entries/') && request.method === 'DELETE') {
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse({ ok: false, error: 'Editor or Admin access required.' }, 403);
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
           }
           const rest = pathname.slice('/api/admin/entries/'.length);
           const slash = rest.indexOf('/');
@@ -1833,10 +2362,232 @@ export default {
           return jsonResponse({ ok: true }, 200, setCookies);
         }
 
-        // Backoffice: Recent Comments Stream (Editor or Admin)
+        // =====================================================================
+        // ADMIN NOVELS & CHAPTERS CRUD
+        // =====================================================================
+        if (pathname === '/api/admin/novels' && request.method === 'GET') {
+          if (!isEditorOrAdmin(user)) {
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
+          }
+          const novels = await dbQueryNovels(env.DB, false);
+          return jsonResponse({ ok: true, novels }, 200, setCookies);
+        }
+
+        if (pathname === '/api/admin/novels' && request.method === 'POST') {
+          if (!isEditorOrAdmin(user)) {
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
+          }
+          const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          const title = String(body.title || '').trim();
+          const description = String(body.description || '').trim();
+          if (!title || !description) {
+            return jsonResponse({ ok: false, error: 'Novel title and description are required.' }, 400);
+          }
+          const volumeNumber = Math.max(1, Number(body.volumeNumber || 1));
+          const slug = slugify(String(body.slug || title));
+          const id = String(body.id || `novel:vol-${volumeNumber}-${slug.slice(0, 18)}`).trim();
+          const status = normalizeStatus(body.status);
+          const coverKey = stripMediaPrefix(String(body.coverR2Key || ''));
+          const tagsJson = JSON.stringify(cleanTagsInput(body.tags));
+
+          await env.DB.prepare(
+            `INSERT INTO novels
+             (id, slug, volume_number, series_label, title, subtitle, description, status_badge, cover_r2_key,
+              primary_platform_name, primary_platform_url, secondary_platform_name, secondary_platform_url,
+              release_note, category_slug, tags, status, sort_order, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+             ON CONFLICT(id) DO UPDATE SET
+               slug=excluded.slug, volume_number=excluded.volume_number, series_label=excluded.series_label,
+               title=excluded.title, subtitle=excluded.subtitle, description=excluded.description,
+               status_badge=excluded.status_badge, cover_r2_key=excluded.cover_r2_key,
+               primary_platform_name=excluded.primary_platform_name, primary_platform_url=excluded.primary_platform_url,
+               secondary_platform_name=excluded.secondary_platform_name, secondary_platform_url=excluded.secondary_platform_url,
+               release_note=excluded.release_note, category_slug=excluded.category_slug, tags=excluded.tags,
+               status=excluded.status, sort_order=excluded.sort_order, updated_at=datetime('now')`
+          )
+            .bind(
+              id,
+              slug,
+              volumeNumber,
+              String(body.seriesLabel || 'Babaylan: Blood & Spirit').trim(),
+              title,
+              String(body.subtitle || '').trim() || null,
+              description,
+              String(body.statusBadge || 'Serializing').trim(),
+              coverKey,
+              String(body.primaryPlatformName || '').trim() || null,
+              String(body.primaryPlatformUrl || '').trim() || null,
+              String(body.secondaryPlatformName || '').trim() || null,
+              String(body.secondaryPlatformUrl || '').trim() || null,
+              String(body.releaseNote || '').trim() || null,
+              String(body.categorySlug || 'main-series').trim(),
+              tagsJson,
+              status,
+              Number(body.sortOrder || volumeNumber)
+            )
+            .run();
+
+          return jsonResponse({ ok: true, id, slug }, 200, setCookies);
+        }
+
+        const novStMatch = pathname.match(/^\/api\/admin\/novels\/([^/]+)\/status$/);
+        if (novStMatch && request.method === 'PATCH') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const id = decodeURIComponent(novStMatch[1]);
+          const body = (await request.json().catch(() => ({}))) as Record<string, string>;
+          const nextStatus = normalizeStatus(body.status);
+          await env.DB.prepare(`UPDATE novels SET status = ?, updated_at = datetime('now') WHERE id = ?`)
+            .bind(nextStatus, id)
+            .run();
+          return jsonResponse({ ok: true, id, status: nextStatus }, 200, setCookies);
+        }
+
+        if (pathname.startsWith('/api/admin/novels/') && request.method === 'DELETE') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const id = decodeURIComponent(pathname.slice('/api/admin/novels/'.length));
+          await env.DB.prepare(`DELETE FROM novels WHERE id = ?`).bind(id).run();
+          return jsonResponse({ ok: true }, 200, setCookies);
+        }
+
+        // Chapters CRUD
+        if (pathname === '/api/admin/chapters' && request.method === 'GET') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const novelId = (url.searchParams.get('novelId') || '').trim();
+          const q = novelId
+            ? env.DB.prepare(
+                `SELECT * FROM novel_chapters WHERE novel_id = ? ORDER BY chapter_number ASC, updated_at DESC`
+              ).bind(novelId)
+            : env.DB.prepare(`SELECT * FROM novel_chapters ORDER BY chapter_number ASC, updated_at DESC`);
+          const rows = await q.all<Record<string, unknown>>();
+          return jsonResponse(
+            {
+              ok: true,
+              chapters: rows.results.map((r) => ({
+                id: r.id,
+                novelId: r.novel_id,
+                chapterNumber: Number(r.chapter_number),
+                slug: r.slug,
+                title: r.title,
+                summary: r.summary || '',
+                bodyMd: r.body_md || '',
+                authorNote: r.author_note || '',
+                externalUrl: r.external_url || '',
+                tags: parseJsonArray<string>(r.tags),
+                status: r.status || 'published',
+                publishedAt: r.published_at || '',
+                updatedAt: r.updated_at,
+              })),
+            },
+            200,
+            setCookies
+          );
+        }
+
+        if (pathname === '/api/admin/chapters' && request.method === 'POST') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          const novelId = String(body.novelId || '').trim();
+          const title = String(body.title || '').trim();
+          if (!novelId || !title) {
+            return jsonResponse({ ok: false, error: 'Novel and Chapter Title are required.' }, 400);
+          }
+          const chNum = Math.max(1, Number(body.chapterNumber || 1));
+          const slug = slugify(String(body.slug || `ch-${chNum}-${title}`));
+          const id = String(body.id || `ch_${randomHex(8)}`).trim();
+          const status = normalizeStatus(body.status);
+          const tagsJson = JSON.stringify(cleanTagsInput(body.tags));
+
+          await env.DB.prepare(
+            `INSERT INTO novel_chapters
+             (id, novel_id, chapter_number, slug, title, summary, body_md, author_note, external_url, tags, status, published_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'published' THEN datetime('now') ELSE NULL END, datetime('now'))
+             ON CONFLICT(id) DO UPDATE SET
+               novel_id=excluded.novel_id, chapter_number=excluded.chapter_number, slug=excluded.slug,
+               title=excluded.title, summary=excluded.summary, body_md=excluded.body_md,
+               author_note=excluded.author_note, external_url=excluded.external_url, tags=excluded.tags,
+               status=excluded.status, published_at=COALESCE(novel_chapters.published_at, excluded.published_at), updated_at=datetime('now')`
+          )
+            .bind(
+              id,
+              novelId,
+              chNum,
+              slug,
+              title,
+              String(body.summary || '').trim() || null,
+              String(body.bodyMd || ''),
+              String(body.authorNote || '').trim() || null,
+              String(body.externalUrl || '').trim() || null,
+              tagsJson,
+              status,
+              status
+            )
+            .run();
+          return jsonResponse({ ok: true, id, slug, novelId }, 200, setCookies);
+        }
+
+        const chStMatch = pathname.match(/^\/api\/admin\/chapters\/([^/]+)\/status$/);
+        if (chStMatch && request.method === 'PATCH') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const id = decodeURIComponent(chStMatch[1]);
+          const body = (await request.json().catch(() => ({}))) as Record<string, string>;
+          const nextStatus = normalizeStatus(body.status);
+          await env.DB.prepare(`UPDATE novel_chapters SET status = ?, updated_at = datetime('now') WHERE id = ?`)
+            .bind(nextStatus, id)
+            .run();
+          return jsonResponse({ ok: true, id, status: nextStatus }, 200, setCookies);
+        }
+
+        if (pathname.startsWith('/api/admin/chapters/') && request.method === 'DELETE') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const id = decodeURIComponent(pathname.slice('/api/admin/chapters/'.length));
+          await env.DB.prepare(`DELETE FROM novel_chapters WHERE id = ?`).bind(id).run();
+          return jsonResponse({ ok: true }, 200, setCookies);
+        }
+
+        // =====================================================================
+        // TAXONOMIES (CATEGORIES & TAGS CRUD)
+        // =====================================================================
+        if (pathname === '/api/admin/taxonomies' && request.method === 'GET') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const tax = await fetchTaxonomies(env.DB);
+          return jsonResponse({ ok: true, ...tax }, 200, setCookies);
+        }
+
+        if (pathname === '/api/admin/taxonomies' && request.method === 'POST') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          const kind = body.kind === 'tag' ? 'tag' : 'category';
+          const scope = ['library', 'tales', 'novels', 'all'].includes(String(body.scope))
+            ? String(body.scope)
+            : 'library';
+          const name = String(body.name || '').trim();
+          if (!name) return jsonResponse({ ok: false, error: 'Name is required.' }, 400);
+          const slug = slugify(String(body.slug || name));
+          const id = String(body.id || `tax_${kind}_${slug}`).trim();
+
+          await env.DB.prepare(
+            `INSERT INTO taxonomies (id, kind, scope, slug, name, description, sort_order)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(kind, slug) DO UPDATE SET
+               scope=excluded.scope, name=excluded.name, description=excluded.description, sort_order=excluded.sort_order`
+          )
+            .bind(id, kind, scope, slug, name, String(body.description || '').trim() || null, Number(body.sortOrder || 80))
+            .run();
+
+          return jsonResponse({ ok: true, id, slug, kind, scope, name }, 200, setCookies);
+        }
+
+        if (pathname.startsWith('/api/admin/taxonomies/') && request.method === 'DELETE') {
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const id = decodeURIComponent(pathname.slice('/api/admin/taxonomies/'.length));
+          await env.DB.prepare(`DELETE FROM taxonomies WHERE id = ?`).bind(id).run();
+          return jsonResponse({ ok: true }, 200, setCookies);
+        }
+
+        // Recent Comments Moderation
         if (pathname === '/api/admin/comments' && request.method === 'GET') {
           if (!isEditorOrAdmin(user)) {
-            return jsonResponse({ ok: false, error: 'Editor or Admin access required.' }, 403);
+            return jsonResponse({ ok: false, error: 'Admin or Editor access required.' }, 403);
           }
           const rows = await env.DB.prepare(
             `SELECT c.id, c.entity_type, c.entity_id, c.body, c.created_at, u.display_name, u.email, u.path_slug
@@ -1858,7 +2609,7 @@ export default {
           return jsonResponse({ ok: true, comments: rows.results }, 200, setCookies);
         }
 
-        // Backoffice: Invites List & Create (ADMIN ONLY)
+        // Invites (Admin Only)
         if (pathname === '/api/admin/invites' && request.method === 'GET') {
           if (!isAdmin(user)) return jsonResponse({ ok: false, error: 'Admin access required.' }, 403);
           const rows = await env.DB.prepare(
@@ -1891,14 +2642,7 @@ export default {
           return jsonResponse(
             {
               ok: true,
-              invite: {
-                id,
-                code,
-                email,
-                role,
-                expires_at: expiresIso,
-                url: `/admin?invite=${encodeURIComponent(code)}`,
-              },
+              invite: { id, code, email, role, expires_at: expiresIso, url: `/admin?invite=${encodeURIComponent(code)}` },
             },
             201,
             setCookies
@@ -1908,13 +2652,11 @@ export default {
         if (pathname.startsWith('/api/admin/invites/') && request.method === 'DELETE') {
           if (!isAdmin(user)) return jsonResponse({ ok: false, error: 'Admin access required.' }, 403);
           const invId = decodeURIComponent(pathname.slice('/api/admin/invites/'.length));
-          await env.DB.prepare(`UPDATE invites SET revoked_at = datetime('now') WHERE id = ?`)
-            .bind(invId)
-            .run();
+          await env.DB.prepare(`UPDATE invites SET revoked_at = datetime('now') WHERE id = ?`).bind(invId).run();
           return jsonResponse({ ok: true }, 200, setCookies);
         }
 
-        // Backoffice: Users List & Role/Ban Control (ADMIN ONLY)
+        // Users (Admin Only)
         if (pathname === '/api/admin/users' && request.method === 'GET') {
           if (!isAdmin(user)) return jsonResponse({ ok: false, error: 'Admin access required.' }, 403);
           const rows = await env.DB.prepare(
@@ -1938,21 +2680,15 @@ export default {
             .first<{ id: string; role: string; is_banned: number }>();
           if (!target) return jsonResponse({ ok: false, error: 'User not found.' }, 404);
 
-          const nextRole =
-            body.role && VALID_ROLES.has(String(body.role)) ? String(body.role) : target.role;
-          const nextBanned =
-            typeof body.isBanned === 'boolean' ? (body.isBanned ? 1 : 0) : target.is_banned;
+          const nextRole = body.role && VALID_ROLES.has(String(body.role)) ? String(body.role) : target.role;
+          const nextBanned = typeof body.isBanned === 'boolean' ? (body.isBanned ? 1 : 0) : target.is_banned;
 
-          // Prevent demoting or banning the last remaining active Admin
           if (target.role === 'admin' && (nextRole !== 'admin' || nextBanned === 1)) {
             const adminCount = await env.DB.prepare(
               `SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_banned = 0`
             ).first<{ cnt: number }>();
             if (Number(adminCount?.cnt ?? 0) <= 1) {
-              return jsonResponse(
-                { ok: false, error: 'Cannot demote or suspend the last remaining Admin.' },
-                400
-              );
+              return jsonResponse({ ok: false, error: 'Cannot demote or suspend the last remaining Admin.' }, 400);
             }
           }
 
@@ -1968,21 +2704,48 @@ export default {
           return jsonResponse({ ok: true, id: targetId, role: nextRole, isBanned: Boolean(nextBanned) }, 200, setCookies);
         }
 
-        // Backoffice: Site Settings (ADMIN ONLY)
+        // Site & Page Settings (Registration mode + Page Headers)
         if (pathname === '/api/admin/settings' && request.method === 'PUT') {
-          if (!isAdmin(user)) return jsonResponse({ ok: false, error: 'Admin access required.' }, 403);
-          const body = (await request.json().catch(() => ({}))) as Record<string, string>;
-          const mode = (body.registrationMode || '').trim();
-          if (!VALID_REG_MODES.has(mode)) {
-            return jsonResponse({ ok: false, error: 'Invalid registrationMode.' }, 400);
+          if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
+          const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+          const stmts: D1PreparedStatement[] = [];
+
+          if (typeof body.registrationMode === 'string') {
+            if (!isAdmin(user)) {
+              return jsonResponse({ ok: false, error: 'Only Admins can change registration policy.' }, 403);
+            }
+            const mode = body.registrationMode.trim();
+            if (!VALID_REG_MODES.has(mode)) {
+              return jsonResponse({ ok: false, error: 'Invalid registrationMode.' }, 400);
+            }
+            stmts.push(
+              env.DB.prepare(
+                `INSERT INTO site_settings (key, value, updated_at) VALUES ('registration_mode', ?, datetime('now'))
+                 ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')`
+              ).bind(mode)
+            );
           }
-          await env.DB.prepare(
-            `INSERT INTO site_settings (key, value, updated_at) VALUES ('registration_mode', ?, datetime('now'))
-             ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')`
-          )
-            .bind(mode)
-            .run();
-          return jsonResponse({ ok: true, registrationMode: mode }, 200, setCookies);
+
+          if (body.pageSettings && typeof body.pageSettings === 'object') {
+            const ps = body.pageSettings as Record<string, unknown>;
+            for (const key of PAGE_SETTING_KEYS) {
+              if (typeof ps[key] === 'string') {
+                stmts.push(
+                  env.DB.prepare(
+                    `INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, datetime('now'))
+                     ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')`
+                  ).bind(key, String(ps[key]).trim())
+                );
+              }
+            }
+          }
+
+          if (stmts.length > 0) await env.DB.batch(stmts);
+          const [registrationMode, pageSettings] = await Promise.all([
+            getRegistrationMode(env.DB),
+            getPageSettings(env.DB),
+          ]);
+          return jsonResponse({ ok: true, registrationMode, pageSettings }, 200, setCookies);
         }
 
         return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, setCookies);
@@ -1996,3 +2759,35 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+function serializeNovel(n: Record<string, unknown>) {
+  return {
+    id: n.id,
+    slug: n.slug,
+    volumeNumber: Number(n.volume_number || 1),
+    seriesLabel: n.series_label || 'Babaylan: Blood & Spirit',
+    title: n.title,
+    subtitle: n.subtitle || '',
+    description: n.description || '',
+    statusBadge: n.status_badge || 'Serializing',
+    coverUrl: normalizeMediaUrl(n.cover_r2_key as string | null) || '/images/vol1-cover.jpg',
+    primaryPlatformName: n.primary_platform_name || '',
+    primaryPlatformUrl: n.primary_platform_url || '',
+    secondaryPlatformName: n.secondary_platform_name || '',
+    secondaryPlatformUrl: n.secondary_platform_url || '',
+    releaseNote: n.release_note || '',
+    categorySlug: n.category_slug || 'main-series',
+    tags: parseJsonArray<string>(n.tags),
+    status: n.status || 'published',
+    sortOrder: Number(n.sort_order || 1),
+    updatedAt: n.updated_at,
+  };
+}
+
+async function dbQueryNovels(db: D1Database, publishedOnly: boolean) {
+  const sql = publishedOnly
+    ? `SELECT * FROM novels WHERE status = 'published' ORDER BY sort_order ASC, volume_number ASC`
+    : `SELECT * FROM novels ORDER BY sort_order ASC, volume_number ASC`;
+  const res = await db.prepare(sql).all<Record<string, unknown>>();
+  return res.results.map(serializeNovel);
+}

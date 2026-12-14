@@ -2,61 +2,91 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialBar from '../../components/social/SocialBar.astro';
-import { regions, getRegion } from '../../lib/canon';
+import { regions } from '../../lib/canon';
 
-const allTales = await getCollection('tales');
+const allTales = (await getCollection('tales')).sort(
+  (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
+);
 ---
 
 <BaseLayout
   title="Tales & Chronicles"
-  description="Read original short stories, harbour ledgers, and chronicles from the five regions of Nusantara."
+  description="Standalone stories, folklore records, and harbour ledgers gathered from across the five seas of Nusantara."
   activeNav="tales"
 >
-  <section class="section-tight">
+  <header class="page-head">
     <div class="container">
-      <span class="eyebrow">Published on Babaylan Tales</span>
-      <h1>Tales &amp; Chronicles of Nusantara</h1>
-      <p class="lead" style="max-width:62ch;margin-top:0.8rem;">
-        Short fiction, harbour ledgers, and oral histories gathered across the five regions of the archipelago. Every story shares the same living coastline, sea lanes, and thresholds of the Ilalim.
+      <span class="eyebrow">Standalone Stories · Harbour Ledgers · Folklore</span>
+      <h1 id="tales-page-title">Tales &amp; Chronicles</h1>
+      <p class="lead" id="tales-page-subtitle" style="max-width:64ch;margin-top:0.85rem;">
+        Every chronicle is tethered to the real places, sanctuaries, and figures of the Archipelago — complete with inline vocabulary glosses and reader discussion.
       </p>
 
-      <div class="filter-bar" role="group" aria-label="Filter tales by region">
-        <button type="button" class="filter-chip is-active" data-filter="all">All Regions</button>
-        {regions.map((r) => (
-          <button type="button" class="filter-chip" data-filter={r.id}>{r.name}</button>
-        ))}
+      <div class="tales-cats" id="tales-cat-bar" role="tablist" aria-label="Tale categories">
+        <button type="button" class="chip is-active" data-tcat="all">All Tales</button>
+      </div>
+
+      <div class="tales-toolbar">
+        <div class="tales-filters" id="tales-region-filters" role="group" aria-label="Filter tales by region">
+          <button type="button" class="chip is-active" data-treg="all">All Seas</button>
+          {regions.map((r) => (
+            <button type="button" class="chip" data-treg={r.id}>
+              {r.name}
+            </button>
+          ))}
+        </div>
+
+        <div class="tales-inputs">
+          <input
+            type="search"
+            id="tales-search"
+            class="tales-input"
+            placeholder="Search tales or tags…"
+            autocomplete="off"
+          />
+          <select id="tales-tag" class="tales-select" aria-label="Filter tales by tag">
+            <option value="all">All Tags</option>
+          </select>
+        </div>
       </div>
     </div>
-  </section>
+  </header>
 
-  <section class="section-tight" style="padding-top:0.5rem;">
+  <section class="section" style="padding-top:2rem;">
     <div class="container">
       <div class="tales-grid" id="tales-grid">
         {allTales.map((tale) => {
-          const regionNames = tale.data.regions.map((id) => getRegion(id)?.name).filter(Boolean);
+          const regionNames = tale.data.regions
+            .map((rid) => regions.find((r) => r.id === rid)?.name ?? rid)
+            .join(', ');
           return (
             <article
-              class="card card-interactive tale-card"
+              class="card tale-card"
+              data-tale-card
               data-regions={tale.data.regions.join(',')}
+              data-cat-slug="chronicles"
+              data-tags={tale.data.eraLabel.toLowerCase()}
+              data-search={`${tale.data.title} ${tale.data.subtitle} ${tale.data.excerpt} ${regionNames}`.toLowerCase()}
             >
               {tale.data.cover && (
-                <a href={`/tales/${tale.id}`} class="tale-card-img">
+                <a href={`/tales/${tale.id}`} class="tale-card-media">
                   <img src={tale.data.cover} alt={tale.data.title} loading="lazy" />
                 </a>
               )}
               <div class="tale-card-body">
-                <div class="meta-row" style="margin-bottom:0.65rem;">
-                  <span class="tag tag-warm">{regionNames.join(' · ')}</span>
-                  {tale.data.questRef && <span class="tag">{tale.data.questRef}</span>}
+                <div class="meta-row">
+                  <span class="tag tag-accent">{regionNames}</span>
+                  <span class="tag">{tale.data.eraLabel}</span>
+                  <span>· {tale.data.readingMinutes} min read</span>
                 </div>
                 <h2>
                   <a href={`/tales/${tale.id}`}>{tale.data.title}</a>
                 </h2>
+                <p class="tale-sub">{tale.data.subtitle}</p>
                 <p class="tale-excerpt">{tale.data.excerpt}</p>
-                <div class="tale-foot">
-                  <span>{tale.data.eraLabel} · {tale.data.readingMinutes} min</span>
-                  <a href={`/tales/${tale.id}`} class="read-link">Read Tale →</a>
-                </div>
+                <a href={`/tales/${tale.id}`} class="read-more">
+                  Read Chronicle →
+                </a>
                 <SocialBar
                   entityId={`tale:${tale.id}`}
                   entityType="tale"
@@ -69,215 +99,445 @@ const allTales = await getCollection('tales');
           );
         })}
       </div>
-      <p id="tales-empty" style="display:none;color:var(--ink-muted);padding-block:2rem;">
-        No tales published for that region yet — more chronicles arrive with each volume.
-      </p>
+
+      <div class="card tales-empty" id="tales-empty" hidden>
+        <h3>No matching tales found</h3>
+        <p style="color:var(--ink-muted);margin-top:0.35rem;">
+          Try clearing your region, category, tag, or search filters.
+        </p>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .filter-bar {
+  .page-head {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+</style>
+
+<style is:global>
+  .tales-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+  }
+
+  .tales-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+  }
+
+  .tales-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tales-inputs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
-    margin-top: 1.75rem;
   }
 
-  .filter-chip {
+  .tales-input,
+  .tales-select {
+    padding: 0.48rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface, var(--bg-card));
+    color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+  }
+
+  .chip {
+    padding: 0.45rem 0.9rem;
     border-radius: 999px;
     border: 1px solid var(--hairline-strong);
     background: var(--bg-card);
     color: var(--ink-muted);
-    transition: all 180ms ease;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
   }
 
-  .filter-chip:hover {
+  .chip:hover {
     border-color: var(--accent);
     color: var(--ink);
   }
 
-  .filter-chip.is-active {
+  .chip.is-active {
     background: var(--accent);
-    border-color: var(--accent);
-    color: #fbf7ee;
-  }
-
-  :global(:root[data-sight='babaylan']) .filter-chip.is-active {
-    color: #06131a;
+    color: var(--bg-deep);
+    border-color: transparent;
   }
 
   .tales-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.4rem;
   }
 
   .tale-card {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    transition: transform 0.26s var(--ease), border-color 0.26s var(--ease);
   }
 
-  .tale-card-img {
+  .tale-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  .tale-card-media {
+    display: block;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    display: block;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .tale-card-img img {
+  .tale-card-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 420ms var(--ease-out);
+    display: block;
+    transition: transform 0.5s var(--ease);
   }
 
-  .tale-card:hover .tale-card-img img {
+  .tale-card:hover .tale-card-media img {
     transform: scale(1.04);
   }
 
   .tale-card-body {
-    padding: 1.45rem;
+    padding: 1.4rem;
     display: flex;
     flex-direction: column;
     flex: 1;
   }
 
   .tale-card-body h2 {
-    font-size: 1.45rem;
-    margin-bottom: 0.65rem;
+    font-size: 1.3rem;
+    margin-top: 0.75rem;
+  }
+
+  .tale-card-body h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tale-card-body h2 a:hover {
+    color: var(--accent);
+  }
+
+  .tale-sub {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--ink-subtle);
+    margin: 0.35rem 0 0.75rem;
   }
 
   .tale-excerpt {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: var(--ink-muted);
+    line-height: 1.62;
     flex: 1;
-    margin-bottom: 1.25rem;
   }
 
-  .tale-foot {
+  .tale-tags-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--hairline);
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+  }
+
+  .tale-tag-chip {
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-soft);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 0.14rem 0.52rem;
     font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--ink-subtle);
+    font-size: 0.7rem;
   }
 
-  .read-link {
-    color: var(--accent);
+  .tale-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+  }
+
+  .tale-link-chip {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
     font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0.14rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--accent-soft);
   }
 
-  @media (max-width: 960px) {
-    .tales-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .read-more {
+    margin-top: 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
   }
 
-  @media (max-width: 620px) {
-    .tales-grid {
-      grid-template-columns: 1fr;
-    }
+  .tales-empty {
+    padding: 2.2rem;
+    text-align: center;
+    max-width: 480px;
+    margin: 2rem auto;
   }
 </style>
 
 <script is:inline>
   (function () {
-    function initTalesFilter() {
+    let activeRegion = 'all';
+    let activeCat = 'all';
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function socialBarHtml(id, title, shareUrl) {
+      const eTitle = esc(title);
+      return `
+        <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(id)}" data-entity-type="tale" data-entity-title="${eTitle}" data-share-url="${esc(shareUrl)}" data-inline-comments="0">
+          <div class="social-reactions">
+            <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" aria-label="Heart ${eTitle}" title="Heart">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span class="social-count" data-count="heart">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" aria-label="Like ${eTitle}" title="Like">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+              <span class="social-count" data-count="like">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" aria-label="Dislike ${eTitle}" title="Dislike">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+              <span class="social-count" data-count="dislike">0</span>
+            </button>
+          </div>
+          <div class="social-actions">
+            <button type="button" class="social-btn social-btn-comment" data-open-comments aria-label="Comments for ${eTitle}" title="Comments">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              <span class="social-count" data-count="comments">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-share" data-share-btn aria-label="Share ${eTitle}" title="Share link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyTaleFilters() {
       const grid = document.getElementById('tales-grid');
-      if (!grid || grid.dataset.bound) return;
-      grid.dataset.bound = '1';
+      if (!grid) return;
+      const q = (document.getElementById('tales-search')?.value || '').trim().toLowerCase();
+      const tag = document.getElementById('tales-tag')?.value || 'all';
+      const cards = Array.from(grid.querySelectorAll('[data-tale-card]'));
+      let visible = 0;
 
-      const chips = document.querySelectorAll('.filter-chip');
-      const cards = grid.querySelectorAll('.tale-card');
+      for (const card of cards) {
+        const regs = (card.dataset.regions || '').split(',').filter(Boolean);
+        const tags = (card.dataset.tags || '').split('|').filter(Boolean);
+        const regOk = activeRegion === 'all' || regs.includes(activeRegion);
+        const catOk = activeCat === 'all' || card.dataset.catSlug === activeCat;
+        const tagOk = tag === 'all' || tags.includes(tag);
+        const qOk = !q || (card.dataset.search || '').includes(q);
+        const show = regOk && catOk && tagOk && qOk;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+
       const empty = document.getElementById('tales-empty');
+      if (empty) empty.hidden = visible > 0;
+    }
 
-      chips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          chips.forEach((c) => c.classList.remove('is-active'));
-          chip.classList.add('is-active');
-          const filter = chip.getAttribute('data-filter');
-          let visible = 0;
+    function reconcileTales(data) {
+      const grid = document.getElementById('tales-grid');
+      if (!grid || !data || !Array.isArray(data.entries)) return;
 
-          cards.forEach(function (card) {
-            const regions = (card.getAttribute('data-regions') || '').split(',');
-            const match = filter === 'all' || regions.includes(filter);
-            card.style.display = match ? 'flex' : 'none';
-            if (match) visible++;
-          });
+      if (data.pageSettings) {
+        const h1 = document.getElementById('tales-page-title');
+        const sub = document.getElementById('tales-page-subtitle');
+        if (h1 && data.pageSettings.tales_title) h1.textContent = data.pageSettings.tales_title;
+        if (sub && data.pageSettings.tales_subtitle) sub.textContent = data.pageSettings.tales_subtitle;
+      }
 
-          if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
-        });
+      const tales = data.entries.filter((e) => e && e._table === 'quests');
+
+      // Rebuild grid from live D1 source of truth (respects edits + hidden status)
+      grid.innerHTML = '';
+      tales.forEach((tale) => {
+        const href = tale.href || `/tales/read?slug=${encodeURIComponent(tale.slug)}`;
+        const tags = Array.isArray(tale.tags) ? tale.tags : [];
+        const links = Array.isArray(tale.linkedEntries) ? tale.linkedEntries : [];
+        const card = document.createElement('article');
+        card.className = 'card tale-card';
+        card.setAttribute('data-tale-card', '');
+        card.setAttribute('data-regions', tale.regionId || 'region:maharlika');
+        card.setAttribute('data-cat-slug', tale.categorySlug || 'chronicles');
+        card.setAttribute('data-tags', tags.map((t) => String(t).toLowerCase()).join('|'));
+        card.setAttribute(
+          'data-search',
+          `${tale.title || ''} ${tale.subtitle || ''} ${tale.summary || ''} ${tale.regionName || ''} ${tags.join(' ')}`.toLowerCase()
+        );
+
+        card.innerHTML = `
+          ${
+            tale.coverUrl
+              ? `<a href="${esc(href)}" class="tale-card-media"><img src="${esc(tale.coverUrl)}" alt="${esc(tale.title)}" loading="lazy" /></a>`
+              : ''
+          }
+          <div class="tale-card-body">
+            <div class="meta-row">
+              <span class="tag tag-accent">${esc(tale.regionName || 'Nusantara')}</span>
+              <span class="tag">${esc(tale.categoryLabel || tale.meta || 'Chronicle')}</span>
+            </div>
+            <h2><a href="${esc(href)}">${esc(tale.title)}</a></h2>
+            ${tale.subtitle ? `<p class="tale-sub">${esc(tale.subtitle)}</p>` : ''}
+            <p class="tale-excerpt">${esc(tale.summary || '')}</p>
+            ${
+              tags.length
+                ? `<div class="tale-tags-row">${tags.map((t) => `<span class="tale-tag-chip">#${esc(t)}</span>`).join('')}</div>`
+                : ''
+            }
+            ${
+              links.length
+                ? `<div class="tale-links-row">${links
+                    .map((l) => `<a href="${esc(l.href || '#')}" class="tale-link-chip">${esc(l.title)} →</a>`)
+                    .join('')}</div>`
+                : ''
+            }
+            <a href="${esc(href)}" class="read-more">Read Chronicle →</a>
+            ${socialBarHtml(tale.id, tale.title, href)}
+          </div>
+        `;
+        grid.appendChild(card);
       });
 
-      // Hydrate any Chronicles published via /admin Backoffice
-      fetch('/api/catalog', { credentials: 'same-origin' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!data || !Array.isArray(data.entries)) return;
-          const existingIds = new Set(
-            Array.from(grid.querySelectorAll('[data-social-bar]')).map((el) => el.getAttribute('data-entity-id'))
-          );
-          const d1Tales = data.entries.filter((e) => e.category === 'tale' && !existingIds.has(e.id));
-          if (!d1Tales.length) return;
-          const esc = (s) =>
-            String(s || '')
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;')
-              .replace(/"/g, '&quot;');
-          d1Tales.forEach((t) => {
-            const art = document.createElement('article');
-            art.className = 'card card-interactive tale-card';
-            art.setAttribute('data-regions', t.regionId || '');
-            art.innerHTML = `
-              ${
-                t.coverUrl
-                  ? `<a href="${esc(t.href)}" class="tale-card-img"><img src="${esc(t.coverUrl)}" alt="${esc(t.title)}" loading="lazy" /></a>`
-                  : ''
-              }
-              <div class="tale-card-body">
-                <div class="meta-row" style="margin-bottom:0.65rem;">
-                  <span class="tag tag-warm">${esc(t.regionName || 'Nusantara')}</span>
-                  <span class="tag">New Chronicle</span>
-                </div>
-                <h2><a href="${esc(t.href)}">${esc(t.title)}</a></h2>
-                <p class="tale-excerpt">${esc(t.summary)}</p>
-                <div class="tale-foot">
-                  <span>${esc(t.meta || 'Chronicle')}</span>
-                  <a href="${esc(t.href)}" class="read-link">Read Tale →</a>
-                </div>
-                <div class="social-bar is-compact" data-social-bar data-entity-id="${esc(t.id)}" data-entity-type="tale" data-entity-title="${esc(t.title)}" data-share-url="${esc(t.href)}" data-inline-comments="0">
-                  <div class="social-reactions">
-                    <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" title="Heart">♥ <span class="social-count" data-count="heart">0</span></button>
-                    <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" title="Like">Like <span class="social-count" data-count="like">0</span></button>
-                    <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" title="Dislike">Dislike <span class="social-count" data-count="dislike">0</span></button>
-                  </div>
-                  <div class="social-actions">
-                    <button type="button" class="social-btn social-btn-comment" data-open-comments title="Comments">💬 <span class="social-count" data-count="comments">0</span></button>
-                    <button type="button" class="social-btn social-btn-share" data-share-btn title="Share">↗</button>
-                  </div>
-                </div>
-              </div>`;
-            grid.prepend(art);
+      // Categories from D1
+      const catBar = document.getElementById('tales-cat-bar');
+      if (catBar) {
+        const cats = Array.isArray(data.categories)
+          ? data.categories.filter((c) => c.scope === 'tales' || c.scope === 'all')
+          : [];
+        const items = [{ slug: 'all', name: 'All Tales' }, ...cats];
+        if (!items.some((c) => c.slug === activeCat)) activeCat = 'all';
+        catBar.innerHTML = items
+          .map(
+            (c) =>
+              `<button type="button" class="chip ${c.slug === activeCat ? 'is-active' : ''}" data-tcat="${esc(c.slug)}">${esc(c.name)}</button>`
+          )
+          .join('');
+      }
+
+      // Tags selector
+      const tagSel = document.getElementById('tales-tag');
+      if (tagSel) {
+        const cur = tagSel.value || 'all';
+        const tagMap = new Map();
+        (data.tags || []).forEach((t) => {
+          if (t && (t.scope === 'tales' || t.scope === 'all') && t.name) {
+            tagMap.set(String(t.name).toLowerCase(), t.name);
+          }
+        });
+        tales.forEach((t) => {
+          (t.tags || []).forEach((tg) => {
+            if (tg) tagMap.set(String(tg).toLowerCase(), String(tg));
           });
-          if (window.babaylanSocial) window.babaylanSocial.hydratePage();
-        })
-        .catch(() => {});
+        });
+        tagSel.innerHTML =
+          '<option value="all">All Tags</option>' +
+          Array.from(tagMap.entries())
+            .sort((a, b) => a[1].localeCompare(b[1]))
+            .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`)
+            .join('');
+        tagSel.value = tagMap.has(cur) ? cur : 'all';
+      }
+
+      document.dispatchEvent(new Event('babaylan:hydrate-social'));
+      applyTaleFilters();
     }
 
-    if (!window.__talesFilterBound) {
-      window.__talesFilterBound = true;
-      document.addEventListener('astro:page-load', initTalesFilter);
+    async function loadLiveTales() {
+      try {
+        const res = await fetch('/api/catalog?scope=tales');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) reconcileTales(data);
+      } catch {}
     }
-    initTalesFilter();
+
+    function bindTalesDom() {
+      const regBar = document.getElementById('tales-region-filters');
+      const catBar = document.getElementById('tales-cat-bar');
+      const searchEl = document.getElementById('tales-search');
+      const tagEl = document.getElementById('tales-tag');
+
+      if (regBar && !regBar.dataset.bound) {
+        regBar.dataset.bound = '1';
+        regBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip');
+          if (!btn) return;
+          activeRegion = btn.getAttribute('data-treg') || 'all';
+          regBar.querySelectorAll('.chip').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          applyTaleFilters();
+        });
+      }
+
+      if (catBar && !catBar.dataset.bound) {
+        catBar.dataset.bound = '1';
+        catBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip');
+          if (!btn) return;
+          activeCat = btn.getAttribute('data-tcat') || 'all';
+          catBar.querySelectorAll('.chip').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          applyTaleFilters();
+        });
+      }
+
+      if (searchEl && !searchEl.dataset.bound) {
+        searchEl.dataset.bound = '1';
+        searchEl.addEventListener('input', applyTaleFilters);
+      }
+
+      if (tagEl && !tagEl.dataset.bound) {
+        tagEl.dataset.bound = '1';
+        tagEl.addEventListener('change', applyTaleFilters);
+      }
+
+      applyTaleFilters();
+      loadLiveTales();
+    }
+
+    if (!window.__talesPageBound) {
+      window.__talesPageBound = true;
+      document.addEventListener('astro:page-load', bindTalesDom);
+    }
+    bindTalesDom();
   })();
 </script>

@@ -44,7 +44,7 @@ const atlasTales = allTales.map((t) => ({
           <h2>Stories Gathered From the Archipelago</h2>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-          <a href="/library" class="btn btn-secondary">Browse Library</a>
+          <a href="/library" class="btn btn-secondary">Explore the World</a>
           <a href="/tales" class="btn btn-secondary">All Tales →</a>
         </div>
       </div>
@@ -140,37 +140,76 @@ const atlasTales = allTales.map((t) => ({
 
   <div class="container"><div class="woven-divider"></div></div>
 
-  <!-- SECTION 3: VOL. 1 SPOTLIGHT -->
+  <!-- SECTION 3: NOVEL SPOTLIGHT -->
   <section class="section">
     <div class="container">
-      <div class="novel-spotlight card">
+      <div class="novel-spotlight card" id="home-novel-spotlight">
         <div class="novel-cover-wrap">
           <img
+            id="home-novel-cover"
             src={vol1.cover}
-            alt="Cover illustration for Babaylan: Blood & Spirit Volume 1 — The Map That Should Not Exist"
+            alt="Cover illustration for Babaylan: Blood & Spirit Book 1 — The Map That Should Not Exist"
             loading="eager"
           />
         </div>
         <div class="novel-copy">
-          <span class="eyebrow">Six Books · Six Paths · Beginning With Nakhoda</span>
-          <h2>Vol. 1: {vol1.title}</h2>
-          <p class="lead" style="margin-top:0.85rem;">
+          <span class="eyebrow" id="home-novel-eyebrow">Published Novels · Book 1</span>
+          <h2 id="home-novel-heading">Book 1: {vol1.title}</h2>
+          <p class="lead" id="home-novel-logline" style="margin-top:0.85rem;">
             {vol1.logline}
           </p>
-          <p style="color:var(--ink-muted);font-size:0.98rem;">
-            Main chapters serialize on <strong>Royal Road</strong>, followed by complete <strong>Amazon Kindle</strong> volumes—while this sanctuary holds the living Atlas, glossed archipelago vocabulary, and companion chronicles across every coast.
+          <p id="home-novel-note" style="color:var(--ink-muted);font-size:0.98rem;">
+            Main chapters serialize first on <strong>Royal Road</strong> and complete editions follow on <strong>Amazon Kindle</strong>, with delayed chapters archived here alongside the living Atlas.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.65rem;">
-            <a href="/novels#vol-1" class="btn btn-primary">Explore Vol. 1 Companion</a>
-            <a href="/novels" class="btn btn-secondary">See All Six Volumes</a>
+            <a href="/novels#vol-1" class="btn btn-primary">Read Book 1 Details</a>
+            <a href="/novels" class="btn btn-secondary">Browse Novels</a>
           </div>
           <SocialBar
             entityId="novel:vol-1"
             entityType="novel"
-            title={`Vol. 1: ${vol1.title}`}
+            title={`Book 1: ${vol1.title}`}
             shareUrl="/novels#vol-1"
             compact
           />
+          <script is:inline>
+            (function () {
+              async function syncHomeNovel() {
+                try {
+                  const res = await fetch('/api/novels');
+                  if (!res.ok) return;
+                  const data = await res.json();
+                  const novels = Array.isArray(data.novels) ? data.novels : [];
+                  if (!novels.length) {
+                    const spot = document.getElementById('home-novel-spotlight');
+                    if (spot) spot.style.display = 'none';
+                    return;
+                  }
+                  const n = novels[0];
+                  const cover = document.getElementById('home-novel-cover');
+                  const eyebrow = document.getElementById('home-novel-eyebrow');
+                  const heading = document.getElementById('home-novel-heading');
+                  const logline = document.getElementById('home-novel-logline');
+                  const note = document.getElementById('home-novel-note');
+                  if (cover && n.coverUrl) {
+                    cover.src = n.coverUrl;
+                    cover.alt = `Cover illustration for ${n.title}`;
+                  }
+                  if (eyebrow) eyebrow.textContent = n.seriesLabel || 'Published Novels · Book 1';
+                  if (heading) {
+                    heading.textContent = n.volumeNumber ? `Book ${n.volumeNumber}: ${n.title}` : n.title;
+                  }
+                  if (logline && n.description) logline.textContent = n.description;
+                  if (note && n.releaseNote) note.textContent = n.releaseNote;
+                } catch {}
+              }
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncHomeNovel, { once: true });
+              } else {
+                syncHomeNovel();
+              }
+            })();
+          </script>
         </div>
       </div>
     </div>

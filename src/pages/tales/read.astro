@@ -46,9 +46,13 @@ import CommentSection from '../../components/social/CommentSection.astro';
     </header>
 
     <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
-      <div class="prose" id="dyn-prose">
-        <p style="color:var(--ink-subtle);">Fetching chronicle from the harbour ledger…</p>
+      <div class="prose" id="tale-prose-wrap">
+        <div id="dyn-prose">
+          <p style="color:var(--ink-subtle);">Fetching chronicle from the harbour ledger…</p>
+        </div>
       </div>
+
+      <aside class="card" id="dyn-canon-meta" hidden style="padding:1.25rem;margin-top:2rem;"></aside>
 
       <div id="dyn-social-wrap" hidden>
         <SocialBar entityId="tale:loading" entityType="tale" title="Chronicle" shareUrl="/tales" inlineComments />
@@ -234,8 +238,12 @@ import CommentSection from '../../components/social/CommentSection.astro';
         document.getElementById('dyn-subtitle').textContent = st.subtitle || st.excerpt || '';
         document.getElementById('dyn-region-tag').textContent = st.regionName || 'Nusantara';
         document.getElementById('dyn-era-tag').textContent = st.eraLabel || 'Chronicle';
-        if (st.status === 'draft') document.getElementById('dyn-draft-tag').hidden = false;
-        if (st.novelTie) document.getElementById('dyn-tie-hint').textContent = `Connected Volume Beat: ${st.novelTie}`;
+        const draftEl = document.getElementById('dyn-draft-tag');
+        if (draftEl && st.status && st.status !== 'published') {
+          draftEl.textContent = st.status === 'hidden' ? 'Hidden Preview' : 'Draft Preview';
+          draftEl.hidden = false;
+        }
+        if (st.novelTie) document.getElementById('dyn-tie-hint').textContent = `Connected Reference: ${st.novelTie}`;
         if (st.coverUrl) {
           const wrap = document.getElementById('dyn-cover-wrap');
           const img = document.getElementById('dyn-cover-img');
@@ -245,6 +253,33 @@ import CommentSection from '../../components/social/CommentSection.astro';
         }
         if (prose) {
           prose.innerHTML = renderMd(st.bodyMd || st.excerpt || '');
+        }
+
+        const canonMeta = document.getElementById('dyn-canon-meta');
+        if (canonMeta) {
+          const tags = Array.isArray(st.tags) ? st.tags : [];
+          const links = Array.isArray(st.linkedEntries) ? st.linkedEntries : [];
+          if (tags.length || links.length) {
+            const escFn = (v) =>
+              String(v || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+            let html = '';
+            if (tags.length) {
+              html += `<div style="margin-bottom:0.7rem;"><span class="eyebrow" style="display:block;margin-bottom:0.4rem;">Tags</span><div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${tags
+                .map((t) => `<a href="/tales" class="tag">#${escFn(t)}</a>`)
+                .join('')}</div></div>`;
+            }
+            if (links.length) {
+              html += `<div><span class="eyebrow" style="display:block;margin-bottom:0.4rem;">Cross-Linked World Lore</span><div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${links
+                .map((l) => `<a href="${escFn(l.href || '/library')}" class="tag tag-accent">${escFn(l.title)} →</a>`)
+                .join('')}</div></div>`;
+            }
+            canonMeta.innerHTML = html;
+            canonMeta.hidden = false;
+          }
         }
 
         const socialWrap = document.getElementById('dyn-social-wrap');
@@ -262,7 +297,7 @@ import CommentSection from '../../components/social/CommentSection.astro';
             cmt.setAttribute('data-entity-title', st.title);
           }
           socialWrap.hidden = false;
-          if (window.babaylanSocial) window.babaylanSocial.hydratePage();
+          document.dispatchEvent(new Event('babaylan:hydrate-social'));
         }
       } catch {
         titleEl.textContent = 'Unable to Load Chronicle';

@@ -39,12 +39,12 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
         <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
           {tale.data.questRef && <span class="tag tag-warm">{tale.data.questRef}</span>}
-          <span class="tag">{tale.data.eraLabel}</span>
+          <span class="tag" id="tale-era-tag">{tale.data.eraLabel}</span>
           <span>· {tale.data.readingMinutes} min read</span>
         </div>
 
-        <h1>{tale.data.title}</h1>
-        <p class="lead" style="margin-top:0.65rem;">{tale.data.subtitle}</p>
+        <h1 id="tale-page-title">{tale.data.title}</h1>
+        <p class="lead" id="tale-page-subtitle" style="margin-top:0.65rem;">{tale.data.subtitle}</p>
 
         <div class="reader-bar">
           <p class="gloss-hint">
@@ -59,16 +59,22 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
         </div>
       </div>
 
-      {tale.data.cover && (
-        <div class="container" style="margin-top:2rem;">
-          <div class="tale-hero-img">
-            <img src={tale.data.cover} alt={tale.data.title} />
-          </div>
+      <div class="container" id="tale-cover-wrap" style="margin-top:2rem;" hidden={!tale.data.cover}>
+        <div class="tale-hero-img">
+          <img id="tale-cover-img" src={tale.data.cover ?? ''} alt={tale.data.title} />
         </div>
-      )}
+      </div>
     </header>
 
     <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
+      <div class="card" id="tale-hidden-notice" hidden style="padding:2rem;text-align:center;margin-bottom:2rem;">
+        <h2>This Tale Is Currently Hidden</h2>
+        <p style="color:var(--ink-muted);margin-top:0.5rem;">
+          This chronicle has been set to hidden or draft by the sanctuary curators.
+        </p>
+        <a href="/tales" class="btn btn-secondary" style="margin-top:1rem;">Return to Tales &amp; Chronicles →</a>
+      </div>
+
       <div class="prose" id="tale-prose">
         <Content />
       </div>
@@ -81,7 +87,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
         inlineComments
       />
 
-      <aside class="canon-card card">
+      <aside class="canon-card card" id="tale-canon-card">
         <span class="eyebrow">Where This Tale Lives in Nusantara</span>
         <div class="canon-grid">
           {linkedRegions.length > 0 && (
@@ -131,11 +137,145 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
         {tale.data.novelBeat && (
           <div class="canon-novel-tie">
-            <span>Connected Volume Chapter:</span>
+            <span>Connected Book Reference:</span>
             <a href="/novels#vol-1">{tale.data.novelBeat} →</a>
           </div>
         )}
+
+        <div id="tale-cms-meta" hidden style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--hairline);"></div>
       </aside>
+
+      <script is:inline define:vars={{ taleSlug: tale.id }}>
+        (function () {
+          function esc(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+          }
+
+          function inlineFmt(str) {
+            return esc(str)
+              .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+              .replace(/\*(.+?)\*/g, '<em>$1</em>');
+          }
+
+          function renderMd(md) {
+            const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+            const out = [];
+            let para = [];
+            const flushPara = () => {
+              if (!para.length) return;
+              out.push(`<p>${inlineFmt(para.join(' '))}</p>`);
+              para = [];
+            };
+            for (const raw of lines) {
+              const line = raw.trimEnd();
+              if (!line.trim()) {
+                flushPara();
+                continue;
+              }
+              if (/^---+$/.test(line.trim())) {
+                flushPara();
+                out.push('<hr />');
+                continue;
+              }
+              if (line.startsWith('### ')) {
+                flushPara();
+                out.push(`<h3>${inlineFmt(line.slice(4))}</h3>`);
+                continue;
+              }
+              if (line.startsWith('## ')) {
+                flushPara();
+                out.push(`<h2>${inlineFmt(line.slice(3))}</h2>`);
+                continue;
+              }
+              if (line.startsWith('# ')) {
+                flushPara();
+                out.push(`<h2>${inlineFmt(line.slice(2))}</h2>`);
+                continue;
+              }
+              if (line.startsWith('> ')) {
+                flushPara();
+                out.push(`<blockquote><p>${inlineFmt(line.slice(2))}</p></blockquote>`);
+                continue;
+              }
+              para.push(line.trim());
+            }
+            flushPara();
+            return out.join('');
+          }
+
+          async function syncStory() {
+            try {
+              const res = await fetch('/api/stories/' + encodeURIComponent(taleSlug));
+              if (res.status === 404) {
+                const prose = document.getElementById('tale-prose');
+                const coverWrap = document.getElementById('tale-cover-wrap');
+                const notice = document.getElementById('tale-hidden-notice');
+                if (prose) prose.hidden = true;
+                if (coverWrap) coverWrap.hidden = true;
+                if (notice) notice.hidden = false;
+                return;
+              }
+              if (!res.ok) return;
+              const data = await res.json();
+              const story = data && data.story;
+              if (!story) return;
+
+              const titleEl = document.getElementById('tale-page-title');
+              const subEl = document.getElementById('tale-page-subtitle');
+              const eraEl = document.getElementById('tale-era-tag');
+              const coverWrap = document.getElementById('tale-cover-wrap');
+              const coverImg = document.getElementById('tale-cover-img');
+              const prose = document.getElementById('tale-prose');
+              const cmsMeta = document.getElementById('tale-cms-meta');
+
+              if (titleEl && story.title) {
+                titleEl.textContent = story.title;
+                document.title = story.title + ' — Babaylan: Blood & Spirit';
+              }
+              if (subEl && story.subtitle !== undefined) subEl.textContent = story.subtitle || '';
+              if (eraEl && story.eraLabel) eraEl.textContent = story.eraLabel;
+              if (coverWrap && coverImg) {
+                if (story.coverUrl) {
+                  coverImg.src = story.coverUrl;
+                  coverImg.alt = story.title || '';
+                  coverWrap.hidden = false;
+                } else {
+                  coverWrap.hidden = true;
+                }
+              }
+              if (prose && story.bodyMd && story.bodyMd.trim()) {
+                prose.innerHTML = renderMd(story.bodyMd);
+              }
+              if (cmsMeta) {
+                const tags = Array.isArray(story.tags) ? story.tags : [];
+                const links = Array.isArray(story.linkedEntries) ? story.linkedEntries : [];
+                if (tags.length || links.length) {
+                  let html = '';
+                  if (tags.length) {
+                    html += `<div style="margin-bottom:0.65rem;"><span class="canon-label">Tags</span><div class="canon-tags">${tags.map((t) => `<a href="/tales" class="tag">#${esc(t)}</a>`).join('')}</div></div>`;
+                  }
+                  if (links.length) {
+                    html += `<div><span class="canon-label">Cross-Linked Lore</span><div class="canon-tags">${links.map((l) => `<a href="${esc(l.href || '/library')}" class="tag tag-accent">${esc(l.title)} →</a>`).join('')}</div></div>`;
+                  }
+                  cmsMeta.innerHTML = html;
+                  cmsMeta.hidden = false;
+                }
+              }
+            } catch {}
+          }
+
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', syncStory, { once: true });
+          } else {
+            syncStory();
+          }
+        })();
+      </script>
 
       <CommentSection
         entityId={`tale:${tale.id}`}

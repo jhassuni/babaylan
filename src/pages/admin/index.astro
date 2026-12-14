@@ -1,1861 +1,2813 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { regions } from '../../lib/canon';
-
-const pathOptions = [
-  { slug: 'nakhoda', label: 'Nakhoda (Seafarer)' },
-  { slug: 'pahlawan', label: 'Pahlawan (Warrior)' },
-  { slug: 'dukun', label: 'Dukun (Sorcerer)' },
-  { slug: 'pandai', label: 'Pandai (Smith)' },
-  { slug: 'pemburu', label: 'Pemburu (Hunter)' },
-  { slug: 'raja', label: 'Raja (Sovereign)' },
-];
+import { regions, paths } from '../../lib/canon';
 ---
 
-<BaseLayout
-  title="Sanctuary Backoffice"
-  description="Lorekeeper Backoffice for Babaylan: Blood & Spirit — publish stories, manage world entries, R2 media, invites, and reader moderation."
-  activeNav="library"
->
-  <section class="bo-wrap">
-    <div class="container">
-      <!-- TOP BANNER -->
-      <div class="bo-head card">
-        <div>
-          <span class="eyebrow">Sanctuary Backoffice · World &amp; Reader Control</span>
-          <h1>Lorekeeper Command</h1>
-          <p class="bo-sub" id="bo-subtitle">
-            Publish new Chronicles, register People, Places, Sanctuaries, Spirits, Events &amp; Relics, manage R2 artwork, and control reader access.
-          </p>
-        </div>
-        <div class="bo-head-meta">
-          <span class="bo-pill" id="bo-role-pill">Checking access…</span>
-          <span class="bo-pill" id="bo-reg-pill">Registration: …</span>
-          <a href="/library" class="btn btn-secondary">View Live Library ↗</a>
-        </div>
-      </div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Babaylan</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('babaylan-sight') || 'babaylan';
+          document.documentElement.setAttribute('data-sight', saved);
+        } catch (e) {
+          document.documentElement.setAttribute('data-sight', 'babaylan');
+        }
+      })();
+    </script>
+    <style>
+      :root,
+      :root[data-sight='babaylan'] {
+        color-scheme: dark;
+        --bg-page: #050f16;
+        --bg-panel: #0a1822;
+        --bg-surface: #0f2230;
+        --bg-soft: #0d1d29;
+        --ink: #f0ebe0;
+        --ink-muted: #b6b0a2;
+        --ink-subtle: #7f878d;
+        --accent: #4cc2b5;
+        --accent-warm: #e4b55b;
+        --danger: #e25d67;
+        --hairline: rgba(240, 235, 224, 0.11);
+        --hairline-strong: rgba(240, 235, 224, 0.22);
+        --shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      }
 
-      <!-- INVITE BANNER (shown when ?invite=... is in URL) -->
-      <div class="card bo-invite-banner" id="bo-invite-banner" hidden>
-        <div>
-          <span class="eyebrow">Sanctuary Invitation</span>
-          <h2 id="bo-invite-title">You have been invited to join Babaylan Backoffice</h2>
-          <p id="bo-invite-desc" style="color:var(--ink-muted);margin:0.4rem 0 0;"></p>
-        </div>
-        <div id="bo-invite-actions"></div>
-      </div>
+      :root[data-sight='day'] {
+        color-scheme: light;
+        --bg-page: #f4efe6;
+        --bg-panel: #fbf8f2;
+        --bg-surface: #ffffff;
+        --bg-soft: #efe9dc;
+        --ink: #1e2328;
+        --ink-muted: #4b525a;
+        --ink-subtle: #737a82;
+        --accent: #0f6f66;
+        --accent-warm: #9e6a14;
+        --danger: #b72b38;
+        --hairline: rgba(30, 35, 40, 0.11);
+        --hairline-strong: rgba(30, 35, 40, 0.22);
+        --shadow: 0 18px 42px rgba(25, 22, 16, 0.1);
+      }
 
-      <!-- GATE 1: NOT SIGNED IN -->
-      <div class="card bo-gate" id="bo-gate-guest" hidden>
-        <div class="bo-gate-copy">
-          <h2>Sign In to Enter the Backoffice</h2>
-          <p>
-            Sign in with your Sanctuary Admin or invited Lorekeeper account. If you are setting up the portal for the first time, create your account first and then claim Admin on this page.
-          </p>
-        </div>
-        <div class="bo-gate-btns">
-          <button type="button" class="btn btn-primary" data-trigger-auth="signin">Sign In</button>
-          <button type="button" class="btn btn-secondary" data-trigger-auth="register">Create Account</button>
-        </div>
-      </div>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-      <!-- GATE 2: FIRST-TIME ADMIN CLAIM (only visible when 0 admins exist in D1) -->
-      <div class="card bo-gate bo-gate-claim" id="bo-gate-claim" hidden>
-        <div class="bo-gate-copy">
-          <span class="eyebrow">One-Time Setup · Zero Admins Registered Yet</span>
-          <h2>Claim Sanctuary Admin Ownership</h2>
-          <p>
-            No Admin account exists in your database yet. Click below to promote your signed-in account to <strong>Admin</strong>. Once claimed, this one-time setup door locks permanently so only you can invite or promote others.
-          </p>
-        </div>
-        <div class="bo-gate-btns">
-          <button type="button" class="btn btn-warm" id="bo-claim-btn">Claim Sanctuary Admin</button>
-        </div>
-      </div>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg-page);
+        color: var(--ink);
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
 
-      <!-- GATE 3: READER WITHOUT ADMIN/EDITOR ROLE -->
-      <div class="card bo-gate" id="bo-gate-restricted" hidden>
-        <div class="bo-gate-copy">
-          <span class="eyebrow">Restricted Area</span>
-          <h2>Backoffice Is for Admins &amp; Invited Lorekeepers</h2>
-          <p>
-            Your account is currently a <strong>Reader</strong> account (you can react and comment across Nusantara). Have an invite code from the Sanctuary Admin? Redeem it below to unlock collaborator tools.
-          </p>
-        </div>
-        <form class="bo-redeem-form" id="bo-redeem-form">
-          <input id="bo-redeem-input" type="text" placeholder="BBL-XXXX-XXXX" required />
-          <button type="submit" class="btn btn-primary">Redeem Invite</button>
+      [hidden] {
+        display: none !important;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      input,
+      textarea,
+      select,
+      button {
+        font-family: inherit;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.58rem 0.78rem;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background-color: var(--bg-surface);
+        color: var(--ink);
+        font-size: 0.87rem;
+      }
+
+      select {
+        appearance: none;
+        padding-right: 2.1rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.72rem center;
+        cursor: pointer;
+      }
+
+      :root[data-sight='babaylan'] select option,
+      :root[data-sight='babaylan'] select optgroup {
+        background-color: #0f2230;
+        color: #f0ebe0;
+      }
+
+      :root[data-sight='day'] select option,
+      :root[data-sight='day'] select optgroup {
+        background-color: #ffffff;
+        color: #1e2328;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      textarea {
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      /* BUTTONS */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.58rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg-surface);
+        color: var(--ink);
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.18s, background-color 0.18s, opacity 0.18s;
+      }
+
+      .btn:hover {
+        border-color: var(--accent);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #041216;
+        border-color: transparent;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+
+      .btn-warm {
+        background: var(--accent-warm);
+        color: #1c1304;
+        border-color: transparent;
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.65rem;
+        font-size: 0.76rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger {
+        color: var(--danger);
+      }
+
+      .btn-danger:hover {
+        border-color: var(--danger);
+      }
+
+      /* STANDALONE LOGIN SCREEN (MINIMAL, NO CHROME) */
+      .auth-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+      }
+
+      .auth-card {
+        width: 100%;
+        max-width: 380px;
+        padding: 2rem 1.85rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      .auth-card h1 {
+        margin: 0 0 1.25rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .auth-form {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .auth-form label {
+        display: grid;
+        gap: 0.32rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .auth-msg {
+        margin: 0.75rem 0 0;
+        font-size: 0.8rem;
+        color: var(--danger);
+        min-height: 1.1em;
+      }
+
+      .auth-msg.is-ok {
+        color: var(--accent);
+      }
+
+      .auth-actions-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+
+      /* LOGGED-IN WORKSPACE SHELL */
+      .cms-shell {
+        display: grid;
+        grid-template-columns: 245px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .cms-sidebar {
+        background: var(--bg-panel);
+        border-right: 1px solid var(--hairline);
+        padding: 1.25rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .cms-brand {
+        padding: 0.25rem 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .cms-brand strong {
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+
+      .cms-nav {
+        display: grid;
+        gap: 0.28rem;
+      }
+
+      .cms-nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0.58rem 0.78rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .cms-nav-btn:hover {
+        color: var(--ink);
+        background: var(--bg-soft);
+      }
+
+      .cms-nav-btn.is-active {
+        background: var(--bg-surface);
+        color: var(--accent);
+        border-color: var(--hairline-strong);
+      }
+
+      .cms-sidebar-foot {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--hairline);
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .cms-user-chip {
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        padding: 0.35rem 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+      }
+
+      .cms-role-pill {
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.14rem 0.48rem;
+        border-radius: 999px;
+        background: rgba(76, 194, 181, 0.14);
+        color: var(--accent);
+      }
+
+      .cms-main {
+        padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3rem;
+        min-width: 0;
+      }
+
+      .cms-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .cms-panel-head h2 {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+
+      .card {
+        background: var(--bg-panel);
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        padding: 1.25rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .stat-box {
+        background: var(--bg-panel);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        display: grid;
+        gap: 0.15rem;
+      }
+
+      .stat-box strong {
+        font-size: 1.45rem;
+        color: var(--accent-warm);
+        line-height: 1.1;
+      }
+
+      .stat-box span {
+        font-size: 0.74rem;
+        color: var(--ink-subtle);
+      }
+
+      .cms-grid-2 {
+        display: grid;
+        grid-template-columns: minmax(290px, 0.92fr) minmax(320px, 1.35fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .cms-equal-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .form-stack {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .form-2col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .field-label {
+        display: grid;
+        gap: 0.3rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .toolbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .entry-list {
+        display: grid;
+        gap: 0.55rem;
+        max-height: 700px;
+        overflow-y: auto;
+        padding-right: 0.15rem;
+      }
+
+      :global(.cms-row) {
+        padding: 0.75rem 0.85rem;
+        border-radius: 9px;
+        border: 1px solid var(--hairline);
+        background: var(--bg-soft);
+        display: grid;
+        gap: 0.38rem;
+      }
+
+      :global(.cms-row-top) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      :global(.cms-row-meta) {
+        font-size: 0.73rem;
+        color: var(--ink-subtle);
+      }
+
+      :global(.cms-row-actions) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.25rem;
+      }
+
+      :global(.status-badge) {
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.14rem 0.48rem;
+        border-radius: 999px;
+        border: 1px solid var(--hairline-strong);
+      }
+
+      :global(.status-badge.is-published) {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      :global(.status-badge.is-draft) {
+        color: var(--accent-warm);
+        border-color: var(--accent-warm);
+      }
+
+      :global(.status-badge.is-hidden) {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      .upload-inline {
+        display: flex;
+        gap: 0.45rem;
+        align-items: center;
+      }
+
+      .upload-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.52rem 0.75rem;
+        border-radius: 8px;
+        border: 1px dashed var(--hairline-strong);
+        background: var(--bg-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .links-builder {
+        padding: 0.75rem;
+        border-radius: 9px;
+        border: 1px solid var(--hairline);
+        background: var(--bg-soft);
+        display: grid;
+        gap: 0.55rem;
+      }
+
+      .links-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      :global(.link-pill) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.22rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg-surface);
+        font-size: 0.74rem;
+      }
+
+      :global(.link-pill button) {
+        border: none;
+        background: transparent;
+        color: var(--danger);
+        cursor: pointer;
+        font-weight: 700;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .md-preview {
+        min-height: 220px;
+        max-height: 460px;
+        overflow-y: auto;
+        padding: 0.9rem;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg-surface);
+        font-size: 0.92rem;
+        line-height: 1.65;
+      }
+
+      .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 0.8rem;
+      }
+
+      :global(.media-card) {
+        border: 1px solid var(--hairline);
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--bg-soft);
+      }
+
+      :global(.media-card img) {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        display: block;
+      }
+
+      :global(.media-meta) {
+        padding: 0.55rem;
+        font-size: 0.72rem;
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+
+      th,
+      td {
+        padding: 0.6rem 0.55rem;
+        border-bottom: 1px solid var(--hairline);
+        text-align: left;
+      }
+
+      th {
+        font-size: 0.71rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-subtle);
+      }
+
+      .status-msg {
+        margin: 0.45rem 0 0;
+        font-size: 0.79rem;
+        color: var(--accent);
+        min-height: 1.1em;
+      }
+
+      .status-msg.is-error {
+        color: var(--danger);
+      }
+
+      .muted {
+        color: var(--ink-subtle);
+        font-size: 0.8rem;
+      }
+
+      .mobile-topbar {
+        display: none;
+        padding: 0.75rem 1rem;
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--hairline);
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      @media (max-width: 960px) {
+        .cms-shell {
+          grid-template-columns: 1fr;
+        }
+        .mobile-topbar {
+          display: flex;
+        }
+        .cms-sidebar {
+          display: none;
+          position: static;
+          height: auto;
+        }
+        .cms-sidebar.is-open {
+          display: flex;
+        }
+        .cms-grid-2,
+        .cms-equal-2,
+        .form-2col {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- MINIMAL STANDALONE AUTH SCREEN -->
+    <main id="adm-auth-screen" class="auth-screen">
+      <div class="auth-card" id="adm-login-card">
+        <h1 id="adm-auth-heading">Sign In</h1>
+
+        <form id="adm-login-form" class="auth-form">
+          <label>
+            <span>Email or Username</span>
+            <input type="text" id="auth-identifier" autocomplete="username" required />
+          </label>
+          <label>
+            <span>Passphrase</span>
+            <input type="password" id="auth-password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary" id="auth-submit-btn">Sign In</button>
         </form>
+
+        <!-- First-time setup OR Invite registration (shown only when empty DB or valid ?invite=) -->
+        <form id="adm-setup-form" class="auth-form" hidden>
+          <label>
+            <span>Name</span>
+            <input type="text" id="setup-name" required minlength="2" maxlength="40" />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" id="setup-email" required />
+          </label>
+          <label>
+            <span>Passphrase</span>
+            <input type="password" id="setup-password" required minlength="6" />
+          </label>
+          <button type="submit" class="btn btn-primary" id="setup-submit-btn">Create Account</button>
+          <button type="button" class="btn btn-sm" id="setup-to-login-btn">Use Existing Account</button>
+        </form>
+
+        <!-- Signed in without CMS permissions -->
+        <div id="adm-role-gate" hidden>
+          <div class="auth-actions-row">
+            <button type="button" class="btn btn-warm" id="adm-claim-btn" hidden>Initialize Admin</button>
+            <button type="button" class="btn btn-primary" id="adm-accept-invite-btn" hidden>Accept Invite</button>
+            <button type="button" class="btn" id="adm-gate-signout">Sign Out</button>
+          </div>
+        </div>
+
+        <p id="adm-auth-msg" class="auth-msg" aria-live="polite"></p>
+      </div>
+    </main>
+
+    <!-- FULL WORDPRESS-STYLE CMS WORKSPACE -->
+    <div id="adm-workspace" hidden>
+      <div class="mobile-topbar">
+        <strong>Babaylan CMS</strong>
+        <button type="button" class="btn btn-sm" id="adm-mobile-menu-btn">Menu</button>
       </div>
 
-      <!-- MAIN 5-TAB BACKOFFICE WORKSPACE (ADMIN & EDITOR) -->
-      <div id="bo-workspace" hidden>
-        <nav class="bo-tabs" role="tablist" aria-label="Backoffice Sections">
-          <button type="button" class="bo-tab is-active" data-bo-tab="overview" role="tab" aria-selected="true">Overview</button>
-          <button type="button" class="bo-tab" data-bo-tab="stories" role="tab" aria-selected="false">Stories &amp; Chronicles</button>
-          <button type="button" class="bo-tab" data-bo-tab="archive" role="tab" aria-selected="false">World Archive CMS</button>
-          <button type="button" class="bo-tab" data-bo-tab="media" role="tab" aria-selected="false">Media Vault (R2)</button>
-          <button type="button" class="bo-tab" data-bo-tab="access" role="tab" aria-selected="false" id="bo-tab-access-btn">Users, Invites &amp; Control</button>
-        </nav>
-
-        <!-- TAB 1: OVERVIEW -->
-        <section class="bo-panel" data-bo-panel="overview">
-          <div class="bo-stats-grid" id="bo-stats-grid"></div>
-
-          <div class="bo-quick-row">
-            <button type="button" class="btn btn-primary" data-jump-tab="stories">+ Write New Story</button>
-            <button type="button" class="btn btn-secondary" data-jump-tab="archive">+ Register World Entry</button>
-            <button type="button" class="btn btn-secondary" data-jump-tab="media">Upload R2 Artwork</button>
-            <button type="button" class="btn btn-warm" data-jump-tab="access" id="bo-quick-invite-btn">Manage Invites &amp; Access</button>
+      <div class="cms-shell">
+        <aside class="cms-sidebar" id="adm-sidebar">
+          <div class="cms-brand">
+            <strong>Babaylan CMS</strong>
+            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Site ↗</a>
           </div>
 
-          <div class="card bo-section-card">
-            <div class="bo-card-head">
-              <div>
-                <h3>Recent Reader Comments</h3>
-                <span class="bo-muted">Live moderation stream across all Chronicles, Places, People, and Library entries.</span>
-              </div>
-              <button type="button" class="btn btn-secondary" id="bo-refresh-comments">Refresh</button>
+          <nav class="cms-nav" role="tablist" aria-label="CMS Sections">
+            <button type="button" class="cms-nav-btn is-active" data-tab="dashboard">Dashboard</button>
+            <button type="button" class="cms-nav-btn" data-tab="world">World of Nusantara</button>
+            <button type="button" class="cms-nav-btn" data-tab="tales">Tales</button>
+            <button type="button" class="cms-nav-btn" data-tab="novels">Novels &amp; Chapters</button>
+            <button type="button" class="cms-nav-btn" data-tab="taxonomies">Categories &amp; Tags</button>
+            <button type="button" class="cms-nav-btn" data-tab="media">Media</button>
+            <button type="button" class="cms-nav-btn" data-tab="access" id="nav-access-btn" hidden>Users &amp; Invites</button>
+          </nav>
+
+          <div class="cms-sidebar-foot">
+            <div class="cms-user-chip">
+              <span id="cms-user-name">Admin</span>
+              <span class="cms-role-pill" id="cms-role-pill">Admin</span>
             </div>
-            <div class="bo-comments-feed" id="bo-comments-feed"></div>
+            <button type="button" class="btn btn-sm" id="adm-theme-btn">Toggle Light / Dark</button>
+            <button type="button" class="btn btn-sm btn-danger" id="adm-logout-btn">Sign Out</button>
           </div>
-        </section>
+        </aside>
 
-        <!-- TAB 2: STORIES & CHRONICLES PUBLISHER -->
-        <section class="bo-panel" data-bo-panel="stories" hidden>
-          <div class="bo-split">
-            <div class="card bo-list-pane">
-              <div class="bo-card-head">
-                <h3>Published &amp; Draft Stories</h3>
-                <button type="button" class="btn btn-primary" id="bo-new-story-btn">+ New Story</button>
-              </div>
-              <div class="bo-entry-list" id="bo-stories-list"></div>
+        <main class="cms-main">
+          <!-- TAB 1: DASHBOARD -->
+          <section data-panel="dashboard">
+            <div class="cms-panel-head">
+              <h2>Dashboard</h2>
             </div>
 
-            <form class="card bo-editor-pane" id="bo-story-form">
-              <div class="bo-card-head">
-                <h3 id="bo-story-form-title">Compose Chronicle</h3>
-                <span class="bo-muted" id="bo-story-editing-id">New entry</span>
-              </div>
+            <div class="stats-grid" id="dash-stats"></div>
 
-              <input type="hidden" id="st-id" />
-              <div class="bo-form-grid">
-                <div class="bo-field bo-span-2">
-                  <label for="st-title">Story Title</label>
-                  <input id="st-title" type="text" required placeholder="e.g. The Lanterns of Nyale Shoals" />
-                </div>
-                <div class="bo-field bo-span-2">
-                  <label for="st-subtitle">Subtitle</label>
-                  <input id="st-subtitle" type="text" placeholder="Optional evocative line beneath the title" />
-                </div>
-                <div class="bo-field">
-                  <label for="st-region">Region</label>
-                  <select id="st-region">
-                    {regions.map((r) => <option value={r.id}>{r.name}</option>)}
-                  </select>
-                </div>
-                <div class="bo-field">
-                  <label for="st-era">Era Label</label>
-                  <input id="st-era" type="text" value="Age of the Waking Drums" />
-                </div>
-                <div class="bo-field">
-                  <label for="st-novel">Connected Volume / Chapter</label>
-                  <input id="st-novel" type="text" placeholder="e.g. Vol. 1, Ch. 8 — Nyale Shoals" />
-                </div>
-                <div class="bo-field">
-                  <label for="st-status">Visibility</label>
-                  <select id="st-status">
-                    <option value="published">Published (Live on /tales &amp; /library)</option>
-                    <option value="draft">Draft (Backoffice Only)</option>
-                  </select>
-                </div>
-                <div class="bo-field bo-span-2">
-                  <label for="st-cover">Cover Image (R2 Key or Direct Upload)</label>
-                  <div class="bo-inline-upload">
-                    <input id="st-cover" type="text" placeholder="/media/... or upload directly →" />
-                    <label class="btn btn-secondary bo-file-label">
-                      Upload Image
-                      <input type="file" id="st-cover-file" accept="image/*" hidden />
-                    </label>
-                  </div>
-                </div>
-                <div class="bo-field bo-span-2">
-                  <label for="st-excerpt">Short Excerpt (shown on cards)</label>
-                  <textarea id="st-excerpt" rows="2" required placeholder="2–3 captivating sentences inviting the reader in..."></textarea>
-                </div>
-                <div class="bo-field bo-span-2">
-                  <div class="bo-md-bar">
-                    <label for="st-body">Story Prose (Markdown supported: ## headings, *italics*, **bold**, > quotes)</label>
-                    <div class="bo-md-tabs">
-                      <button type="button" class="bo-mini-tab is-active" data-md-mode="write">Write</button>
-                      <button type="button" class="bo-mini-tab" data-md-mode="preview">Preview</button>
-                    </div>
-                  </div>
-                  <textarea id="st-body" rows="12" placeholder="Write the full chronicle here..."></textarea>
-                  <div class="bo-md-preview prose" id="st-body-preview" hidden></div>
-                </div>
-              </div>
-
-              <p class="bo-form-msg" id="bo-story-msg" aria-live="polite"></p>
-              <div class="bo-form-actions">
-                <button type="submit" class="btn btn-primary" id="bo-story-save-btn">Save Story</button>
-                <button type="button" class="btn btn-secondary" id="bo-story-clear-btn">Clear Form</button>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- TAB 3: WORLD ARCHIVE CMS -->
-        <section class="bo-panel" data-bo-panel="archive" hidden>
-          <div class="bo-subtabs" id="bo-archive-subtabs" role="tablist">
-            <button type="button" class="bo-subtab is-active" data-arch-type="people">People</button>
-            <button type="button" class="bo-subtab" data-arch-type="places">Places</button>
-            <button type="button" class="bo-subtab" data-arch-type="dungeons">Sanctuaries (Dungeons)</button>
-            <button type="button" class="bo-subtab" data-arch-type="monsters">Spirits &amp; Beasts</button>
-            <button type="button" class="bo-subtab" data-arch-type="events">Events</button>
-            <button type="button" class="bo-subtab" data-arch-type="items">Relics &amp; Items</button>
-          </div>
-
-          <div class="bo-split">
-            <div class="card bo-list-pane">
-              <div class="bo-card-head">
-                <h3 id="bo-arch-list-heading">People in Database</h3>
-                <button type="button" class="btn btn-primary" id="bo-new-arch-btn">+ New Entry</button>
-              </div>
-              <div class="bo-entry-list" id="bo-arch-list"></div>
-            </div>
-
-            <form class="card bo-editor-pane" id="bo-arch-form">
-              <div class="bo-card-head">
-                <h3 id="bo-arch-form-title">Register New Person</h3>
-                <span class="bo-muted" id="bo-arch-editing-id">New entry</span>
-              </div>
-
-              <input type="hidden" id="ar-id" />
-              <div class="bo-form-grid">
-                <div class="bo-field bo-span-2">
-                  <label for="ar-name">Name</label>
-                  <input id="ar-name" type="text" required placeholder="e.g. Captain Awang, Istana Karang, Bakunawa..." />
-                </div>
-                <div class="bo-field">
-                  <label for="ar-region">Region</label>
-                  <select id="ar-region">
-                    {regions.map((r) => <option value={r.id}>{r.name}</option>)}
-                  </select>
-                </div>
-                <div class="bo-field">
-                  <label for="ar-status">Visibility</label>
-                  <select id="ar-status">
-                    <option value="published">Published (Live in /library)</option>
-                    <option value="draft">Draft (Work-in-progress)</option>
-                  </select>
-                </div>
-
-                <!-- Dynamic contextual fields -->
-                <div class="bo-field" data-show-for="people,monsters">
-                  <label for="ar-epithet">Title / Epithet</label>
-                  <input id="ar-epithet" type="text" placeholder="e.g. Keeper of the Seventh Drum" />
-                </div>
-                <div class="bo-field" data-show-for="places,dungeons,monsters,events,items">
-                  <label for="ar-kind">Category / Kind</label>
-                  <input id="ar-kind" type="text" placeholder="e.g. Harbour, Relic, Spirit, Coastal Rite" />
-                </div>
-                <div class="bo-field" data-show-for="people,items">
-                  <label for="ar-path">Associated Path</label>
-                  <select id="ar-path">
-                    <option value="">All / None</option>
-                    {pathOptions.map((p) => <option value={p.slug}>{p.label}</option>)}
-                  </select>
-                </div>
-                <div class="bo-field" data-show-for="people">
-                  <label for="ar-era">Era</label>
-                  <input id="ar-era" type="text" value="Age of the Waking Drums" />
-                </div>
-                <div class="bo-field" data-show-for="dungeons">
-                  <label for="ar-layer">Ilalim Layer</label>
-                  <input id="ar-layer" type="text" placeholder="e.g. Ugat, Latian, Bulkan, Mutiara" />
-                </div>
-                <div class="bo-field" data-show-for="monsters">
-                  <label for="ar-pron">Pronunciation</label>
-                  <input id="ar-pron" type="text" placeholder="e.g. KAH-preh" />
-                </div>
-                <div class="bo-field" data-show-for="events">
-                  <label for="ar-season">Season / Timing</label>
-                  <input id="ar-season" type="text" placeholder="e.g. Eclipse Night, Spring Tide" />
-                </div>
-
-                <div class="bo-field bo-span-2">
-                  <label for="ar-cover">Artwork Image (R2 Upload or Key)</label>
-                  <div class="bo-inline-upload">
-                    <input id="ar-cover" type="text" placeholder="/media/... or upload directly →" />
-                    <label class="btn btn-secondary bo-file-label">
-                      Upload Image
-                      <input type="file" id="ar-cover-file" accept="image/*" hidden />
-                    </label>
-                  </div>
-                </div>
-
-                <div class="bo-field bo-span-2">
-                  <label for="ar-summary" id="ar-summary-label">Summary / Description</label>
-                  <textarea id="ar-summary" rows="3" required placeholder="Concise public description shown on the Library card..."></textarea>
-                </div>
-
-                <div class="bo-field bo-span-2">
-                  <label for="ar-note" id="ar-note-label">Lore Note / Deeper Insight</label>
-                  <textarea id="ar-note" rows="2" placeholder="Optional folklore inspiration, spirit etiquette, or quiet note..."></textarea>
-                </div>
-
-                <div class="bo-field bo-span-2">
-                  <label class="bo-check">
-                    <input type="checkbox" id="ar-veil" />
-                    <span>Veiled Entry (belongs to the Spirit / Babaylan Sight layer)</span>
+            <div class="cms-equal-2">
+              <div class="card">
+                <h3 style="margin-top:0;">Page Titles &amp; Intro Copy</h3>
+                <form id="page-settings-form" class="form-stack">
+                  <label class="field-label">
+                    <span>World Page Title</span>
+                    <input type="text" id="set-lib-title" placeholder="The World of Nusantara" />
                   </label>
+                  <label class="field-label">
+                    <span>World Page Subtitle</span>
+                    <textarea id="set-lib-sub" rows="2"></textarea>
+                  </label>
+                  <label class="field-label">
+                    <span>Tales Page Title</span>
+                    <input type="text" id="set-tales-title" placeholder="Tales & Chronicles" />
+                  </label>
+                  <label class="field-label">
+                    <span>Tales Page Subtitle</span>
+                    <textarea id="set-tales-sub" rows="2"></textarea>
+                  </label>
+                  <label class="field-label">
+                    <span>Novels Page Title</span>
+                    <input type="text" id="set-novels-title" placeholder="The Novels" />
+                  </label>
+                  <label class="field-label">
+                    <span>Novels Page Subtitle</span>
+                    <textarea id="set-novels-sub" rows="2"></textarea>
+                  </label>
+                  <button type="submit" class="btn btn-primary">Save Page Copy</button>
+                  <p id="set-page-msg" class="status-msg"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                  <h3 style="margin:0;">Recent Reader Comments</h3>
+                  <button type="button" class="btn btn-sm" id="dash-refresh-comments">Refresh</button>
                 </div>
+                <div id="dash-comments-list" class="entry-list"></div>
               </div>
-
-              <p class="bo-form-msg" id="bo-arch-msg" aria-live="polite"></p>
-              <div class="bo-form-actions">
-                <button type="submit" class="btn btn-primary" id="bo-arch-save-btn">Save Entry</button>
-                <button type="button" class="btn btn-secondary" id="bo-arch-clear-btn">Clear Form</button>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- TAB 4: MEDIA VAULT (R2 babaylan-media) -->
-        <section class="bo-panel" data-bo-panel="media" hidden>
-          <div class="bo-split bo-split-media">
-            <form class="card bo-editor-pane" id="bo-media-form">
-              <h3>Upload to R2 (`babaylan-media`)</h3>
-              <p class="bo-muted" style="margin-bottom:1rem;">Images (JPG, PNG, WebP, AVIF, GIF ≤ 10 MB) or Blender `.glb` (≤ 25 MB).</p>
-              <div class="bo-field">
-                <label for="med-type">Collection Type</label>
-                <select id="med-type">
-                  <option value="tale">Chronicle / Story</option>
-                  <option value="person">Person</option>
-                  <option value="place">Place</option>
-                  <option value="dungeon">Sanctuary</option>
-                  <option value="spirit">Spirit &amp; Beast</option>
-                  <option value="event">Event</option>
-                  <option value="item">Relic &amp; Item</option>
-                  <option value="post">General Post</option>
-                </select>
-              </div>
-              <div class="bo-field" style="margin-top:0.75rem;">
-                <label for="med-entity">Entity ID (e.g. person:captain-awang or place:kampung-sinag)</label>
-                <input id="med-entity" type="text" required value="person:captain-awang" />
-              </div>
-              <div class="bo-field" style="margin-top:0.75rem;">
-                <label for="med-alt">Caption / Alt Text</label>
-                <input id="med-alt" type="text" placeholder="Artwork description" />
-              </div>
-              <div class="bo-field" style="margin-top:0.75rem;">
-                <label for="med-file">Select File</label>
-                <input id="med-file" type="file" accept="image/*,.glb" required />
-              </div>
-              <p class="bo-form-msg" id="bo-media-msg" aria-live="polite"></p>
-              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Upload Asset</button>
-            </form>
-
-            <div class="card bo-list-pane">
-              <div class="bo-card-head">
-                <h3>R2 Gallery</h3>
-                <button type="button" class="btn btn-secondary" id="bo-media-refresh">Refresh</button>
-              </div>
-              <div class="bo-media-grid" id="bo-media-grid"></div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- TAB 5: USERS, INVITES & ACCESS CONTROL (ADMIN ONLY) -->
-        <section class="bo-panel" data-bo-panel="access" hidden>
-          <div class="bo-access-grid">
-            <!-- Registration Control -->
-            <div class="card bo-section-card">
-              <h3>Public Registration Policy</h3>
-              <p class="bo-muted" style="margin:0.35rem 0 1rem;">
-                Choose who is allowed to register new accounts on babaylantales.com. Existing accounts and valid Invite Links always continue working.
-              </p>
-              <div class="bo-reg-options" role="radiogroup" aria-label="Public registration mode">
-                <button type="button" class="bo-reg-btn" data-reg-mode="open">
-                  <strong>Open</strong>
-                  <span>Anyone can register as a Reader to comment</span>
-                </button>
-                <button type="button" class="bo-reg-btn" data-reg-mode="invite_only">
-                  <strong>Invite-Only</strong>
-                  <span>Only people with an Invite Code can register</span>
-                </button>
-                <button type="button" class="bo-reg-btn" data-reg-mode="closed">
-                  <strong>Closed</strong>
-                  <span>All public sign-ups paused (invites still work)</span>
-                </button>
-              </div>
-              <p class="bo-form-msg" id="bo-settings-msg" aria-live="polite"></p>
+          <!-- TAB 2: WORLD OF NUSANTARA -->
+          <section data-panel="world" hidden>
+            <div class="cms-panel-head">
+              <h2>World of Nusantara</h2>
+              <button type="button" class="btn btn-primary" id="w-new-btn">+ New World Entry</button>
             </div>
 
-            <!-- Invite Collaborators -->
-            <div class="card bo-section-card">
-              <h3>Invite a Collaborator</h3>
-              <p class="bo-muted" style="margin:0.35rem 0 1rem;">
-                Generate a single-use invite link so another writer or editor can help publish stories and register world entries.
-              </p>
-              <form class="bo-invite-form" id="bo-create-invite-form">
-                <div class="bo-field">
-                  <label for="inv-role">Role</label>
-                  <select id="inv-role">
-                    <option value="editor">Lorekeeper Editor (Can publish &amp; upload)</option>
-                    <option value="admin">Co-Admin (Full Backoffice control)</option>
-                    <option value="reader">Reader (Comment access only)</option>
+            <div class="cms-grid-2">
+              <div class="card">
+                <div class="toolbar-row">
+                  <select id="w-filter-table" style="flex:1 1 130px;">
+                    <option value="all_world">All World Tables</option>
+                    <option value="people">People</option>
+                    <option value="places">Places</option>
+                    <option value="dungeons">Sanctuaries</option>
+                    <option value="monsters">Spirits &amp; Beasts</option>
+                    <option value="events">Events</option>
+                    <option value="items">Relics &amp; Items</option>
+                    <option value="world_entries">Custom World Entries</option>
+                  </select>
+                  <select id="w-filter-status" style="flex:1 1 115px;">
+                    <option value="all">All Statuses</option>
+                    <option value="published">Published</option>
+                    <option value="hidden">Hidden</option>
+                    <option value="draft">Draft</option>
                   </select>
                 </div>
-                <div class="bo-field">
-                  <label for="inv-email">Lock to Email (Optional)</label>
-                  <input id="inv-email" type="email" placeholder="collaborator@example.com" />
+                <div class="toolbar-row">
+                  <input type="search" id="w-search" placeholder="Filter by title, slug, or tag…" />
                 </div>
-                <div class="bo-field">
-                  <label for="inv-days">Expires In (Days)</label>
-                  <input id="inv-days" type="number" min="1" max="30" value="7" />
-                </div>
-                <button type="submit" class="btn btn-warm">Generate Invite Link</button>
-              </form>
-              <div class="bo-invite-created" id="bo-invite-created" hidden></div>
-              <div class="bo-invites-list" id="bo-invites-list"></div>
-            </div>
-          </div>
-
-          <!-- Registered Users Directory -->
-          <div class="card bo-section-card" style="margin-top:1.35rem;">
-            <div class="bo-card-head">
-              <div>
-                <h3>Registered Accounts</h3>
-                <span class="bo-muted">Promote writers, demote roles, or suspend spammers (immediately revokes sessions).</span>
+                <div id="w-list" class="entry-list"></div>
               </div>
-              <button type="button" class="btn btn-secondary" id="bo-users-refresh">Refresh</button>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                  <h3 style="margin:0;" id="w-form-title">New World Entry</h3>
+                  <span class="muted" id="w-editing-id">New</span>
+                </div>
+
+                <form id="w-form" class="form-stack">
+                  <input type="hidden" id="w-id" />
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Entry Table</span>
+                      <select id="w-type">
+                        <option value="items">Relics &amp; Items</option>
+                        <option value="people">People</option>
+                        <option value="places">Places</option>
+                        <option value="dungeons">Sanctuaries</option>
+                        <option value="monsters">Spirits &amp; Beasts</option>
+                        <option value="events">Events</option>
+                        <option value="world_entries">Custom World Entry</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Visibility</span>
+                      <select id="w-status">
+                        <option value="published">Published</option>
+                        <option value="hidden">Hidden</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Name / Title</span>
+                      <input type="text" id="w-name" required />
+                    </label>
+                    <label class="field-label">
+                      <span>Slug</span>
+                      <input type="text" id="w-slug" placeholder="auto-generated" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Region</span>
+                      <select id="w-region">
+                        {regions.map((r) => (
+                          <option value={r.id}>{r.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Category</span>
+                      <select id="w-category"></select>
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Kind / Subtype</span>
+                      <input type="text" id="w-kind" placeholder="Relic, Harbour, Beast…" />
+                    </label>
+                    <label class="field-label">
+                      <span>Epithet / Subtitle</span>
+                      <input type="text" id="w-epithet" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Path</span>
+                      <select id="w-path">
+                        <option value="">None</option>
+                        {paths.map((p) => (
+                          <option value={p.slug}>{p.name} ({p.english})</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Era / Season / Layer / Pronunciation</span>
+                      <input type="text" id="w-extra" placeholder="Optional metadata note" />
+                    </label>
+                  </div>
+
+                  <label class="field-label">
+                    <span>Tags (comma separated)</span>
+                    <input type="text" id="w-tags" placeholder="maharlika, relic, sea" />
+                  </label>
+
+                  <label class="field-label">
+                    <span>Cover Image URL or R2 Key</span>
+                    <div class="upload-inline">
+                      <input type="text" id="w-cover" placeholder="/api/media/... or /images/..." />
+                      <label class="upload-btn">
+                        Upload R2
+                        <input type="file" id="w-cover-file" accept="image/*" hidden />
+                      </label>
+                    </div>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Summary</span>
+                    <textarea id="w-summary" rows="3" required></textarea>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Lore Note / Extended Notes</span>
+                    <textarea id="w-note" rows="3"></textarea>
+                  </label>
+
+                  <div class="links-builder">
+                    <span class="field-label"><span>Related Links (link to Tales, Places, Items)</span></span>
+                    <div class="upload-inline">
+                      <select id="w-link-picker"></select>
+                      <button type="button" class="btn btn-sm" id="w-add-link-btn">Add Link</button>
+                    </div>
+                    <div id="w-links-chips" class="links-chips"></div>
+                  </div>
+
+                  <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;cursor:pointer;">
+                    <input type="checkbox" id="w-veil" style="width:auto;" />
+                    <span>Visible only beneath the Veil (Ilalim)</span>
+                  </label>
+
+                  <div style="display:flex;gap:0.55rem;">
+                    <button type="submit" class="btn btn-primary">Save World Entry</button>
+                    <button type="button" class="btn" id="w-clear-btn">Clear</button>
+                  </div>
+                  <p id="w-msg" class="status-msg"></p>
+                </form>
+              </div>
             </div>
-            <div class="bo-table-wrap">
-              <table class="bo-table">
-                <thead>
-                  <tr>
-                    <th>Reader</th>
-                    <th>Path</th>
-                    <th>Activity</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="bo-users-tbody"></tbody>
-              </table>
+          </section>
+
+          <!-- TAB 3: TALES -->
+          <section data-panel="tales" hidden>
+            <div class="cms-panel-head">
+              <h2>Tales</h2>
+              <button type="button" class="btn btn-primary" id="t-new-btn">+ New Tale</button>
             </div>
-          </div>
-        </section>
+
+            <div class="cms-grid-2">
+              <div class="card">
+                <div class="toolbar-row">
+                  <input type="search" id="t-search" placeholder="Search tales…" style="flex:1;" />
+                  <select id="t-filter-status" style="width:130px;">
+                    <option value="all">All</option>
+                    <option value="published">Published</option>
+                    <option value="hidden">Hidden</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+                <div id="t-list" class="entry-list"></div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                  <h3 style="margin:0;" id="t-form-title">New Tale</h3>
+                  <button type="button" class="btn btn-sm" id="t-preview-toggle">Preview Markdown</button>
+                </div>
+
+                <form id="t-form" class="form-stack">
+                  <input type="hidden" id="t-id" />
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Title</span>
+                      <input type="text" id="t-title" required />
+                    </label>
+                    <label class="field-label">
+                      <span>Slug</span>
+                      <input type="text" id="t-slug" placeholder="auto-generated" />
+                    </label>
+                  </div>
+
+                  <label class="field-label">
+                    <span>Subtitle</span>
+                    <input type="text" id="t-subtitle" />
+                  </label>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Region</span>
+                      <select id="t-region">
+                        {regions.map((r) => (
+                          <option value={r.id}>{r.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Category</span>
+                      <select id="t-category"></select>
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Visibility</span>
+                      <select id="t-status">
+                        <option value="published">Published</option>
+                        <option value="hidden">Hidden</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Era / Ledger Label</span>
+                      <input type="text" id="t-era" value="Age of the Waking Drums" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Tags (comma separated)</span>
+                      <input type="text" id="t-tags" placeholder="maharlika, folklore" />
+                    </label>
+                    <label class="field-label">
+                      <span>Novel Connection Note</span>
+                      <input type="text" id="t-novel-tie" placeholder="Optional reference" />
+                    </label>
+                  </div>
+
+                  <label class="field-label">
+                    <span>Cover Image URL or R2 Key</span>
+                    <div class="upload-inline">
+                      <input type="text" id="t-cover" placeholder="/api/media/... or /images/..." />
+                      <label class="upload-btn">
+                        Upload R2
+                        <input type="file" id="t-cover-file" accept="image/*" hidden />
+                      </label>
+                    </div>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Excerpt</span>
+                    <textarea id="t-excerpt" rows="2"></textarea>
+                  </label>
+
+                  <div class="field-label">
+                    <span>Tale Body (Markdown)</span>
+                    <textarea id="t-body" rows="11" required></textarea>
+                    <div id="t-preview-box" class="md-preview" hidden></div>
+                  </div>
+
+                  <div class="links-builder">
+                    <span class="field-label"><span>Cross-Link World Items / People / Places</span></span>
+                    <div class="upload-inline">
+                      <select id="t-link-picker"></select>
+                      <button type="button" class="btn btn-sm" id="t-add-link-btn">Add Link</button>
+                    </div>
+                    <div id="t-links-chips" class="links-chips"></div>
+                  </div>
+
+                  <div style="display:flex;gap:0.55rem;">
+                    <button type="submit" class="btn btn-primary">Save Tale</button>
+                    <button type="button" class="btn" id="t-clear-btn">Clear</button>
+                  </div>
+                  <p id="t-msg" class="status-msg"></p>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: NOVELS & CHAPTERS -->
+          <section data-panel="novels" hidden>
+            <div class="cms-panel-head">
+              <h2>Novels &amp; Chapters</h2>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="button" class="btn btn-sm" id="n-new-btn">+ New Novel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="ch-new-btn">+ New Chapter</button>
+              </div>
+            </div>
+
+            <div class="cms-grid-2" style="margin-bottom:1.25rem;">
+              <div class="card">
+                <h3 style="margin-top:0;">Novels</h3>
+                <div id="n-list" class="entry-list" style="max-height:360px;"></div>
+              </div>
+
+              <div class="card">
+                <h3 style="margin-top:0;" id="n-form-title">Edit Novel</h3>
+                <form id="n-form" class="form-stack">
+                  <input type="hidden" id="n-id" />
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Book Title</span>
+                      <input type="text" id="n-title" required />
+                    </label>
+                    <label class="field-label">
+                      <span>Slug</span>
+                      <input type="text" id="n-slug" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Subtitle / Series Label</span>
+                      <input type="text" id="n-series" value="Babaylan: Blood & Spirit" />
+                    </label>
+                    <label class="field-label">
+                      <span>Subtitle Line</span>
+                      <input type="text" id="n-subtitle" placeholder="Book 1" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Book Number</span>
+                      <input type="number" id="n-vol" min="1" value="1" />
+                    </label>
+                    <label class="field-label">
+                      <span>Status Badge</span>
+                      <input type="text" id="n-badge" value="Serializing" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Visibility</span>
+                      <select id="n-status">
+                        <option value="published">Published</option>
+                        <option value="hidden">Hidden</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Tags (comma separated)</span>
+                      <input type="text" id="n-tags" />
+                    </label>
+                  </div>
+
+                  <label class="field-label">
+                    <span>Cover Image URL or R2 Key</span>
+                    <div class="upload-inline">
+                      <input type="text" id="n-cover" placeholder="/api/media/... or /images/vol1-cover.jpg" />
+                      <label class="upload-btn">
+                        Upload Cover
+                        <input type="file" id="n-cover-file" accept="image/*" hidden />
+                      </label>
+                    </div>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Description (non-revealing blurb)</span>
+                    <textarea id="n-desc" rows="3" required></textarea>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Release &amp; Platform Schedule Note</span>
+                    <textarea id="n-release" rows="2"></textarea>
+                  </label>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Primary Platform Label</span>
+                      <input type="text" id="n-p1-name" value="Royal Road" />
+                    </label>
+                    <label class="field-label">
+                      <span>Primary Platform URL</span>
+                      <input type="url" id="n-p1-url" placeholder="https://www.royalroad.com/..." />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Secondary Platform Label</span>
+                      <input type="text" id="n-p2-name" value="Amazon Kindle" />
+                    </label>
+                    <label class="field-label">
+                      <span>Secondary Platform URL</span>
+                      <input type="url" id="n-p2-url" placeholder="https://www.amazon.com/..." />
+                    </label>
+                  </div>
+
+                  <div style="display:flex;gap:0.55rem;">
+                    <button type="submit" class="btn btn-primary">Save Novel</button>
+                    <button type="button" class="btn" id="n-clear-btn">Clear</button>
+                  </div>
+                  <p id="n-msg" class="status-msg"></p>
+                </form>
+              </div>
+            </div>
+
+            <div class="cms-grid-2">
+              <div class="card">
+                <div class="toolbar-row" style="justify-content:space-between;align-items:center;">
+                  <h3 style="margin:0;">Chapters</h3>
+                  <select id="ch-filter-novel" style="width:200px;"></select>
+                </div>
+                <div id="ch-list" class="entry-list"></div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                  <h3 style="margin:0;" id="ch-form-title">Write Chapter</h3>
+                  <button type="button" class="btn btn-sm" id="ch-preview-toggle">Preview Markdown</button>
+                </div>
+
+                <form id="ch-form" class="form-stack">
+                  <input type="hidden" id="ch-id" />
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Novel</span>
+                      <select id="ch-novel-id" required></select>
+                    </label>
+                    <label class="field-label">
+                      <span>Chapter Number</span>
+                      <input type="number" id="ch-num" min="1" value="1" required />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Chapter Title</span>
+                      <input type="text" id="ch-title" required />
+                    </label>
+                    <label class="field-label">
+                      <span>Slug</span>
+                      <input type="text" id="ch-slug" placeholder="auto-generated" />
+                    </label>
+                  </div>
+
+                  <div class="form-2col">
+                    <label class="field-label">
+                      <span>Visibility</span>
+                      <select id="ch-status">
+                        <option value="published">Published</option>
+                        <option value="hidden">Hidden</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </label>
+                    <label class="field-label">
+                      <span>Original External Chapter URL</span>
+                      <input type="url" id="ch-ext-url" placeholder="https://www.royalroad.com/..." />
+                    </label>
+                  </div>
+
+                  <label class="field-label">
+                    <span>Chapter Summary</span>
+                    <textarea id="ch-summary" rows="2"></textarea>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Author’s Note</span>
+                    <textarea id="ch-note" rows="2"></textarea>
+                  </label>
+
+                  <label class="field-label">
+                    <span>Tags (comma separated)</span>
+                    <input type="text" id="ch-tags" />
+                  </label>
+
+                  <div class="field-label">
+                    <span>Chapter Prose (Markdown)</span>
+                    <textarea id="ch-body" rows="12" required></textarea>
+                    <div id="ch-preview-box" class="md-preview" hidden></div>
+                  </div>
+
+                  <div style="display:flex;gap:0.55rem;">
+                    <button type="submit" class="btn btn-primary">Save Chapter</button>
+                    <button type="button" class="btn" id="ch-clear-btn">Clear</button>
+                  </div>
+                  <p id="ch-msg" class="status-msg"></p>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: CATEGORIES & TAGS -->
+          <section data-panel="taxonomies" hidden>
+            <div class="cms-panel-head">
+              <h2>Categories &amp; Tags</h2>
+            </div>
+
+            <div class="cms-grid-2">
+              <div class="card">
+                <h3 style="margin-top:0;">Add Category or Tag</h3>
+                <form id="tax-form" class="form-stack">
+                  <label class="field-label">
+                    <span>Kind</span>
+                    <select id="tax-kind">
+                      <option value="category">Category</option>
+                      <option value="tag">Tag</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Scope</span>
+                    <select id="tax-scope">
+                      <option value="library">World of Nusantara (/library)</option>
+                      <option value="tales">Tales (/tales)</option>
+                      <option value="novels">Novels (/novels)</option>
+                      <option value="all">Global (All Sections)</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Name</span>
+                    <input type="text" id="tax-name" required />
+                  </label>
+                  <label class="field-label">
+                    <span>Slug</span>
+                    <input type="text" id="tax-slug" placeholder="auto-generated" />
+                  </label>
+                  <label class="field-label">
+                    <span>Description</span>
+                    <textarea id="tax-desc" rows="2"></textarea>
+                  </label>
+                  <button type="submit" class="btn btn-primary">Save Taxonomy</button>
+                  <p id="tax-msg" class="status-msg"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="toolbar-row" style="justify-content:space-between;align-items:center;">
+                  <h3 style="margin:0;">Active Taxonomies</h3>
+                  <select id="tax-filter" style="width:150px;">
+                    <option value="all">All</option>
+                    <option value="category">Categories Only</option>
+                    <option value="tag">Tags Only</option>
+                  </select>
+                </div>
+                <div id="tax-list" class="entry-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 6: MEDIA -->
+          <section data-panel="media" hidden>
+            <div class="cms-panel-head">
+              <h2>Media Library (R2)</h2>
+              <button type="button" class="btn btn-sm" id="med-refresh-btn">Refresh</button>
+            </div>
+
+            <div class="cms-grid-2">
+              <div class="card">
+                <h3 style="margin-top:0;">Upload to babaylan-media</h3>
+                <form id="med-form" class="form-stack">
+                  <label class="field-label">
+                    <span>File (Image or .glb 3D Model)</span>
+                    <input type="file" id="med-file" accept="image/*,.glb,.gltf" required />
+                  </label>
+                  <label class="field-label">
+                    <span>Target Group</span>
+                    <select id="med-type">
+                      <option value="novel">Novel Cover</option>
+                      <option value="tale">Tale Illustration</option>
+                      <option value="item">Relic / Item</option>
+                      <option value="person">Person Portrait</option>
+                      <option value="place">Place Artwork</option>
+                      <option value="dungeon">Sanctuary</option>
+                      <option value="monster">Spirit / Beast</option>
+                      <option value="region">Region Model</option>
+                    </select>
+                  </label>
+                  <label class="field-label">
+                    <span>Entity Key (optional)</span>
+                    <input type="text" id="med-entity" placeholder="novel:vol-1 or item:cracked-sea-flute" />
+                  </label>
+                  <label class="field-label">
+                    <span>Alt Text</span>
+                    <input type="text" id="med-alt" />
+                  </label>
+                  <button type="submit" class="btn btn-primary">Upload File</button>
+                  <p id="med-msg" class="status-msg"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <div id="med-grid" class="media-grid"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 7: USERS & INVITES (ADMIN ONLY) -->
+          <section data-panel="access" hidden>
+            <div class="cms-panel-head">
+              <h2>Users &amp; Invites</h2>
+            </div>
+
+            <div class="cms-equal-2" style="margin-bottom:1.25rem;">
+              <div class="card">
+                <h3 style="margin-top:0;">Public Reader Registration</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.65rem;">
+                  <button type="button" class="btn btn-sm" data-reg-mode="open">Open</button>
+                  <button type="button" class="btn btn-sm" data-reg-mode="invite_only">Invite Only</button>
+                  <button type="button" class="btn btn-sm" data-reg-mode="closed">Closed</button>
+                </div>
+                <p id="acc-reg-msg" class="status-msg"></p>
+              </div>
+
+              <div class="card">
+                <h3 style="margin-top:0;">Generate Single-Use Invite</h3>
+                <form id="inv-form" class="form-stack">
+                  <div class="form-2col">
+                    <select id="inv-role">
+                      <option value="editor">Editor</option>
+                      <option value="admin">Co-Admin</option>
+                      <option value="reader">Reader</option>
+                    </select>
+                    <input type="email" id="inv-email" placeholder="Optional email" />
+                  </div>
+                  <div class="form-2col">
+                    <input type="number" id="inv-days" value="7" min="1" max="90" />
+                    <button type="submit" class="btn btn-primary">Create Invite Link</button>
+                  </div>
+                </form>
+                <div id="inv-created-box" hidden style="margin-top:0.75rem;padding:0.65rem;border:1px dashed var(--accent);border-radius:8px;font-size:0.78rem;"></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:1.25rem;">
+              <h3 style="margin-top:0;">Invites</h3>
+              <div id="inv-list" class="entry-list" style="max-height:240px;"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <h3 style="margin:0;">Accounts</h3>
+                <button type="button" class="btn btn-sm" id="users-refresh-btn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Activity</th>
+                      <th>Role</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
-  </section>
-</BaseLayout>
 
-<style>
-  .bo-wrap {
-    padding-block: clamp(1.2rem, 3vw, 2.2rem) clamp(5rem, 9vw, 7rem);
-  }
-
-  .bo-head {
-    padding: clamp(1.4rem, 3vw, 2.15rem);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.25rem;
-    margin-bottom: 1.35rem;
-    background:
-      radial-gradient(circle at 90% 15%, rgba(214, 152, 56, 0.14), transparent 44%),
-      var(--bg-card);
-  }
-
-  .bo-sub {
-    margin: 0.45rem 0 0;
-    color: var(--ink-muted);
-    max-width: 62ch;
-    font-size: 0.96rem;
-  }
-
-  .bo-head-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .bo-pill {
-    font-family: var(--font-ui);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 0.36rem 0.78rem;
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline-strong);
-    color: var(--ink-muted);
-  }
-
-  .bo-pill.is-admin {
-    border-color: rgba(214, 146, 46, 0.65);
-    color: var(--accent-warm);
-    background: rgba(214, 146, 46, 0.12);
-  }
-
-  .bo-pill.is-editor {
-    border-color: rgba(53, 194, 182, 0.6);
-    color: var(--accent);
-    background: rgba(15, 118, 122, 0.12);
-  }
-
-  .bo-gate,
-  .bo-invite-banner {
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.25rem;
-    margin-bottom: 1.35rem;
-  }
-
-  .bo-gate-claim {
-    border-color: rgba(214, 146, 46, 0.55);
-  }
-
-  .bo-gate-copy {
-    max-width: 60ch;
-  }
-
-  .bo-gate-copy p {
-    color: var(--ink-muted);
-    margin: 0.5rem 0 0;
-  }
-
-  .bo-gate-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-  }
-
-  .bo-redeem-form {
-    display: flex;
-    gap: 0.55rem;
-    flex-wrap: wrap;
-  }
-
-  .bo-redeem-form input {
-    padding: 0.65rem 0.9rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-family: var(--font-ui);
-    min-width: 210px;
-  }
-
-  [hidden] {
-    display: none !important;
-  }
-
-  /* Navigation Tabs */
-  .bo-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .bo-tab {
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    font-weight: 600;
-    padding: 0.55rem 1.05rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-card);
-    color: var(--ink-muted);
-    transition: all 180ms ease;
-  }
-
-  .bo-tab:hover {
-    border-color: var(--accent-warm);
-    color: var(--ink);
-  }
-
-  .bo-tab.is-active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fbf7ee;
-  }
-
-  :global(:root[data-sight='babaylan']) .bo-tab.is-active {
-    color: #06131a;
-  }
-
-  /* Stats & Quick Actions */
-  .bo-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 0.85rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .bo-stats-grid :global(.bo-stat) {
-    padding: 1.1rem 1.15rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-card);
-    border: 1px solid var(--hairline);
-  }
-
-  .bo-stats-grid :global(.bo-stat strong) {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.65rem;
-    line-height: 1.1;
-    color: var(--accent);
-  }
-
-  .bo-stats-grid :global(.bo-stat span) {
-    font-family: var(--font-ui);
-    font-size: 0.74rem;
-    color: var(--ink-subtle);
-  }
-
-  .bo-quick-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-bottom: 1.35rem;
-  }
-
-  .bo-section-card,
-  .bo-list-pane,
-  .bo-editor-pane {
-    padding: 1.45rem;
-  }
-
-  .bo-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.85rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .bo-muted {
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--ink-subtle);
-  }
-
-  /* Split CMS Layout */
-  .bo-split {
-    display: grid;
-    grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.38fr);
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  .bo-split-media {
-    grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
-  }
-
-  .bo-subtabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1rem;
-  }
-
-  .bo-subtab {
-    font-family: var(--font-ui);
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 0.4rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
-    color: var(--ink-muted);
-  }
-
-  .bo-subtab.is-active {
-    background: var(--accent-warm);
-    border-color: var(--accent-warm);
-    color: #0b171f;
-  }
-
-  .bo-entry-list {
-    display: grid;
-    gap: 0.65rem;
-    max-height: 680px;
-    overflow-y: auto;
-  }
-
-  .bo-entry-list :global(.bo-row) {
-    padding: 0.9rem 1rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline);
-    display: grid;
-    gap: 0.45rem;
-  }
-
-  .bo-entry-list :global(.bo-row-top) {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .bo-entry-list :global(.bo-row strong) {
-    font-family: var(--font-display);
-    font-size: 1.04rem;
-    color: var(--ink);
-  }
-
-  .bo-entry-list :global(.bo-badge) {
-    font-family: var(--font-ui);
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.16rem 0.48rem;
-    border-radius: 999px;
-    background: rgba(15, 118, 122, 0.14);
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-
-  .bo-entry-list :global(.bo-badge.is-draft) {
-    background: rgba(186, 121, 34, 0.16);
-    color: var(--accent-warm);
-  }
-
-  .bo-entry-list :global(.bo-row-meta) {
-    font-family: var(--font-ui);
-    font-size: 0.74rem;
-    color: var(--ink-subtle);
-  }
-
-  .bo-entry-list :global(.bo-row-actions) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.15rem;
-  }
-
-  /* Forms */
-  .bo-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
-  }
-
-  .bo-span-2 {
-    grid-column: 1 / -1;
-  }
-
-  .bo-field {
-    display: grid;
-    gap: 0.3rem;
-  }
-
-  .bo-field label {
-    font-family: var(--font-ui);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
-  .bo-field input[type='text'],
-  .bo-field input[type='email'],
-  .bo-field input[type='number'],
-  .bo-field select,
-  .bo-field textarea {
-    width: 100%;
-    padding: 0.64rem 0.82rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-family: var(--font-ui);
-    font-size: 0.86rem;
-  }
-
-  .bo-field textarea {
-    font-family: var(--font-body);
-    font-size: 0.94rem;
-    line-height: 1.55;
-    resize: vertical;
-  }
-
-  .bo-inline-upload {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .bo-file-label {
-    cursor: pointer;
-    white-space: nowrap;
-    padding: 0.58rem 0.85rem;
-    font-size: 0.78rem;
-  }
-
-  .bo-check {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-  }
-
-  .bo-md-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .bo-md-tabs {
-    display: inline-flex;
-    gap: 0.25rem;
-  }
-
-  .bo-mini-tab {
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.24rem 0.6rem;
-    border-radius: 6px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
-    color: var(--ink-muted);
-  }
-
-  .bo-mini-tab.is-active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fbf7ee;
-  }
-
-  .bo-md-preview {
-    min-height: 240px;
-    padding: 1rem 1.15rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
-  }
-
-  .bo-form-msg {
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    min-height: 1.2em;
-    margin: 0.8rem 0 0.65rem;
-    color: var(--accent);
-  }
-
-  .bo-form-msg.is-error {
-    color: #d94352;
-  }
-
-  .bo-form-actions {
-    display: flex;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-  }
-
-  /* Access Control & Users */
-  .bo-access-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  .bo-reg-options {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .bo-reg-btn {
-    text-align: left;
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elevated);
-    color: var(--ink);
-    display: grid;
-    gap: 0.2rem;
-    transition: border-color 180ms ease, background-color 180ms ease;
-  }
-
-  .bo-reg-btn strong {
-    font-family: var(--font-ui);
-    font-size: 0.86rem;
-  }
-
-  .bo-reg-btn span {
-    font-family: var(--font-ui);
-    font-size: 0.76rem;
-    color: var(--ink-muted);
-  }
-
-  .bo-reg-btn.is-active {
-    border-color: var(--accent);
-    background: rgba(15, 118, 122, 0.12);
-  }
-
-  .bo-invite-form {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 90px auto;
-    gap: 0.65rem;
-    align-items: end;
-  }
-
-  .bo-invite-created {
-    margin-top: 0.9rem;
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius-sm);
-    background: rgba(15, 118, 122, 0.12);
-    border: 1px solid rgba(53, 194, 182, 0.45);
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-  }
-
-  .bo-invites-list {
-    margin-top: 1rem;
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .bo-invites-list :global(.inv-item) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-  }
-
-  .bo-table-wrap {
-    overflow-x: auto;
-  }
-
-  .bo-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    text-align: left;
-  }
-
-  .bo-table th {
-    padding: 0.75rem 0.85rem;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-subtle);
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .bo-table td {
-    padding: 0.78rem 0.85rem;
-    border-bottom: 1px solid var(--hairline);
-    vertical-align: middle;
-  }
-
-  .bo-comments-feed {
-    display: grid;
-    gap: 0.7rem;
-  }
-
-  .bo-comments-feed :global(.mod-comment) {
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--hairline);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .bo-media-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 0.85rem;
-  }
-
-  .bo-media-grid :global(.med-card) {
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--hairline);
-    background: var(--bg-elevated);
-    overflow: hidden;
-  }
-
-  .bo-media-grid :global(.med-card img) {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    display: block;
-  }
-
-  .bo-media-grid :global(.med-meta) {
-    padding: 0.65rem 0.75rem;
-    font-family: var(--font-ui);
-    font-size: 0.74rem;
-    display: grid;
-    gap: 0.4rem;
-  }
-
-  :global(.bo-mini-btn) {
-    font-family: var(--font-ui);
-    font-size: 0.71rem;
-    font-weight: 600;
-    padding: 0.28rem 0.58rem;
-    border-radius: 6px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-card);
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  :global(.bo-mini-btn.is-danger) {
-    color: #d94352;
-  }
-
-  @media (max-width: 980px) {
-    .bo-split,
-    .bo-split-media,
-    .bo-access-grid,
-    .bo-invite-form,
-    .bo-form-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
-
-<script is:inline>
-  (function () {
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderSimpleMarkdown(md) {
-      const lines = String(md || '').split('\n');
-      let out = [];
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-        let html = esc(line)
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.+?)\*/g, '<em>$1</em>');
-        if (line.startsWith('### ')) out.push(`<h3>${html.slice(4)}</h3>`);
-        else if (line.startsWith('## ')) out.push(`<h2>${html.slice(3)}</h2>`);
-        else if (line.startsWith('> ')) out.push(`<blockquote><p>${html.slice(2)}</p></blockquote>`);
-        else if (line === '---') out.push('<hr />');
-        else out.push(`<p>${html}</p>`);
-      }
-      return out.join('\n') || '<p style="opacity:0.6;">Nothing written yet…</p>';
-    }
-
-    async function api(path, opts) {
-      const res = await fetch(path, {
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', ...(opts && opts.headers ? opts.headers : {}) },
-        ...opts,
-      });
-      const data = await res.json().catch(() => ({}));
-      return { ok: res.ok, status: res.status, data };
-    }
-
-    function initBackoffice() {
-      const root = document.getElementById('bo-workspace');
-      if (!root || root.dataset.bound) return;
-      root.dataset.bound = '1';
-
-      const rolePill = document.getElementById('bo-role-pill');
-      const regPill = document.getElementById('bo-reg-pill');
-      const gateGuest = document.getElementById('bo-gate-guest');
-      const gateClaim = document.getElementById('bo-gate-claim');
-      const gateRestricted = document.getElementById('bo-gate-restricted');
-      const inviteBanner = document.getElementById('bo-invite-banner');
-      const tabAccessBtn = document.getElementById('bo-tab-access-btn');
-      const quickInviteBtn = document.getElementById('bo-quick-invite-btn');
-
-      let currentUser = null;
-      let currentArchType = 'people';
-      let cachedStories = [];
-      let cachedArch = [];
-
-      const ARCH_LABELS = {
-        people: 'People',
-        places: 'Places',
-        dungeons: 'Sanctuaries',
-        monsters: 'Spirits & Beasts',
-        events: 'Events',
-        items: 'Relics & Items',
-      };
-
-      const ARCH_SINGULAR = {
-        people: 'Person',
-        places: 'Place',
-        dungeons: 'Sanctuary',
-        monsters: 'Spirit or Beast',
-        events: 'Event',
-        items: 'Relic or Item',
-      };
-
-      // Check URL ?invite=...
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlInviteCode = (urlParams.get('invite') || '').trim();
-
-      async function checkUrlInvite() {
-        if (!urlInviteCode || !inviteBanner) return;
-        const r = await api(`/api/invites/check?code=${encodeURIComponent(urlInviteCode)}`, { method: 'GET' });
-        const titleEl = document.getElementById('bo-invite-title');
-        const descEl = document.getElementById('bo-invite-desc');
-        const actionsEl = document.getElementById('bo-invite-actions');
-        if (!r.ok || !r.data.valid) {
-          inviteBanner.hidden = false;
-          if (titleEl) titleEl.textContent = 'Invite Link Expired or Already Used';
-          if (descEl) descEl.textContent = 'Ask the Sanctuary Admin to generate a fresh invite link.';
-          return;
+    <script is:inline>
+      (function () {
+        let currentUser = null;
+        let cachedWorld = [];
+        let cachedTales = [];
+        let cachedNovels = [];
+        let cachedChapters = [];
+        let cachedTaxonomies = [];
+        let worldLinks = [];
+        let taleLinks = [];
+
+        function esc(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
         }
-        inviteBanner.hidden = false;
-        const roleLabel = r.data.role === 'admin' ? 'Co-Admin' : r.data.role === 'editor' ? 'Lorekeeper Editor' : 'Reader';
-        if (titleEl) titleEl.textContent = `Invited as ${roleLabel}`;
-        if (descEl) {
-          descEl.textContent = r.data.emailHint
-            ? `Reserved for ${r.data.emailHint}. Create an account or sign in to accept.`
-            : `Single-use invite (${urlInviteCode}). Create an account or sign in to activate your ${roleLabel} access.`;
+
+        function inlineFmt(str) {
+          return esc(str)
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>');
         }
-        if (actionsEl) {
-          if (currentUser) {
-            actionsEl.innerHTML = `<button type="button" class="btn btn-warm" id="bo-accept-url-invite">Accept ${esc(roleLabel)} Invite</button>`;
-            const btn = document.getElementById('bo-accept-url-invite');
-            if (btn) {
-              btn.addEventListener('click', async () => {
-                btn.disabled = true;
-                const acc = await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: urlInviteCode }) });
-                if (acc.ok) {
-                  window.history.replaceState({}, '', '/admin');
-                  inviteBanner.hidden = true;
-                  await boot();
-                } else {
-                  btn.disabled = false;
-                  if (descEl) descEl.textContent = acc.data.error || 'Could not accept invite.';
-                }
-              });
-            }
-          } else {
-            actionsEl.innerHTML = `<button type="button" class="btn btn-warm" id="bo-register-with-invite">Create Account with Invite</button>`;
-            const btn = document.getElementById('bo-register-with-invite');
-            if (btn) {
-              btn.addEventListener('click', () => {
-                if (window.babaylanSocial) {
-                  window.babaylanSocial.pendingInviteCode = urlInviteCode;
-                  window.babaylanSocial.openAccountModal('register');
-                }
-              });
-            }
+
+        function renderMd(md) {
+          const lines = String(md || '').split('\n');
+          const out = [];
+          for (const raw of lines) {
+            const l = raw.trim();
+            if (!l) continue;
+            if (l.startsWith('### ')) out.push(`<h3>${inlineFmt(l.slice(4))}</h3>`);
+            else if (l.startsWith('## ')) out.push(`<h2>${inlineFmt(l.slice(3))}</h2>`);
+            else if (l.startsWith('> ')) out.push(`<blockquote><p>${inlineFmt(l.slice(2))}</p></blockquote>`);
+            else if (/^---+$/.test(l)) out.push('<hr />');
+            else out.push(`<p>${inlineFmt(l)}</p>`);
           }
-        }
-      }
-
-      async function boot() {
-        let me = { ok: false, data: {} };
-        try {
-          me = await api('/api/auth/me', { method: 'GET' });
-        } catch {}
-        currentUser = me.ok ? me.data.user || null : null;
-        const regMode = (me.ok && me.data.registrationMode) || 'open';
-        const hasAdmin = me.ok ? Boolean(me.data.hasAdmin) : true;
-
-        if (regPill) {
-          const map = { open: 'Registration: Open', invite_only: 'Registration: Invite-Only', closed: 'Registration: Closed' };
-          regPill.textContent = map[regMode] || 'Registration: Open';
+          return out.join('') || '<p style="opacity:0.6;">Nothing written yet…</p>';
         }
 
-        if (rolePill) {
-          rolePill.classList.remove('is-admin', 'is-editor');
-          if (!currentUser) {
-            rolePill.textContent = 'Not Signed In';
-          } else if (currentUser.role === 'admin') {
-            rolePill.textContent = `Admin · ${currentUser.name}`;
-            rolePill.classList.add('is-admin');
-          } else if (currentUser.role === 'editor') {
-            rolePill.textContent = `Lorekeeper Editor · ${currentUser.name}`;
-            rolePill.classList.add('is-editor');
-          } else {
-            rolePill.textContent = `Reader · ${currentUser.name}`;
+        async function api(path, opts) {
+          const res = await fetch(path, {
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', ...(opts && opts.headers ? opts.headers : {}) },
+            ...opts,
+          });
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        }
+
+        function setAuthMsg(txt, ok) {
+          const el = document.getElementById('adm-auth-msg');
+          if (!el) return;
+          el.textContent = txt || '';
+          el.classList.toggle('is-ok', Boolean(ok));
+        }
+
+        const urlInvite = new URLSearchParams(window.location.search).get('invite') || '';
+
+        async function boot() {
+          const authScreen = document.getElementById('adm-auth-screen');
+          const workspace = document.getElementById('adm-workspace');
+          const loginForm = document.getElementById('adm-login-form');
+          const setupForm = document.getElementById('adm-setup-form');
+          const roleGate = document.getElementById('adm-role-gate');
+          const claimBtn = document.getElementById('adm-claim-btn');
+          const accInvBtn = document.getElementById('adm-accept-invite-btn');
+          const authHeading = document.getElementById('adm-auth-heading');
+
+          let me = { ok: false, data: {} };
+          try {
+            me = await api('/api/auth/me', { method: 'GET' });
+          } catch {}
+
+          currentUser = me.ok ? me.data.user || null : null;
+          const hasAdmin = me.ok ? Boolean(me.data.hasAdmin) : true;
+          const hasAnyUser = me.ok ? Boolean(me.data.hasAnyUser) : true;
+
+          const allowed = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+          if (authScreen) authScreen.hidden = Boolean(allowed);
+          if (workspace) workspace.hidden = !allowed;
+
+          if (!allowed) {
+            setAuthMsg('');
+            if (currentUser) {
+              if (loginForm) loginForm.hidden = true;
+              if (setupForm) setupForm.hidden = true;
+              if (roleGate) roleGate.hidden = false;
+              if (claimBtn) claimBtn.hidden = hasAdmin;
+              if (accInvBtn) accInvBtn.hidden = !urlInvite;
+              if (authHeading) {
+                authHeading.textContent = !hasAdmin ? 'Initialize Admin' : urlInvite ? 'Accept Invite' : 'Restricted';
+              }
+            } else {
+              if (roleGate) roleGate.hidden = true;
+              const needSetup = !hasAnyUser || Boolean(urlInvite);
+              if (loginForm) loginForm.hidden = needSetup;
+              if (setupForm) setupForm.hidden = !needSetup;
+              if (authHeading) {
+                authHeading.textContent = !hasAnyUser
+                  ? 'Create Admin Account'
+                  : urlInvite
+                  ? 'Accept Invite'
+                  : 'Sign In';
+              }
+              const sBtn = document.getElementById('setup-submit-btn');
+              if (sBtn) sBtn.textContent = !hasAnyUser ? 'Create Admin Account' : 'Accept Invite';
+            }
+            return;
           }
-        }
 
-        if (gateGuest) gateGuest.hidden = Boolean(currentUser);
-        if (gateClaim) gateClaim.hidden = !(currentUser && currentUser.role === 'reader' && !hasAdmin);
-        if (gateRestricted) gateRestricted.hidden = !(currentUser && currentUser.role === 'reader' && hasAdmin);
+          const uName = document.getElementById('cms-user-name');
+          const uRole = document.getElementById('cms-role-pill');
+          const navAccess = document.getElementById('nav-access-btn');
+          if (uName) uName.textContent = currentUser.name;
+          if (uRole) uRole.textContent = currentUser.role === 'admin' ? 'Admin' : 'Editor';
+          if (navAccess) navAccess.hidden = currentUser.role !== 'admin';
 
-        const allowed = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
-        root.hidden = !allowed;
-
-        if (tabAccessBtn) tabAccessBtn.hidden = !(currentUser && currentUser.role === 'admin');
-        if (quickInviteBtn) quickInviteBtn.hidden = !(currentUser && currentUser.role === 'admin');
-
-        await checkUrlInvite();
-
-        if (allowed) {
-          await Promise.all([loadOverview(), loadComments(), loadStories(), loadArchive(currentArchType), loadMedia()]);
+          await Promise.all([
+            loadOverview(),
+            loadTaxonomies(),
+            loadTales(),
+            loadWorld(),
+            loadNovels(),
+            loadChapters(),
+            loadMedia(),
+            loadComments(),
+          ]);
           if (currentUser.role === 'admin') {
-            await Promise.all([loadUsers(), loadInvites()]);
+            await Promise.all([loadInvites(), loadUsers()]);
           }
+          refreshLinkPickers();
         }
-      }
 
-      // Tabs switching
-      function switchTab(tabId) {
-        document.querySelectorAll('[data-bo-tab]').forEach((b) => {
-          const on = b.getAttribute('data-bo-tab') === tabId;
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-selected', String(on));
-        });
-        document.querySelectorAll('[data-bo-panel]').forEach((p) => {
-          p.hidden = p.getAttribute('data-bo-panel') !== tabId;
-        });
-      }
-
-      document.querySelectorAll('[data-bo-tab]').forEach((b) => {
-        b.addEventListener('click', () => switchTab(b.getAttribute('data-bo-tab')));
-      });
-      document.querySelectorAll('[data-jump-tab]').forEach((b) => {
-        b.addEventListener('click', () => switchTab(b.getAttribute('data-jump-tab')));
-      });
-
-      // Claim first Admin
-      const claimBtn = document.getElementById('bo-claim-btn');
-      if (claimBtn) {
-        claimBtn.addEventListener('click', async () => {
-          claimBtn.disabled = true;
-          const r = await api('/api/admin/claim', { method: 'POST' });
-          if (r.ok) {
-            if (window.babaylanSocial) await window.babaylanSocial.hydratePage();
-            await boot();
-          } else {
-            claimBtn.disabled = false;
-            alert(r.data.error || 'Could not claim Admin.');
-          }
-        });
-      }
-
-      // Redeem invite for signed-in Reader
-      const redeemForm = document.getElementById('bo-redeem-form');
-      if (redeemForm) {
-        redeemForm.addEventListener('submit', async (e) => {
+        // Auth actions
+        document.getElementById('adm-login-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const input = document.getElementById('bo-redeem-input');
-          const r = await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: input.value }) });
-          if (r.ok) {
-            input.value = '';
-            if (window.babaylanSocial) await window.babaylanSocial.hydratePage();
-            await boot();
-          } else {
-            alert(r.data.error || 'Invalid invite code.');
+          setAuthMsg('');
+          const btn = document.getElementById('auth-submit-btn');
+          if (btn) btn.disabled = true;
+          const r = await api('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              identifier: document.getElementById('auth-identifier').value,
+              password: document.getElementById('auth-password').value,
+            }),
+          });
+          if (btn) btn.disabled = false;
+          if (!r.ok) {
+            setAuthMsg(r.data.error || 'Invalid credentials.');
+            return;
           }
+          if (urlInvite && r.data.user && r.data.user.role === 'reader') {
+            await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: urlInvite }) });
+            window.history.replaceState({}, '', '/admin');
+          }
+          await boot();
         });
-      }
 
-      // Overview Stats
-      async function loadOverview() {
-        const r = await api('/api/admin/overview', { method: 'GET' });
-        if (!r.ok) return;
-        const c = r.data.counts;
-        const grid = document.getElementById('bo-stats-grid');
-        if (grid) {
-          const cards = [
-            ['Chronicles (D1)', c.quests],
-            ['People (D1)', c.people],
-            ['Places (D1)', c.places],
-            ['Sanctuaries (D1)', c.dungeons],
-            ['Spirits (D1)', c.monsters],
-            ['Events (D1)', c.events],
-            ['Items (D1)', c.items],
-            ['Registered Users', c.users],
-            ['Reader Comments', c.comments],
-            ['R2 Media Assets', c.media],
-          ];
-          grid.innerHTML = cards
-            .map(([label, val]) => `<div class="bo-stat"><strong>${val}</strong><span>${label}</span></div>`)
+        document.getElementById('adm-setup-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          setAuthMsg('');
+          const btn = document.getElementById('setup-submit-btn');
+          if (btn) btn.disabled = true;
+          const reg = await api('/api/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: document.getElementById('setup-name').value,
+              email: document.getElementById('setup-email').value,
+              password: document.getElementById('setup-password').value,
+              path: 'nakhoda',
+              inviteCode: urlInvite || undefined,
+            }),
+          });
+          if (!reg.ok) {
+            if (btn) btn.disabled = false;
+            setAuthMsg(reg.data.error || 'Setup failed.');
+            return;
+          }
+          if (!urlInvite) {
+            await api('/api/admin/claim', { method: 'POST' });
+          } else {
+            window.history.replaceState({}, '', '/admin');
+          }
+          if (btn) btn.disabled = false;
+          await boot();
+        });
+
+        document.getElementById('setup-to-login-btn')?.addEventListener('click', () => {
+          document.getElementById('adm-setup-form').hidden = true;
+          document.getElementById('adm-login-form').hidden = false;
+          document.getElementById('adm-auth-heading').textContent = 'Sign In';
+          setAuthMsg('');
+        });
+
+        document.getElementById('adm-claim-btn')?.addEventListener('click', async () => {
+          const r = await api('/api/admin/claim', { method: 'POST' });
+          if (!r.ok) setAuthMsg(r.data.error || 'Could not initialize admin.');
+          await boot();
+        });
+
+        document.getElementById('adm-accept-invite-btn')?.addEventListener('click', async () => {
+          const r = await api('/api/invites/accept', { method: 'POST', body: JSON.stringify({ code: urlInvite }) });
+          if (!r.ok) setAuthMsg(r.data.error || 'Invalid invite.');
+          else window.history.replaceState({}, '', '/admin');
+          await boot();
+        });
+
+        async function doLogout() {
+          await api('/api/auth/logout', { method: 'POST' });
+          await boot();
+        }
+        document.getElementById('adm-logout-btn')?.addEventListener('click', doLogout);
+        document.getElementById('adm-gate-signout')?.addEventListener('click', doLogout);
+
+        // Theme toggle & mobile menu
+        document.getElementById('adm-theme-btn')?.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-sight') === 'day' ? 'day' : 'babaylan';
+          const next = cur === 'day' ? 'babaylan' : 'day';
+          document.documentElement.setAttribute('data-sight', next);
+          try { localStorage.setItem('babaylan-sight', next); } catch {}
+        });
+
+        document.getElementById('adm-mobile-menu-btn')?.addEventListener('click', () => {
+          document.getElementById('adm-sidebar')?.classList.toggle('is-open');
+        });
+
+        // Tabs
+        function switchTab(tabId) {
+          document.querySelectorAll('[data-tab]').forEach((b) => {
+            b.classList.toggle('is-active', b.getAttribute('data-tab') === tabId);
+          });
+          document.querySelectorAll('[data-panel]').forEach((p) => {
+            p.hidden = p.getAttribute('data-panel') !== tabId;
+          });
+          document.getElementById('adm-sidebar')?.classList.remove('is-open');
+        }
+        document.querySelectorAll('[data-tab]').forEach((b) => {
+          b.addEventListener('click', () => switchTab(b.getAttribute('data-tab')));
+        });
+
+        // Inline R2 upload helper
+        async function uploadR2(fileInput, targetInput, entityType, entityId, msgEl) {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('entityType', entityType);
+          fd.append('entityId', entityId || `${entityType}:asset`);
+          if (msgEl) {
+            msgEl.classList.remove('is-error');
+            msgEl.textContent = 'Uploading to babaylan-media…';
+          }
+          const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            targetInput.value = data.asset.url;
+            if (msgEl) msgEl.textContent = `Uploaded: ${data.asset.url}`;
+            loadMedia();
+          } else if (msgEl) {
+            msgEl.classList.add('is-error');
+            msgEl.textContent = data.error || 'Upload failed.';
+          }
+          fileInput.value = '';
+        }
+
+        // TAB 1: DASHBOARD
+        async function loadOverview() {
+          const r = await api('/api/admin/overview', { method: 'GET' });
+          if (!r.ok) return;
+          const c = r.data.counts || {};
+          const statsEl = document.getElementById('dash-stats');
+          if (statsEl) {
+            const rows = [
+              ['World Entries', c.world ?? 0],
+              ['Tales', c.quests ?? 0],
+              ['Novels', c.novels ?? 0],
+              ['Chapters', c.chapters ?? 0],
+              ['Categories & Tags', c.taxonomies ?? 0],
+              ['Users', c.users ?? 0],
+              ['Comments', c.comments ?? 0],
+              ['Media Files', c.media ?? 0],
+            ];
+            statsEl.innerHTML = rows.map(([k, v]) => `<div class="stat-box"><strong>${v}</strong><span>${k}</span></div>`).join('');
+          }
+          const ps = r.data.pageSettings || {};
+          document.getElementById('set-lib-title').value = ps.library_title || 'The World of Nusantara';
+          document.getElementById('set-lib-sub').value = ps.library_subtitle || '';
+          document.getElementById('set-tales-title').value = ps.tales_title || 'Tales & Chronicles';
+          document.getElementById('set-tales-sub').value = ps.tales_subtitle || '';
+          document.getElementById('set-novels-title').value = ps.novels_title || 'The Novels';
+          document.getElementById('set-novels-sub').value = ps.novels_subtitle || '';
+
+          syncRegButtons(r.data.registrationMode || 'open');
+        }
+
+        document.getElementById('page-settings-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('set-page-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const r = await api('/api/admin/settings', {
+            method: 'PUT',
+            body: JSON.stringify({
+              pageSettings: {
+                library_title: document.getElementById('set-lib-title').value,
+                library_subtitle: document.getElementById('set-lib-sub').value,
+                tales_title: document.getElementById('set-tales-title').value,
+                tales_subtitle: document.getElementById('set-tales-sub').value,
+                novels_title: document.getElementById('set-novels-title').value,
+                novels_subtitle: document.getElementById('set-novels-sub').value,
+              },
+            }),
+          });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save.';
+            return;
+          }
+          msg.textContent = 'Page titles & subtitles saved.';
+        });
+
+        async function loadComments() {
+          const r = await api('/api/admin/comments', { method: 'GET' });
+          const list = document.getElementById('dash-comments-list');
+          if (!r.ok || !list) return;
+          const items = r.data.comments || [];
+          if (!items.length) {
+            list.innerHTML = '<p class="muted">No comments yet.</p>';
+            return;
+          }
+          list.innerHTML = items
+            .map(
+              (c) => `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>${esc(c.display_name)}</strong>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-comment="${esc(c.id)}">Delete</button>
+                </div>
+                <div class="cms-row-meta"><code>${esc(c.entity_id)}</code></div>
+                <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">${esc(c.body)}</p>
+              </div>`
+            )
             .join('');
         }
-        syncRegButtons(r.data.registrationMode);
-      }
-
-      function syncRegButtons(mode) {
-        document.querySelectorAll('[data-reg-mode]').forEach((b) => {
-          b.classList.toggle('is-active', b.getAttribute('data-reg-mode') === mode);
+        document.getElementById('dash-refresh-comments')?.addEventListener('click', loadComments);
+        document.getElementById('dash-comments-list')?.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-del-comment]');
+          if (!btn) return;
+          await api(`/api/social/comments/${encodeURIComponent(btn.getAttribute('data-del-comment'))}`, { method: 'DELETE' });
+          await Promise.all([loadComments(), loadOverview()]);
         });
-        if (regPill) {
-          const map = { open: 'Registration: Open', invite_only: 'Registration: Invite-Only', closed: 'Registration: Closed' };
-          regPill.textContent = map[mode] || 'Registration: Open';
-        }
-      }
 
-      // Comments Moderation Stream
-      async function loadComments() {
-        const r = await api('/api/admin/comments', { method: 'GET' });
-        const feed = document.getElementById('bo-comments-feed');
-        if (!r.ok || !feed) return;
-        const list = r.data.comments || [];
-        if (!list.length) {
-          feed.innerHTML = '<p class="bo-muted" style="margin:0;">No reader comments yet.</p>';
-          return;
+        // RELATED LINKS HELPERS (shared between World and Tales)
+        function refreshLinkPickers() {
+          const worldOpts = cachedWorld.map((w) => ({
+            id: w.id,
+            type: w._table,
+            title: w.name || w.title,
+            href: `/library#entry=${encodeURIComponent(w.id)}`,
+          }));
+          const taleOpts = cachedTales.map((t) => ({
+            id: t.id,
+            type: 'tale',
+            title: `Tale: ${t.title}`,
+            href: ['song-on-the-cracked-flute', 'first-drum-of-sinag', 'no-green-on-pantai-hitam'].includes(t.slug)
+              ? `/tales/${t.slug}`
+              : `/tales/read?slug=${encodeURIComponent(t.slug)}`,
+          }));
+          const allOpts = [...taleOpts, ...worldOpts];
+          const wPicker = document.getElementById('w-link-picker');
+          const tPicker = document.getElementById('t-link-picker');
+          const html = allOpts
+            .map((o) => `<option value="${esc(JSON.stringify(o))}">${esc(o.title)} (${esc(o.type)})</option>`)
+            .join('');
+          if (wPicker) wPicker.innerHTML = html || '<option value="">No entries available</option>';
+          if (tPicker) {
+            tPicker.innerHTML =
+              worldOpts.map((o) => `<option value="${esc(JSON.stringify(o))}">${esc(o.title)} (${esc(o.type)})</option>`).join('') ||
+              '<option value="">No world entries available</option>';
+          }
         }
-        feed.innerHTML = list
-          .map(
-            (c) => `<div class="mod-comment">
-              <div>
-                <div style="font-family:var(--font-ui);font-size:0.78rem;margin-bottom:0.25rem;">
-                  <strong>${esc(c.display_name)}</strong>
-                  <span class="bo-muted">on <code>${esc(c.entity_id)}</code></span>
+
+        function renderLinksChips(containerId, linksArr, onRemove) {
+          const el = document.getElementById(containerId);
+          if (!el) return;
+          if (!linksArr.length) {
+            el.innerHTML = '<span class="muted">No links attached yet.</span>';
+            return;
+          }
+          el.innerHTML = linksArr
+            .map(
+              (l, idx) => `<span class="link-pill">${esc(l.title)} <button type="button" data-rm-idx="${idx}" aria-label="Remove">×</button></span>`
+            )
+            .join('');
+          el.querySelectorAll('[data-rm-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => onRemove(Number(btn.getAttribute('data-rm-idx'))));
+          });
+        }
+
+        // TAB 2: WORLD OF NUSANTARA
+        async function loadWorld() {
+          const tbl = document.getElementById('w-filter-table')?.value || 'all_world';
+          const r = await api(`/api/admin/entries?type=${encodeURIComponent(tbl)}`, { method: 'GET' });
+          if (!r.ok) return;
+          cachedWorld = r.data.entries || [];
+          renderWorldList();
+          refreshLinkPickers();
+        }
+
+        function renderWorldList() {
+          const list = document.getElementById('w-list');
+          if (!list) return;
+          const q = (document.getElementById('w-search')?.value || '').trim().toLowerCase();
+          const st = document.getElementById('w-filter-status')?.value || 'all';
+          const filtered = cachedWorld.filter((w) => {
+            if (st !== 'all' && w.status !== st) return false;
+            const hay = `${w.name || ''} ${w.title || ''} ${w.slug || ''} ${w.id || ''} ${(w.tags || []).join(' ')}`.toLowerCase();
+            return !q || hay.includes(q);
+          });
+          if (!filtered.length) {
+            list.innerHTML = '<p class="muted">No world entries match filters.</p>';
+            return;
+          }
+          list.innerHTML = filtered
+            .map((w) => {
+              const title = w.name || w.title || w.slug;
+              const nextSt = w.status === 'hidden' ? 'published' : 'hidden';
+              const nextLabel = w.status === 'hidden' ? 'Publish' : 'Hide';
+              return `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>${esc(title)}</strong>
+                  <span class="status-badge is-${esc(w.status)}">${esc(w.status)}</span>
                 </div>
-                <p style="margin:0;font-size:0.9rem;color:var(--ink-muted);">${esc(c.body)}</p>
-              </div>
-              <button type="button" class="bo-mini-btn is-danger" data-mod-del="${esc(c.id)}">Delete</button>
-            </div>`
-          )
-          .join('');
-      }
-
-      document.getElementById('bo-comments-feed')?.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-mod-del]');
-        if (!btn) return;
-        await api(`/api/social/comments/${encodeURIComponent(btn.getAttribute('data-mod-del'))}`, { method: 'DELETE' });
-        await Promise.all([loadComments(), loadOverview()]);
-      });
-      document.getElementById('bo-refresh-comments')?.addEventListener('click', loadComments);
-
-      // Direct inline R2 image upload helper
-      async function uploadInlineFile(fileInput, targetInput, entityType, entityId, msgEl) {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('entityType', entityType);
-        fd.append('entityId', entityId || `${entityType}:draft`);
-        if (msgEl) msgEl.textContent = 'Uploading image to R2…';
-        const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.ok) {
-          targetInput.value = data.asset.url;
-          if (msgEl) msgEl.textContent = `Uploaded to R2: ${data.asset.url}`;
-          loadMedia();
-        } else if (msgEl) {
-          msgEl.classList.add('is-error');
-          msgEl.textContent = data.error || 'Upload failed.';
+                <div class="cms-row-meta">${esc(w._table)} · <code>${esc(w.id)}</code></div>
+                <div class="cms-row-actions">
+                  <button type="button" class="btn btn-sm" data-w-edit="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Edit</button>
+                  <button type="button" class="btn btn-sm" data-w-status="${esc(nextSt)}" data-w-id="${esc(w.id)}" data-w-tbl="${esc(w._table)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-w-del="${esc(w.id)}" data-w-tbl="${esc(w._table)}">Delete</button>
+                </div>
+              </div>`;
+            })
+            .join('');
         }
-        fileInput.value = '';
-      }
 
-      // =====================================================================
-      // TAB 2: STORIES PUBLISHER
-      // =====================================================================
-      async function loadStories() {
-        const r = await api('/api/admin/entries?type=quests', { method: 'GET' });
-        const list = document.getElementById('bo-stories-list');
-        if (!r.ok || !list) return;
-        cachedStories = r.data.entries || [];
-        if (!cachedStories.length) {
-          list.innerHTML = '<p class="bo-muted" style="margin:0;">No stories published via Backoffice yet. Compose your first one on the right!</p>';
-          return;
+        function removeWorldLink(idx) {
+          worldLinks.splice(idx, 1);
+          renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
         }
-        list.innerHTML = cachedStories
-          .map(
-            (s) => `<div class="bo-row">
-              <div class="bo-row-top">
-                <strong>${esc(s.title)}</strong>
-                <span class="bo-badge ${s.status === 'draft' ? 'is-draft' : ''}">${esc(s.status)}</span>
-              </div>
-              <div class="bo-row-meta">${esc(s.era_label || 'Chronicle')} · <code>${esc(s.slug)}</code></div>
-              <div class="bo-row-actions">
-                <button type="button" class="bo-mini-btn" data-edit-story="${esc(s.id)}">Edit</button>
-                <a class="bo-mini-btn" href="/tales/read?slug=${encodeURIComponent(s.slug)}" target="_blank">Open ↗</a>
-                <button type="button" class="bo-mini-btn is-danger" data-del-story="${esc(s.id)}">Delete</button>
-              </div>
-            </div>`
-          )
-          .join('');
-      }
 
-      function clearStoryForm() {
-        document.getElementById('bo-story-form')?.reset();
-        document.getElementById('st-id').value = '';
-        document.getElementById('bo-story-form-title').textContent = 'Compose Chronicle';
-        document.getElementById('bo-story-editing-id').textContent = 'New entry';
-        document.getElementById('bo-story-msg').textContent = '';
-      }
-
-      document.getElementById('bo-new-story-btn')?.addEventListener('click', clearStoryForm);
-      document.getElementById('bo-story-clear-btn')?.addEventListener('click', clearStoryForm);
-
-      document.getElementById('bo-stories-list')?.addEventListener('click', async (e) => {
-        const editBtn = e.target.closest('[data-edit-story]');
-        if (editBtn) {
-          const item = cachedStories.find((x) => x.id === editBtn.getAttribute('data-edit-story'));
-          if (!item) return;
-          document.getElementById('st-id').value = item.id;
-          document.getElementById('st-title').value = item.title || '';
-          document.getElementById('st-subtitle').value = item.subtitle || '';
-          document.getElementById('st-region').value = item.region_id || 'region:maharlika';
-          document.getElementById('st-era').value = item.era_label || 'Age of the Waking Drums';
-          document.getElementById('st-novel').value = item.novel_tie || '';
-          document.getElementById('st-status').value = item.status || 'published';
-          document.getElementById('st-cover').value = item.coverUrl || '';
-          document.getElementById('st-excerpt').value = item.excerpt || '';
-          document.getElementById('st-body').value = item.body_md || '';
-          document.getElementById('bo-story-form-title').textContent = `Editing: ${item.title}`;
-          document.getElementById('bo-story-editing-id').textContent = item.id;
-          return;
+        function removeTaleLink(idx) {
+          taleLinks.splice(idx, 1);
+          renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
         }
-        const delBtn = e.target.closest('[data-del-story]');
-        if (delBtn && confirm('Delete this story permanently from D1?')) {
-          await api(`/api/admin/entries/quests/${encodeURIComponent(delBtn.getAttribute('data-del-story'))}`, { method: 'DELETE' });
-          await Promise.all([loadStories(), loadOverview()]);
+
+        function clearWorldForm() {
+          document.getElementById('w-form').reset();
+          document.getElementById('w-id').value = '';
+          document.getElementById('w-editing-id').textContent = 'New';
+          document.getElementById('w-form-title').textContent = 'New World Entry';
+          document.getElementById('w-msg').textContent = '';
+          worldLinks = [];
+          renderLinksChips('w-links-chips', worldLinks, removeWorldLink);
         }
-      });
 
-      document.getElementById('st-cover-file')?.addEventListener('change', (e) => {
-        uploadInlineFile(
-          e.target,
-          document.getElementById('st-cover'),
-          'tale',
-          document.getElementById('st-id').value || 'tale:story-cover',
-          document.getElementById('bo-story-msg')
-        );
-      });
+        document.getElementById('w-filter-table')?.addEventListener('change', loadWorld);
+        document.getElementById('w-filter-status')?.addEventListener('change', renderWorldList);
+        document.getElementById('w-search')?.addEventListener('input', renderWorldList);
+        document.getElementById('w-new-btn')?.addEventListener('click', clearWorldForm);
+        document.getElementById('w-clear-btn')?.addEventListener('click', clearWorldForm);
 
-      // Markdown Write/Preview toggle
-      document.querySelectorAll('[data-md-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.getAttribute('data-md-mode');
-          document.querySelectorAll('[data-md-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
-          const ta = document.getElementById('st-body');
-          const pv = document.getElementById('st-body-preview');
-          if (mode === 'preview') {
-            if (pv) {
-              pv.innerHTML = renderSimpleMarkdown(ta.value);
-              pv.hidden = false;
-            }
-            if (ta) ta.hidden = true;
-          } else {
-            if (pv) pv.hidden = true;
-            if (ta) ta.hidden = false;
+        document.getElementById('w-add-link-btn')?.addEventListener('click', () => {
+          const picker = document.getElementById('w-link-picker');
+          if (!picker || !picker.value) return;
+          const obj = JSON.parse(picker.value);
+          if (!worldLinks.some((l) => l.id === obj.id)) {
+            worldLinks.push(obj);
+            renderLinksChips('w-links-chips', worldLinks, function rm(idx) {
+              worldLinks.splice(idx, 1);
+              renderLinksChips('w-links-chips', worldLinks, rm);
+            });
           }
         });
-      });
 
-      document.getElementById('bo-story-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const msg = document.getElementById('bo-story-msg');
-        msg.classList.remove('is-error');
-        msg.textContent = 'Saving chronicle…';
-        const payload = {
-          type: 'quests',
-          id: document.getElementById('st-id').value || undefined,
-          title: document.getElementById('st-title').value,
-          subtitle: document.getElementById('st-subtitle').value,
-          regionId: document.getElementById('st-region').value,
-          eraLabel: document.getElementById('st-era').value,
-          novelTie: document.getElementById('st-novel').value,
-          status: document.getElementById('st-status').value,
-          coverR2Key: document.getElementById('st-cover').value,
-          excerpt: document.getElementById('st-excerpt').value,
-          bodyMd: document.getElementById('st-body').value,
-        };
-        const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
-        if (!r.ok) {
-          msg.classList.add('is-error');
-          msg.textContent = r.data.error || 'Could not save story.';
-          return;
-        }
-        msg.textContent = `Saved! Live link: /tales/read?slug=${r.data.slug}`;
-        document.getElementById('st-id').value = r.data.id;
-        document.getElementById('bo-story-editing-id').textContent = r.data.id;
-        await Promise.all([loadStories(), loadOverview()]);
-      });
+        document.getElementById('w-list')?.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-w-edit]');
+          if (editBtn) {
+            const id = editBtn.getAttribute('data-w-edit');
+            const tbl = editBtn.getAttribute('data-w-tbl');
+            const item = cachedWorld.find((x) => x.id === id && x._table === tbl);
+            if (!item) return;
+            document.getElementById('w-id').value = item.id;
+            document.getElementById('w-type').value = item._table;
+            document.getElementById('w-status').value = item.status || 'published';
+            document.getElementById('w-name').value = item.name || item.title || '';
+            document.getElementById('w-slug').value = item.slug || '';
+            document.getElementById('w-region').value = item.region_id || 'region:maharlika';
+            document.getElementById('w-category').value = item.category_slug || item._table;
+            document.getElementById('w-kind').value = item.kind || '';
+            document.getElementById('w-epithet').value = item.epithet || '';
+            document.getElementById('w-path').value = item.path_slug || '';
+            document.getElementById('w-extra').value =
+              item.ilalim_layer || item.season || item.pronunciation || item.era_label || '';
+            document.getElementById('w-tags').value = (item.tags || []).join(', ');
+            document.getElementById('w-cover').value = item.coverUrl || '';
+            document.getElementById('w-summary').value = item.summary || item.mortal_rumor || '';
+            document.getElementById('w-note').value =
+              item.body_md || item.lore_note || item.folklore_note || item.spirit_etiquette || item.first_age || '';
+            document.getElementById('w-veil').checked = Boolean(item.veil_only);
+            worldLinks = Array.isArray(item.linkedEntries) ? [...item.linkedEntries] : [];
+            renderLinksChips('w-links-chips', worldLinks, function rm(idx) {
+              worldLinks.splice(idx, 1);
+              renderLinksChips('w-links-chips', worldLinks, rm);
+            });
+            document.getElementById('w-form-title').textContent = `Editing: ${item.name || item.title}`;
+            document.getElementById('w-editing-id').textContent = item.id;
+            return;
+          }
 
-      // =====================================================================
-      // TAB 3: WORLD ARCHIVE CMS (People, Places, Sanctuaries, Spirits, Events, Items)
-      // =====================================================================
-      function syncArchiveFields(type) {
-        currentArchType = type;
-        document.getElementById('bo-arch-list-heading').textContent = `${ARCH_LABELS[type]} in Database`;
-        document.getElementById('bo-arch-form-title').textContent = `Register New ${ARCH_SINGULAR[type]}`;
-        document.querySelectorAll('[data-show-for]').forEach((el) => {
-          const allowed = (el.getAttribute('data-show-for') || '').split(',');
-          el.hidden = !allowed.includes(type);
+          const stBtn = e.target.closest('[data-w-status]');
+          if (stBtn) {
+            await api(
+              `/api/admin/entries/${encodeURIComponent(stBtn.getAttribute('data-w-tbl'))}/${encodeURIComponent(stBtn.getAttribute('data-w-id'))}/status`,
+              { method: 'PATCH', body: JSON.stringify({ status: stBtn.getAttribute('data-w-status') }) }
+            );
+            await Promise.all([loadWorld(), loadOverview()]);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-w-del]');
+          if (delBtn && confirm('Delete this world entry permanently?')) {
+            await api(
+              `/api/admin/entries/${encodeURIComponent(delBtn.getAttribute('data-w-tbl'))}/${encodeURIComponent(delBtn.getAttribute('data-w-del'))}`,
+              { method: 'DELETE' }
+            );
+            await Promise.all([loadWorld(), loadOverview()]);
+          }
         });
-        document.getElementById('ar-summary-label').textContent =
-          type === 'monsters' ? 'Mortal Rumor (Sunlit Sight)' : 'Summary / Description';
-        document.getElementById('ar-note-label').textContent =
-          type === 'monsters' ? 'Spirit Etiquette (Babaylan Sight)' : 'Lore Note / Folklore Inspiration';
-      }
 
-      function clearArchForm() {
-        document.getElementById('bo-arch-form')?.reset();
-        document.getElementById('ar-id').value = '';
-        document.getElementById('bo-arch-editing-id').textContent = 'New entry';
-        document.getElementById('bo-arch-msg').textContent = '';
-        syncArchiveFields(currentArchType);
-      }
-
-      async function loadArchive(type) {
-        syncArchiveFields(type);
-        const r = await api(`/api/admin/entries?type=${encodeURIComponent(type)}`, { method: 'GET' });
-        const list = document.getElementById('bo-arch-list');
-        if (!r.ok || !list) return;
-        cachedArch = r.data.entries || [];
-        if (!cachedArch.length) {
-          list.innerHTML = `<p class="bo-muted" style="margin:0;">No custom ${esc(ARCH_LABELS[type])} saved in D1 yet. Add one on the right—it will merge live into /library!</p>`;
-          return;
-        }
-        list.innerHTML = cachedArch
-          .map(
-            (e) => `<div class="bo-row">
-              <div class="bo-row-top">
-                <strong>${esc(e.name)}</strong>
-                <span class="bo-badge ${e.status === 'draft' ? 'is-draft' : ''}">${esc(e.status)}</span>
-              </div>
-              <div class="bo-row-meta"><code>${esc(e.id)}</code>${e.veil_only ? ' · Veiled' : ''}</div>
-              <div class="bo-row-actions">
-                <button type="button" class="bo-mini-btn" data-edit-arch="${esc(e.id)}">Edit</button>
-                <button type="button" class="bo-mini-btn is-danger" data-del-arch="${esc(e.id)}">Delete</button>
-              </div>
-            </div>`
-          )
-          .join('');
-      }
-
-      document.querySelectorAll('[data-arch-type]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-arch-type]').forEach((b) => b.classList.toggle('is-active', b === btn));
-          clearArchForm();
-          loadArchive(btn.getAttribute('data-arch-type'));
+        document.getElementById('w-cover-file')?.addEventListener('change', (e) => {
+          uploadR2(
+            e.target,
+            document.getElementById('w-cover'),
+            document.getElementById('w-type').value,
+            document.getElementById('w-id').value,
+            document.getElementById('w-msg')
+          );
         });
-      });
 
-      document.getElementById('bo-new-arch-btn')?.addEventListener('click', clearArchForm);
-      document.getElementById('bo-arch-clear-btn')?.addEventListener('click', clearArchForm);
+        document.getElementById('w-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('w-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const tbl = document.getElementById('w-type').value;
+          const extra = document.getElementById('w-extra').value.trim();
+          const payload = {
+            type: tbl,
+            id: document.getElementById('w-id').value || undefined,
+            name: document.getElementById('w-name').value,
+            slug: document.getElementById('w-slug').value || undefined,
+            regionId: document.getElementById('w-region').value,
+            categorySlug: document.getElementById('w-category').value,
+            status: document.getElementById('w-status').value,
+            kind: document.getElementById('w-kind').value,
+            epithet: document.getElementById('w-epithet').value,
+            subtitle: tbl === 'world_entries' ? document.getElementById('w-epithet').value : undefined,
+            pathSlug: document.getElementById('w-path').value,
+            ilalimLayer: tbl === 'dungeons' ? extra : undefined,
+            season: tbl === 'events' ? extra : undefined,
+            pronunciation: tbl === 'monsters' ? extra : undefined,
+            eraLabel: tbl === 'people' || tbl === 'world_entries' ? extra : undefined,
+            tags: document.getElementById('w-tags').value,
+            coverR2Key: document.getElementById('w-cover').value,
+            summary: document.getElementById('w-summary').value,
+            loreNote: document.getElementById('w-note').value,
+            firstAge: tbl === 'dungeons' ? document.getElementById('w-note').value : undefined,
+            bodyMd: document.getElementById('w-note').value,
+            linkedEntries: worldLinks,
+            veilOnly: document.getElementById('w-veil').checked,
+          };
+          const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save entry.';
+            return;
+          }
+          msg.textContent = `Saved (${r.data.id}).`;
+          clearWorldForm();
+          await Promise.all([loadWorld(), loadOverview()]);
+        });
 
-      document.getElementById('bo-arch-list')?.addEventListener('click', async (e) => {
-        const editBtn = e.target.closest('[data-edit-arch]');
-        if (editBtn) {
-          const item = cachedArch.find((x) => x.id === editBtn.getAttribute('data-edit-arch'));
-          if (!item) return;
-          document.getElementById('ar-id').value = item.id;
-          document.getElementById('ar-name').value = item.name || '';
-          document.getElementById('ar-region').value = item.region_id || 'region:maharlika';
-          document.getElementById('ar-status').value = item.status || 'published';
-          document.getElementById('ar-epithet').value = item.epithet || '';
-          document.getElementById('ar-kind').value = item.kind || '';
-          document.getElementById('ar-path').value = item.path_slug || '';
-          document.getElementById('ar-era').value = item.era_label || 'Age of the Waking Drums';
-          document.getElementById('ar-layer').value = item.ilalim_layer || '';
-          document.getElementById('ar-pron').value = item.pronunciation || '';
-          document.getElementById('ar-season').value = item.season || '';
-          document.getElementById('ar-cover').value = item.coverUrl || '';
-          document.getElementById('ar-summary').value = item.summary || item.mortal_rumor || '';
-          document.getElementById('ar-note').value = item.lore_note || item.folklore_note || item.spirit_etiquette || item.first_age || '';
-          document.getElementById('ar-veil').checked = Boolean(item.veil_only);
-          document.getElementById('bo-arch-form-title').textContent = `Editing: ${item.name}`;
-          document.getElementById('bo-arch-editing-id').textContent = item.id;
-          return;
+        // TAB 3: TALES
+        async function loadTales() {
+          const r = await api('/api/admin/entries?type=quests', { method: 'GET' });
+          if (!r.ok) return;
+          cachedTales = r.data.entries || [];
+          renderTalesList();
+          refreshLinkPickers();
         }
-        const delBtn = e.target.closest('[data-del-arch]');
-        if (delBtn && confirm('Delete this entry permanently from D1?')) {
-          await api(`/api/admin/entries/${currentArchType}/${encodeURIComponent(delBtn.getAttribute('data-del-arch'))}`, { method: 'DELETE' });
-          await Promise.all([loadArchive(currentArchType), loadOverview()]);
-        }
-      });
 
-      document.getElementById('ar-cover-file')?.addEventListener('change', (e) => {
-        uploadInlineFile(
-          e.target,
-          document.getElementById('ar-cover'),
-          currentArchType,
-          document.getElementById('ar-id').value || `${currentArchType}:entry`,
-          document.getElementById('bo-arch-msg')
-        );
-      });
-
-      document.getElementById('bo-arch-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const msg = document.getElementById('bo-arch-msg');
-        msg.classList.remove('is-error');
-        msg.textContent = 'Saving to D1…';
-        const payload = {
-          type: currentArchType,
-          id: document.getElementById('ar-id').value || undefined,
-          name: document.getElementById('ar-name').value,
-          regionId: document.getElementById('ar-region').value,
-          status: document.getElementById('ar-status').value,
-          epithet: document.getElementById('ar-epithet').value,
-          kind: document.getElementById('ar-kind').value,
-          pathSlug: document.getElementById('ar-path').value,
-          eraLabel: document.getElementById('ar-era').value,
-          ilalimLayer: document.getElementById('ar-layer').value,
-          pronunciation: document.getElementById('ar-pron').value,
-          season: document.getElementById('ar-season').value,
-          coverR2Key: document.getElementById('ar-cover').value,
-          summary: document.getElementById('ar-summary').value,
-          loreNote: document.getElementById('ar-note').value,
-          veilOnly: document.getElementById('ar-veil').checked,
-        };
-        const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
-        if (!r.ok) {
-          msg.classList.add('is-error');
-          msg.textContent = r.data.error || 'Could not save entry.';
-          return;
-        }
-        msg.textContent = `Saved (${r.data.id})! Published items appear live in /library.`;
-        clearArchForm();
-        await Promise.all([loadArchive(currentArchType), loadOverview()]);
-      });
-
-      // =====================================================================
-      // TAB 4: MEDIA VAULT (R2)
-      // =====================================================================
-      async function loadMedia() {
-        const r = await api('/api/media', { method: 'GET' });
-        const grid = document.getElementById('bo-media-grid');
-        if (!r.ok || !grid) return;
-        const assets = r.data.assets || [];
-        if (!assets.length) {
-          grid.innerHTML = '<p class="bo-muted" style="margin:0;">No R2 assets uploaded yet.</p>';
-          return;
-        }
-        grid.innerHTML = assets
-          .map(
-            (a) => `<div class="med-card">
-              ${
-                (a.contentType || '').startsWith('image/')
-                  ? `<img src="${esc(a.url)}" alt="${esc(a.altText || a.entityId)}" loading="lazy" />`
-                  : `<div style="aspect-ratio:16/10;display:grid;place-items:center;background:#0b1a23;color:#f0bc68;">3D Asset (.glb)</div>`
-              }
-              <div class="med-meta">
-                <strong style="color:var(--accent-warm);word-break:break-all;">${esc(a.entityId)}</strong>
-                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-                  <button type="button" class="bo-mini-btn" data-copy="${esc(a.url)}">Copy URL</button>
-                  <button type="button" class="bo-mini-btn is-danger" data-del-med="${esc(a.id)}">Delete</button>
+        function renderTalesList() {
+          const list = document.getElementById('t-list');
+          if (!list) return;
+          const q = (document.getElementById('t-search')?.value || '').trim().toLowerCase();
+          const st = document.getElementById('t-filter-status')?.value || 'all';
+          const filtered = cachedTales.filter((t) => {
+            if (st !== 'all' && t.status !== st) return false;
+            const hay = `${t.title || ''} ${t.subtitle || ''} ${t.slug || ''} ${(t.tags || []).join(' ')}`.toLowerCase();
+            return !q || hay.includes(q);
+          });
+          if (!filtered.length) {
+            list.innerHTML = '<p class="muted">No tales found.</p>';
+            return;
+          }
+          list.innerHTML = filtered
+            .map((t) => {
+              const nextSt = t.status === 'hidden' ? 'published' : 'hidden';
+              const nextLabel = t.status === 'hidden' ? 'Publish' : 'Hide';
+              return `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>${esc(t.title)}</strong>
+                  <span class="status-badge is-${esc(t.status)}">${esc(t.status)}</span>
                 </div>
-              </div>
-            </div>`
-          )
-          .join('');
-      }
-
-      document.getElementById('bo-media-refresh')?.addEventListener('click', loadMedia);
-      document.getElementById('bo-media-grid')?.addEventListener('click', async (e) => {
-        const cp = e.target.closest('[data-copy]');
-        if (cp) {
-          await navigator.clipboard.writeText(new URL(cp.getAttribute('data-copy'), window.location.origin).href);
-          cp.textContent = 'Copied!';
-          setTimeout(() => (cp.textContent = 'Copy URL'), 1400);
-          return;
+                <div class="cms-row-meta">/tales/${esc(t.slug)} · ${esc(t.region_id || '')}</div>
+                <div class="cms-row-actions">
+                  <button type="button" class="btn btn-sm" data-t-edit="${esc(t.id)}">Edit</button>
+                  <button type="button" class="btn btn-sm" data-t-status="${esc(nextSt)}" data-t-id="${esc(t.id)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-t-del="${esc(t.id)}">Delete</button>
+                </div>
+              </div>`;
+            })
+            .join('');
         }
-        const del = e.target.closest('[data-del-med]');
-        if (del) {
-          await api(`/api/media/${encodeURIComponent(del.getAttribute('data-del-med'))}`, { method: 'DELETE' });
+
+        function clearTaleForm() {
+          document.getElementById('t-form').reset();
+          document.getElementById('t-id').value = '';
+          document.getElementById('t-form-title').textContent = 'New Tale';
+          document.getElementById('t-msg').textContent = '';
+          taleLinks = [];
+          renderLinksChips('t-links-chips', taleLinks, function rm(idx) {
+            taleLinks.splice(idx, 1);
+            renderLinksChips('t-links-chips', taleLinks, rm);
+          });
+        }
+
+        document.getElementById('t-search')?.addEventListener('input', renderTalesList);
+        document.getElementById('t-filter-status')?.addEventListener('change', renderTalesList);
+        document.getElementById('t-new-btn')?.addEventListener('click', clearTaleForm);
+        document.getElementById('t-clear-btn')?.addEventListener('click', clearTaleForm);
+
+        document.getElementById('t-preview-toggle')?.addEventListener('click', (e) => {
+          const ta = document.getElementById('t-body');
+          const pv = document.getElementById('t-preview-box');
+          const showPv = pv.hidden;
+          pv.hidden = !showPv;
+          ta.hidden = showPv;
+          if (showPv) pv.innerHTML = renderMd(ta.value);
+          e.target.textContent = showPv ? 'Edit Markdown' : 'Preview Markdown';
+        });
+
+        document.getElementById('t-add-link-btn')?.addEventListener('click', () => {
+          const picker = document.getElementById('t-link-picker');
+          if (!picker || !picker.value) return;
+          const obj = JSON.parse(picker.value);
+          if (!taleLinks.some((l) => l.id === obj.id)) {
+            taleLinks.push(obj);
+            renderLinksChips('t-links-chips', taleLinks, function rm(idx) {
+              taleLinks.splice(idx, 1);
+              renderLinksChips('t-links-chips', taleLinks, rm);
+            });
+          }
+        });
+
+        document.getElementById('t-list')?.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-t-edit]');
+          if (editBtn) {
+            const t = cachedTales.find((x) => x.id === editBtn.getAttribute('data-t-edit'));
+            if (!t) return;
+            document.getElementById('t-id').value = t.id;
+            document.getElementById('t-title').value = t.title || '';
+            document.getElementById('t-slug').value = t.slug || '';
+            document.getElementById('t-subtitle').value = t.subtitle || '';
+            document.getElementById('t-region').value = t.region_id || 'region:maharlika';
+            document.getElementById('t-category').value = t.category_slug || 'chronicle';
+            document.getElementById('t-status').value = t.status || 'published';
+            document.getElementById('t-era').value = t.era_label || 'Age of the Waking Drums';
+            document.getElementById('t-tags').value = (t.tags || []).join(', ');
+            document.getElementById('t-novel-tie').value = t.novel_tie || '';
+            document.getElementById('t-cover').value = t.coverUrl || '';
+            document.getElementById('t-excerpt').value = t.excerpt || '';
+            document.getElementById('t-body').value = t.body_md || '';
+            taleLinks = Array.isArray(t.linkedEntries) ? [...t.linkedEntries] : [];
+            renderLinksChips('t-links-chips', taleLinks, removeTaleLink);
+            document.getElementById('t-form-title').textContent = `Editing: ${t.title}`;
+            return;
+          }
+
+          const stBtn = e.target.closest('[data-t-status]');
+          if (stBtn) {
+            await api(`/api/admin/entries/quests/${encodeURIComponent(stBtn.getAttribute('data-t-id'))}/status`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: stBtn.getAttribute('data-t-status') }),
+            });
+            await Promise.all([loadTales(), loadOverview()]);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-t-del]');
+          if (delBtn && confirm('Delete this tale permanently?')) {
+            await api(`/api/admin/entries/quests/${encodeURIComponent(delBtn.getAttribute('data-t-del'))}`, {
+              method: 'DELETE',
+            });
+            await Promise.all([loadTales(), loadOverview()]);
+          }
+        });
+
+        document.getElementById('t-cover-file')?.addEventListener('change', (e) => {
+          uploadR2(
+            e.target,
+            document.getElementById('t-cover'),
+            'tale',
+            document.getElementById('t-id').value || 'tale:draft',
+            document.getElementById('t-msg')
+          );
+        });
+
+        document.getElementById('t-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('t-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const bodyMd = document.getElementById('t-body').value;
+          const rawExcerpt = document.getElementById('t-excerpt').value.trim();
+          const payload = {
+            type: 'quests',
+            id: document.getElementById('t-id').value || undefined,
+            title: document.getElementById('t-title').value,
+            slug: document.getElementById('t-slug').value || undefined,
+            subtitle: document.getElementById('t-subtitle').value,
+            regionId: document.getElementById('t-region').value,
+            categorySlug: document.getElementById('t-category').value,
+            status: document.getElementById('t-status').value,
+            eraLabel: document.getElementById('t-era').value,
+            tags: document.getElementById('t-tags').value,
+            novelTie: document.getElementById('t-novel-tie').value,
+            coverR2Key: document.getElementById('t-cover').value,
+            excerpt: rawExcerpt || bodyMd.replace(/[#*_>`]/g, '').trim().slice(0, 180),
+            bodyMd,
+            linkedEntries: taleLinks,
+          };
+          const r = await api('/api/admin/entries', { method: 'POST', body: JSON.stringify(payload) });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save tale.';
+            return;
+          }
+          msg.textContent = `Saved (${r.data.slug}).`;
+          clearTaleForm();
+          await Promise.all([loadTales(), loadOverview()]);
+        });
+
+        // TAB 4: NOVELS & CHAPTERS
+        async function loadNovels() {
+          const r = await api('/api/admin/novels', { method: 'GET' });
+          if (!r.ok) return;
+          cachedNovels = r.data.novels || [];
+          renderNovelsList();
+          syncNovelSelectors();
+        }
+
+        function renderNovelsList() {
+          const list = document.getElementById('n-list');
+          if (!list) return;
+          if (!cachedNovels.length) {
+            list.innerHTML = '<p class="muted">No novels yet.</p>';
+            return;
+          }
+          list.innerHTML = cachedNovels
+            .map((n) => {
+              const nextSt = n.status === 'hidden' ? 'published' : 'hidden';
+              const nextLabel = n.status === 'hidden' ? 'Publish' : 'Hide';
+              return `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>Book ${n.volumeNumber}: ${esc(n.title)}</strong>
+                  <span class="status-badge is-${esc(n.status)}">${esc(n.status)}</span>
+                </div>
+                <div class="cms-row-meta"><code>${esc(n.id)}</code> · ${(n.chapters || []).length} chapters</div>
+                <div class="cms-row-actions">
+                  <button type="button" class="btn btn-sm" data-n-edit="${esc(n.id)}">Edit</button>
+                  <button type="button" class="btn btn-sm" data-n-status="${esc(nextSt)}" data-n-id="${esc(n.id)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-n-del="${esc(n.id)}">Delete</button>
+                </div>
+              </div>`;
+            })
+            .join('');
+        }
+
+        function syncNovelSelectors() {
+          const fSel = document.getElementById('ch-filter-novel');
+          const cSel = document.getElementById('ch-novel-id');
+          if (fSel) {
+            const prev = fSel.value;
+            fSel.innerHTML =
+              '<option value="">All Novels</option>' +
+              cachedNovels.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
+            fSel.value = prev;
+          }
+          if (cSel) {
+            const prev = cSel.value;
+            cSel.innerHTML = cachedNovels.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
+            if (prev) cSel.value = prev;
+          }
+        }
+
+        function fillNovelForm(n) {
+          document.getElementById('n-id').value = n.id || '';
+          document.getElementById('n-title').value = n.title || '';
+          document.getElementById('n-slug').value = n.slug || '';
+          document.getElementById('n-series').value = n.seriesLabel || '';
+          document.getElementById('n-subtitle').value = n.subtitle || '';
+          document.getElementById('n-vol').value = String(n.volumeNumber || 1);
+          document.getElementById('n-badge').value = n.statusBadge || 'Serializing';
+          document.getElementById('n-status').value = n.status || 'published';
+          document.getElementById('n-tags').value = (n.tags || []).join(', ');
+          document.getElementById('n-cover').value = n.coverUrl || '';
+          document.getElementById('n-desc').value = n.description || '';
+          document.getElementById('n-release').value = n.releaseNote || '';
+          document.getElementById('n-p1-name').value = n.primaryPlatformName || '';
+          document.getElementById('n-p1-url').value = n.primaryPlatformUrl || '';
+          document.getElementById('n-p2-name').value = n.secondaryPlatformName || '';
+          document.getElementById('n-p2-url').value = n.secondaryPlatformUrl || '';
+          document.getElementById('n-form-title').textContent = `Editing: ${n.title}`;
+        }
+
+        function clearNovelForm() {
+          document.getElementById('n-form').reset();
+          document.getElementById('n-id').value = '';
+          document.getElementById('n-form-title').textContent = 'New Novel';
+          document.getElementById('n-msg').textContent = '';
+        }
+
+        document.getElementById('n-new-btn')?.addEventListener('click', clearNovelForm);
+        document.getElementById('n-clear-btn')?.addEventListener('click', clearNovelForm);
+
+        document.getElementById('n-list')?.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-n-edit]');
+          if (editBtn) {
+            const n = cachedNovels.find((x) => x.id === editBtn.getAttribute('data-n-edit'));
+            if (n) fillNovelForm(n);
+            return;
+          }
+          const stBtn = e.target.closest('[data-n-status]');
+          if (stBtn) {
+            await api(`/api/admin/novels/${encodeURIComponent(stBtn.getAttribute('data-n-id'))}/status`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: stBtn.getAttribute('data-n-status') }),
+            });
+            await Promise.all([loadNovels(), loadOverview()]);
+            return;
+          }
+          const delBtn = e.target.closest('[data-n-del]');
+          if (delBtn && confirm('Delete this novel and all its chapters?')) {
+            await api(`/api/admin/novels/${encodeURIComponent(delBtn.getAttribute('data-n-del'))}`, {
+              method: 'DELETE',
+            });
+            await Promise.all([loadNovels(), loadChapters(), loadOverview()]);
+          }
+        });
+
+        document.getElementById('n-cover-file')?.addEventListener('change', (e) => {
+          uploadR2(
+            e.target,
+            document.getElementById('n-cover'),
+            'novel',
+            document.getElementById('n-id').value || 'novel:vol-1',
+            document.getElementById('n-msg')
+          );
+        });
+
+        document.getElementById('n-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('n-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const payload = {
+            id: document.getElementById('n-id').value || undefined,
+            title: document.getElementById('n-title').value,
+            slug: document.getElementById('n-slug').value || undefined,
+            seriesLabel: document.getElementById('n-series').value,
+            subtitle: document.getElementById('n-subtitle').value,
+            volumeNumber: Number(document.getElementById('n-vol').value || 1),
+            statusBadge: document.getElementById('n-badge').value,
+            status: document.getElementById('n-status').value,
+            tags: document.getElementById('n-tags').value,
+            coverR2Key: document.getElementById('n-cover').value,
+            description: document.getElementById('n-desc').value,
+            releaseNote: document.getElementById('n-release').value,
+            primaryPlatformName: document.getElementById('n-p1-name').value,
+            primaryPlatformUrl: document.getElementById('n-p1-url').value,
+            secondaryPlatformName: document.getElementById('n-p2-name').value,
+            secondaryPlatformUrl: document.getElementById('n-p2-url').value,
+          };
+          const r = await api('/api/admin/novels', { method: 'POST', body: JSON.stringify(payload) });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save novel.';
+            return;
+          }
+          msg.textContent = `Saved (${r.data.id}).`;
+          await Promise.all([loadNovels(), loadOverview()]);
+        });
+
+        // CHAPTERS MANAGER
+        async function loadChapters() {
+          const nid = document.getElementById('ch-filter-novel')?.value || '';
+          const r = await api(`/api/admin/chapters${nid ? `?novelId=${encodeURIComponent(nid)}` : ''}`, { method: 'GET' });
+          if (!r.ok) return;
+          cachedChapters = r.data.chapters || [];
+          renderChaptersList();
+        }
+
+        function renderChaptersList() {
+          const list = document.getElementById('ch-list');
+          if (!list) return;
+          if (!cachedChapters.length) {
+            list.innerHTML = '<p class="muted">No chapters archived yet.</p>';
+            return;
+          }
+          list.innerHTML = cachedChapters
+            .map((ch) => {
+              const nextSt = ch.status === 'hidden' ? 'published' : 'hidden';
+              const nextLabel = ch.status === 'hidden' ? 'Publish' : 'Hide';
+              return `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>Ch. ${ch.chapterNumber}: ${esc(ch.title)}</strong>
+                  <span class="status-badge is-${esc(ch.status)}">${esc(ch.status)}</span>
+                </div>
+                <div class="cms-row-meta">${esc(ch.novelId)} · /${esc(ch.slug)}</div>
+                <div class="cms-row-actions">
+                  <button type="button" class="btn btn-sm" data-ch-edit="${esc(ch.id)}">Edit</button>
+                  <button type="button" class="btn btn-sm" data-ch-status="${esc(nextSt)}" data-ch-id="${esc(ch.id)}">${nextLabel}</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-ch-del="${esc(ch.id)}">Delete</button>
+                </div>
+              </div>`;
+            })
+            .join('');
+        }
+
+        function clearChapterForm() {
+          document.getElementById('ch-form').reset();
+          document.getElementById('ch-id').value = '';
+          document.getElementById('ch-form-title').textContent = 'Write Chapter';
+          document.getElementById('ch-msg').textContent = '';
+          if (cachedNovels[0]) document.getElementById('ch-novel-id').value = cachedNovels[0].id;
+        }
+
+        document.getElementById('ch-filter-novel')?.addEventListener('change', loadChapters);
+        document.getElementById('ch-new-btn')?.addEventListener('click', clearChapterForm);
+        document.getElementById('ch-clear-btn')?.addEventListener('click', clearChapterForm);
+
+        document.getElementById('ch-preview-toggle')?.addEventListener('click', (e) => {
+          const ta = document.getElementById('ch-body');
+          const pv = document.getElementById('ch-preview-box');
+          const showPv = pv.hidden;
+          pv.hidden = !showPv;
+          ta.hidden = showPv;
+          if (showPv) pv.innerHTML = renderMd(ta.value);
+          e.target.textContent = showPv ? 'Edit Markdown' : 'Preview Markdown';
+        });
+
+        document.getElementById('ch-list')?.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-ch-edit]');
+          if (editBtn) {
+            const ch = cachedChapters.find((x) => x.id === editBtn.getAttribute('data-ch-edit'));
+            if (!ch) return;
+            document.getElementById('ch-id').value = ch.id;
+            document.getElementById('ch-novel-id').value = ch.novelId;
+            document.getElementById('ch-num').value = String(ch.chapterNumber || 1);
+            document.getElementById('ch-title').value = ch.title || '';
+            document.getElementById('ch-slug').value = ch.slug || '';
+            document.getElementById('ch-status').value = ch.status || 'published';
+            document.getElementById('ch-ext-url').value = ch.externalUrl || '';
+            document.getElementById('ch-summary').value = ch.summary || '';
+            document.getElementById('ch-note').value = ch.authorNote || '';
+            document.getElementById('ch-tags').value = (ch.tags || []).join(', ');
+            document.getElementById('ch-body').value = ch.bodyMd || '';
+            document.getElementById('ch-form-title').textContent = `Editing: Ch. ${ch.chapterNumber}`;
+            return;
+          }
+          const stBtn = e.target.closest('[data-ch-status]');
+          if (stBtn) {
+            await api(`/api/admin/chapters/${encodeURIComponent(stBtn.getAttribute('data-ch-id'))}/status`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: stBtn.getAttribute('data-ch-status') }),
+            });
+            await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
+            return;
+          }
+          const delBtn = e.target.closest('[data-ch-del]');
+          if (delBtn && confirm('Delete this chapter permanently?')) {
+            await api(`/api/admin/chapters/${encodeURIComponent(delBtn.getAttribute('data-ch-del'))}`, {
+              method: 'DELETE',
+            });
+            await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
+          }
+        });
+
+        document.getElementById('ch-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('ch-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const r = await api('/api/admin/chapters', {
+            method: 'POST',
+            body: JSON.stringify({
+              id: document.getElementById('ch-id').value || undefined,
+              novelId: document.getElementById('ch-novel-id').value,
+              chapterNumber: Number(document.getElementById('ch-num').value || 1),
+              title: document.getElementById('ch-title').value,
+              slug: document.getElementById('ch-slug').value || undefined,
+              status: document.getElementById('ch-status').value,
+              externalUrl: document.getElementById('ch-ext-url').value,
+              summary: document.getElementById('ch-summary').value,
+              authorNote: document.getElementById('ch-note').value,
+              tags: document.getElementById('ch-tags').value,
+              bodyMd: document.getElementById('ch-body').value,
+            }),
+          });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save chapter.';
+            return;
+          }
+          msg.textContent = `Saved (${r.data.slug}).`;
+          clearChapterForm();
+          await Promise.all([loadChapters(), loadNovels(), loadOverview()]);
+        });
+
+        // TAB 5: TAXONOMIES (CATEGORIES & TAGS)
+        async function loadTaxonomies() {
+          const r = await api('/api/admin/taxonomies', { method: 'GET' });
+          if (!r.ok) return;
+          cachedTaxonomies = r.data.taxonomies || [];
+          renderTaxonomies();
+          syncCategoryDropdowns();
+        }
+
+        function syncCategoryDropdowns() {
+          const cats = cachedTaxonomies.filter((t) => t.kind === 'category');
+          const wCat = document.getElementById('w-category');
+          const tCat = document.getElementById('t-category');
+          if (wCat) {
+            const wList = cats.filter((c) => c.scope === 'library' || c.scope === 'all');
+            wCat.innerHTML = wList.map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join('');
+          }
+          if (tCat) {
+            const tList = cats.filter((c) => c.scope === 'tales' || c.scope === 'all');
+            tCat.innerHTML =
+              tList.map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join('') ||
+              '<option value="chronicle">Chronicle</option>';
+          }
+        }
+
+        function renderTaxonomies() {
+          const list = document.getElementById('tax-list');
+          if (!list) return;
+          const kFilter = document.getElementById('tax-filter')?.value || 'all';
+          const items = cachedTaxonomies.filter((t) => kFilter === 'all' || t.kind === kFilter);
+          if (!items.length) {
+            list.innerHTML = '<p class="muted">No taxonomies found.</p>';
+            return;
+          }
+          list.innerHTML = items
+            .map(
+              (t) => `<div class="cms-row">
+                <div class="cms-row-top">
+                  <strong>${esc(t.name)}</strong>
+                  <span class="status-badge">${esc(t.kind)} · ${esc(t.scope)}</span>
+                </div>
+                <div class="cms-row-meta"><code>${esc(t.slug)}</code>${t.description ? ` · ${esc(t.description)}` : ''}</div>
+                <div class="cms-row-actions">
+                  <button type="button" class="btn btn-sm btn-danger" data-tax-del="${esc(t.id)}">Delete</button>
+                </div>
+              </div>`
+            )
+            .join('');
+        }
+
+        document.getElementById('tax-filter')?.addEventListener('change', renderTaxonomies);
+        document.getElementById('tax-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('tax-msg');
+          msg.classList.remove('is-error');
+          msg.textContent = 'Saving…';
+          const r = await api('/api/admin/taxonomies', {
+            method: 'POST',
+            body: JSON.stringify({
+              kind: document.getElementById('tax-kind').value,
+              scope: document.getElementById('tax-scope').value,
+              name: document.getElementById('tax-name').value,
+              slug: document.getElementById('tax-slug').value || undefined,
+              description: document.getElementById('tax-desc').value,
+            }),
+          });
+          if (!r.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = r.data.error || 'Could not save taxonomy.';
+            return;
+          }
+          msg.textContent = 'Taxonomy added.';
+          e.target.reset();
+          await Promise.all([loadTaxonomies(), loadOverview()]);
+        });
+
+        document.getElementById('tax-list')?.addEventListener('click', async (e) => {
+          const del = e.target.closest('[data-tax-del]');
+          if (!del) return;
+          await api(`/api/admin/taxonomies/${encodeURIComponent(del.getAttribute('data-tax-del'))}`, {
+            method: 'DELETE',
+          });
+          await Promise.all([loadTaxonomies(), loadOverview()]);
+        });
+
+        // TAB 6: MEDIA
+        async function loadMedia() {
+          const r = await api('/api/media', { method: 'GET' });
+          const grid = document.getElementById('med-grid');
+          if (!r.ok || !grid) return;
+          const assets = r.data.assets || [];
+          if (!assets.length) {
+            grid.innerHTML = '<p class="muted">No uploaded assets yet.</p>';
+            return;
+          }
+          grid.innerHTML = assets
+            .map(
+              (a) => `<div class="media-card">
+                ${
+                  (a.contentType || '').startsWith('image/')
+                    ? `<img src="${esc(a.url)}" alt="${esc(a.altText || a.entityId)}" loading="lazy" />`
+                    : `<div style="aspect-ratio:16/10;display:grid;place-items:center;background:#0b1a23;color:var(--accent-warm);">Asset</div>`
+                }
+                <div class="media-meta">
+                  <strong style="word-break:break-all;">${esc(a.entityId)}</strong>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-sm" data-copy="${esc(a.url)}">Copy URL</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del-med="${esc(a.id)}">Delete</button>
+                  </div>
+                </div>
+              </div>`
+            )
+            .join('');
+        }
+
+        document.getElementById('med-refresh-btn')?.addEventListener('click', loadMedia);
+        document.getElementById('med-grid')?.addEventListener('click', async (e) => {
+          const cp = e.target.closest('[data-copy]');
+          if (cp) {
+            await navigator.clipboard.writeText(cp.getAttribute('data-copy'));
+            cp.textContent = 'Copied!';
+            setTimeout(() => (cp.textContent = 'Copy URL'), 1200);
+            return;
+          }
+          const del = e.target.closest('[data-del-med]');
+          if (del) {
+            await api(`/api/media/${encodeURIComponent(del.getAttribute('data-del-med'))}`, { method: 'DELETE' });
+            await Promise.all([loadMedia(), loadOverview()]);
+          }
+        });
+
+        document.getElementById('med-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const file = document.getElementById('med-file').files[0];
+          const msg = document.getElementById('med-msg');
+          if (!file) return;
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('entityType', document.getElementById('med-type').value);
+          fd.append('entityId', document.getElementById('med-entity').value || 'media:upload');
+          fd.append('altText', document.getElementById('med-alt').value);
+          msg.classList.remove('is-error');
+          msg.textContent = 'Uploading…';
+          const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            msg.classList.add('is-error');
+            msg.textContent = data.error || 'Upload failed.';
+            return;
+          }
+          msg.textContent = `Uploaded: ${data.asset.url}`;
+          e.target.reset();
           await Promise.all([loadMedia(), loadOverview()]);
-        }
-      });
+        });
 
-      document.getElementById('bo-media-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const file = document.getElementById('med-file').files[0];
-        const msg = document.getElementById('bo-media-msg');
-        if (!file) return;
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('entityType', document.getElementById('med-type').value);
-        fd.append('entityId', document.getElementById('med-entity').value);
-        fd.append('altText', document.getElementById('med-alt').value);
-        msg.classList.remove('is-error');
-        msg.textContent = 'Uploading to babaylan-media…';
-        const res = await fetch('/api/media/upload', { method: 'POST', credentials: 'same-origin', body: fd });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          msg.classList.add('is-error');
-          msg.textContent = data.error || 'Upload failed.';
-          return;
+        // TAB 7: USERS & INVITES
+        function syncRegButtons(mode) {
+          document.querySelectorAll('[data-reg-mode]').forEach((b) => {
+            b.classList.toggle('btn-primary', b.getAttribute('data-reg-mode') === mode);
+          });
         }
-        msg.textContent = `Uploaded: ${data.asset.url}`;
-        e.target.reset();
-        await Promise.all([loadMedia(), loadOverview()]);
-      });
 
-      // =====================================================================
-      // TAB 5: USERS, INVITES & REGISTRATION CONTROL (ADMIN ONLY)
-      // =====================================================================
-      document.querySelectorAll('[data-reg-mode]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const mode = btn.getAttribute('data-reg-mode');
-          const msg = document.getElementById('bo-settings-msg');
-          const r = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ registrationMode: mode }) });
-          if (r.ok) {
-            syncRegButtons(mode);
-            if (msg) msg.textContent = `Registration policy updated to: ${mode.replace('_', ' ')}`;
+        document.querySelectorAll('[data-reg-mode]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const mode = btn.getAttribute('data-reg-mode');
+            const r = await api('/api/admin/settings', {
+              method: 'PUT',
+              body: JSON.stringify({ registrationMode: mode }),
+            });
+            const msg = document.getElementById('acc-reg-msg');
+            if (r.ok) {
+              syncRegButtons(mode);
+              if (msg) msg.textContent = `Registration policy set to: ${mode.replace('_', ' ')}`;
+            }
+          });
+        });
+
+        async function loadInvites() {
+          const r = await api('/api/admin/invites', { method: 'GET' });
+          const wrap = document.getElementById('inv-list');
+          if (!r.ok || !wrap) return;
+          const items = r.data.invites || [];
+          if (!items.length) {
+            wrap.innerHTML = '<p class="muted">No invites generated.</p>';
+            return;
+          }
+          wrap.innerHTML = items
+            .map((inv) => {
+              const state = inv.revoked_at ? 'Revoked' : inv.used_at ? 'Used' : 'Active';
+              const link = `${window.location.origin}/admin?invite=${encodeURIComponent(inv.code)}`;
+              return `<div class="cms-row">
+                <div class="cms-row-top">
+                  <span><code>${esc(inv.code)}</code> · ${esc(inv.role)} ${inv.email ? `(${esc(inv.email)})` : ''}</span>
+                  <span class="status-badge">${state}</span>
+                </div>
+                ${
+                  state === 'Active'
+                    ? `<div class="cms-row-actions">
+                        <button type="button" class="btn btn-sm" data-inv-copy="${esc(link)}">Copy Link</button>
+                        <button type="button" class="btn btn-sm btn-danger" data-inv-del="${esc(inv.id)}">Revoke</button>
+                      </div>`
+                    : ''
+                }
+              </div>`;
+            })
+            .join('');
+        }
+
+        document.getElementById('inv-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const r = await api('/api/admin/invites', {
+            method: 'POST',
+            body: JSON.stringify({
+              role: document.getElementById('inv-role').value,
+              email: document.getElementById('inv-email').value,
+              expiresDays: Number(document.getElementById('inv-days').value || 7),
+            }),
+          });
+          if (!r.ok) return;
+          const url = `${window.location.origin}${r.data.invite.url}`;
+          const box = document.getElementById('inv-created-box');
+          if (box) {
+            box.hidden = false;
+            box.innerHTML = `Invite link: <code style="word-break:break-all;">${esc(url)}</code>`;
+          }
+          document.getElementById('inv-email').value = '';
+          await loadInvites();
+        });
+
+        document.getElementById('inv-list')?.addEventListener('click', async (e) => {
+          const cp = e.target.closest('[data-inv-copy]');
+          if (cp) {
+            await navigator.clipboard.writeText(cp.getAttribute('data-inv-copy'));
+            cp.textContent = 'Copied!';
+            setTimeout(() => (cp.textContent = 'Copy Link'), 1200);
+            return;
+          }
+          const del = e.target.closest('[data-inv-del]');
+          if (del) {
+            await api(`/api/admin/invites/${encodeURIComponent(del.getAttribute('data-inv-del'))}`, { method: 'DELETE' });
+            await loadInvites();
           }
         });
-      });
 
-      async function loadInvites() {
-        const r = await api('/api/admin/invites', { method: 'GET' });
-        const wrap = document.getElementById('bo-invites-list');
-        if (!r.ok || !wrap) return;
-        const list = r.data.invites || [];
-        if (!list.length) {
-          wrap.innerHTML = '<p class="bo-muted" style="margin:0;">No invites created yet.</p>';
-          return;
+        async function loadUsers() {
+          const r = await api('/api/admin/users', { method: 'GET' });
+          const tbody = document.getElementById('users-tbody');
+          if (!r.ok || !tbody) return;
+          tbody.innerHTML = (r.data.users || [])
+            .map(
+              (u) => `<tr>
+                <td><strong>${esc(u.display_name)}</strong><br/><span class="muted">${esc(u.email)}</span></td>
+                <td>${u.comment_count} comments · ${u.reaction_count} reactions</td>
+                <td>
+                  <select data-user-role="${esc(u.id)}">
+                    <option value="reader" ${u.role === 'reader' ? 'selected' : ''}>Reader</option>
+                    <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Editor</option>
+                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  </select>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-sm ${u.is_banned ? '' : 'btn-danger'}" data-toggle-ban="${esc(u.id)}" data-banned="${u.is_banned ? '1' : '0'}">
+                    ${u.is_banned ? 'Restore' : 'Suspend'}
+                  </button>
+                </td>
+              </tr>`
+            )
+            .join('');
         }
-        wrap.innerHTML = list
-          .map((inv) => {
-            const state = inv.revoked_at ? 'Revoked' : inv.used_at ? 'Used' : 'Active';
-            const fullUrl = `${window.location.origin}/admin?invite=${encodeURIComponent(inv.code)}`;
-            return `<div class="inv-item">
-              <div>
-                <strong><code>${esc(inv.code)}</code></strong> · <span>${esc(inv.role)}</span>
-                ${inv.email ? `<span class="bo-muted"> (${esc(inv.email)})</span>` : ''}
-                <span class="bo-muted"> · ${state}</span>
-              </div>
-              <div style="display:flex;gap:0.35rem;">
-                ${state === 'Active' ? `<button type="button" class="bo-mini-btn" data-copy-inv="${esc(fullUrl)}">Copy Link</button>` : ''}
-                ${state === 'Active' ? `<button type="button" class="bo-mini-btn is-danger" data-revoke-inv="${esc(inv.id)}">Revoke</button>` : ''}
-              </div>
-            </div>`;
-          })
-          .join('');
-      }
 
-      document.getElementById('bo-create-invite-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const r = await api('/api/admin/invites', {
-          method: 'POST',
-          body: JSON.stringify({
-            role: document.getElementById('inv-role').value,
-            email: document.getElementById('inv-email').value,
-            expiresDays: Number(document.getElementById('inv-days').value || 7),
-          }),
+        document.getElementById('users-refresh-btn')?.addEventListener('click', loadUsers);
+        document.getElementById('users-tbody')?.addEventListener('change', async (e) => {
+          const sel = e.target.closest('[data-user-role]');
+          if (!sel) return;
+          const r = await api(`/api/admin/users/${encodeURIComponent(sel.getAttribute('data-user-role'))}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ role: sel.value }),
+          });
+          if (!r.ok) {
+            alert(r.data.error || 'Could not update role.');
+            await loadUsers();
+          }
         });
-        if (!r.ok) return;
-        const fullUrl = `${window.location.origin}${r.data.invite.url}`;
-        const box = document.getElementById('bo-invite-created');
-        if (box) {
-          box.hidden = false;
-          box.innerHTML = `<strong>Invite Created!</strong> Share this link: <br/><code style="word-break:break-all;">${esc(fullUrl)}</code>`;
-        }
-        try { await navigator.clipboard.writeText(fullUrl); } catch {}
-        document.getElementById('inv-email').value = '';
-        await loadInvites();
-      });
-
-      document.getElementById('bo-invites-list')?.addEventListener('click', async (e) => {
-        const cp = e.target.closest('[data-copy-inv]');
-        if (cp) {
-          await navigator.clipboard.writeText(cp.getAttribute('data-copy-inv'));
-          cp.textContent = 'Copied!';
-          setTimeout(() => (cp.textContent = 'Copy Link'), 1400);
-          return;
-        }
-        const rv = e.target.closest('[data-revoke-inv]');
-        if (rv) {
-          await api(`/api/admin/invites/${encodeURIComponent(rv.getAttribute('data-revoke-inv'))}`, { method: 'DELETE' });
-          await loadInvites();
-        }
-      });
-
-      async function loadUsers() {
-        const r = await api('/api/admin/users', { method: 'GET' });
-        const tbody = document.getElementById('bo-users-tbody');
-        if (!r.ok || !tbody) return;
-        tbody.innerHTML = (r.data.users || [])
-          .map(
-            (u) => `<tr>
-              <td><strong>${esc(u.display_name)}</strong><br/><span class="bo-muted">${esc(u.email)}</span></td>
-              <td>${esc(u.path_slug)}</td>
-              <td>${u.comment_count} comments · ${u.reaction_count} reactions</td>
-              <td>
-                <select class="bo-role-select" data-user-role="${esc(u.id)}" style="padding:0.35rem 0.5rem;border-radius:6px;background:var(--bg-surface);color:var(--ink);border:1px solid var(--hairline-strong);">
-                  <option value="reader" ${u.role === 'reader' ? 'selected' : ''}>Reader</option>
-                  <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Editor</option>
-                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                </select>
-              </td>
-              <td>
-                <button type="button" class="bo-mini-btn ${u.is_banned ? '' : 'is-danger'}" data-toggle-ban="${esc(u.id)}" data-banned="${u.is_banned ? '1' : '0'}">
-                  ${u.is_banned ? 'Restore' : 'Suspend'}
-                </button>
-              </td>
-            </tr>`
-          )
-          .join('');
-      }
-
-      document.getElementById('bo-users-refresh')?.addEventListener('click', loadUsers);
-      document.getElementById('bo-users-tbody')?.addEventListener('change', async (e) => {
-        const sel = e.target.closest('[data-user-role]');
-        if (!sel) return;
-        const r = await api(`/api/admin/users/${encodeURIComponent(sel.getAttribute('data-user-role'))}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ role: sel.value }),
-        });
-        if (!r.ok) {
-          alert(r.data.error || 'Could not update role.');
+        document.getElementById('users-tbody')?.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-toggle-ban]');
+          if (!btn) return;
+          const r = await api(`/api/admin/users/${encodeURIComponent(btn.getAttribute('data-toggle-ban'))}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ isBanned: btn.getAttribute('data-banned') !== '1' }),
+          });
+          if (!r.ok) alert(r.data.error || 'Could not update status.');
           await loadUsers();
-        }
-      });
-
-      document.getElementById('bo-users-tbody')?.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-toggle-ban]');
-        if (!btn) return;
-        const nextBanned = btn.getAttribute('data-banned') !== '1';
-        const r = await api(`/api/admin/users/${encodeURIComponent(btn.getAttribute('data-toggle-ban'))}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ isBanned: nextBanned }),
         });
-        if (!r.ok) alert(r.data.error || 'Could not update status.');
-        await loadUsers();
-      });
 
-      window.addEventListener('babaylan-social-change', () => {
-        const latest = window.babaylanSocial && window.babaylanSocial.getUser();
-        const prevId = currentUser ? currentUser.id : null;
-        const nextId = latest ? latest.id : null;
-        if (prevId !== nextId) boot();
-      });
-
-      boot();
-    }
-
-    if (!window.__backofficeBound) {
-      window.__backofficeBound = true;
-      document.addEventListener('astro:page-load', initBackoffice);
-    }
-    initBackoffice();
-  })();
-</script>
+        boot();
+      })();
+    </script>
+  </body>
+</html>

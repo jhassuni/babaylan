@@ -4,10 +4,12 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Mortal Sight (Default — Bark-Cloth Parchment & Lagoon Turquoise) */
   --bg: #f6f0e4;
   --bg-elevated: #ede3d1;
   --bg-card: #fbf7ee;
+  --bg-surface: #fffdf8;
   --bg-ink-wash: rgba(27, 36, 38, 0.04);
   --ink: #1b2426;
   --ink-muted: #4e5c5e;
@@ -40,10 +42,12 @@
 }
 
 :root[data-sight='babaylan'] {
+  color-scheme: dark;
   /* Babaylan Sight (Veil Lifted — Abyssal Ocean Indigo, Sea-Teal & Balete Amber) */
   --bg: #08131b;
   --bg-elevated: #0e1e29;
   --bg-card: #112432;
+  --bg-surface: #0b1a24;
   --bg-ink-wash: rgba(240, 235, 224, 0.05);
   --ink: #f0ebe0;
   --ink-muted: #b7c6cc;
@@ -115,6 +119,42 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+/* Global Form & Dark-Mode Dropdown Styling */
+input,
+select,
+textarea {
+  background-color: var(--bg-surface);
+  color: var(--ink);
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 2.2rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234e5c5e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.72rem center;
+  background-size: 14px 14px;
+  cursor: pointer;
+}
+
+:root[data-sight='babaylan'] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b7c6cc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+select option,
+select optgroup {
+  background-color: var(--bg-card);
+  color: var(--ink);
+}
+
+:root[data-sight='babaylan'] select option,
+:root[data-sight='babaylan'] select optgroup {
+  background-color: #0f2230;
+  color: #f0ebe0;
 }
 
 /* Typography Hierarchy */

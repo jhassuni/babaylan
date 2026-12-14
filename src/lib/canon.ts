@@ -62,14 +62,22 @@ export function getDungeonsInRegion(regionId: string) {
   return dungeons.filter((d) => d.regionId === regionId);
 }
 
-export function getChaptersForPlace(placeId: string) {
-  const vol1 = novels.volumes[0];
-  return (vol1.chapters ?? []).filter((ch) => ch.placeId === placeId);
+export interface NovelChapterRef {
+  number?: number;
+  title: string;
+  regionId?: string;
+  placeId?: string;
+  summary?: string;
 }
 
-export function getChaptersForRegion(regionId: string) {
-  const vol1 = novels.volumes[0];
-  return (vol1.chapters ?? []).filter((ch) => ch.regionId === regionId);
+export function getChaptersForPlace(placeId: string): NovelChapterRef[] {
+  const vol1 = novels.volumes[0] as { chapters?: NovelChapterRef[] } | undefined;
+  return (vol1?.chapters ?? []).filter((ch) => ch.placeId === placeId);
+}
+
+export function getChaptersForRegion(regionId: string): NovelChapterRef[] {
+  const vol1 = novels.volumes[0] as { chapters?: NovelChapterRef[] } | undefined;
+  return (vol1?.chapters ?? []).filter((ch) => ch.regionId === regionId);
 }
 
 export function validateTaleRefs(tale: {

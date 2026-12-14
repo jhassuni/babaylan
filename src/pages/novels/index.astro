@@ -2,260 +2,464 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialBar from '../../components/social/SocialBar.astro';
 import CommentSection from '../../components/social/CommentSection.astro';
-import { novels, getRegion } from '../../lib/canon';
+import { novels } from '../../lib/canon';
 
 const vol1 = novels.volumes[0];
-const upcoming = novels.volumes.slice(1);
 ---
 
 <BaseLayout
-  title="The Six Volumes — Novels"
-  description="Babaylan: Blood & Spirit — Six volumes across six ancient paths, serializing on Royal Road and Amazon Kindle, mapped chapter-by-chapter across the Atlas of Nusantara."
+  title="Novels — Babaylan: Blood & Spirit"
+  description="Read serialized novels from the world of Nusantara, follow releases on Royal Road and Amazon Kindle, and catch delayed archive chapters here."
   activeNav="novels"
 >
-  <section class="section-tight">
+  <header class="page-head">
     <div class="container">
-      <span class="eyebrow">The Novel Series · Royal Road &amp; Amazon Kindle</span>
-      <h1>Six Books. Six Paths. One Archipelago.</h1>
-      <p class="lead" style="max-width:66ch;margin-top:0.85rem;">
-        Every volume follows a different path across the five regions of Nusantara. Full chapters serialize on <strong>Royal Road</strong> (followed by complete <strong>Amazon Kindle</strong> editions), while <strong>babaylantales.com</strong> serves as the living Atlas, glossary, and side-chronicle sanctuary.
+      <span class="eyebrow">Published Novels · Serialized &amp; Archive Editions</span>
+      <h1 id="novels-page-title">The Novels</h1>
+      <p class="lead" id="novels-page-subtitle" style="max-width:64ch;margin-top:0.85rem;">
+        Full-length novels serialize first on Royal Road and complete editions arrive on Amazon Kindle, with delayed chapters and companion notes curated here.
       </p>
     </div>
-  </section>
+  </header>
 
-  <!-- VOL 1 FEATURE & VOYAGE COMPANION INDEX -->
-  <section class="section-tight" id="vol-1">
+  <section class="section" style="padding-top:2rem;">
     <div class="container">
-      <div class="vol1-hero card">
-        <div class="vol1-cover">
-          <img
-            src={vol1.cover}
-            alt="Babaylan: Blood & Spirit Vol. 1 — The Map That Should Not Exist"
-          />
-        </div>
-        <div class="vol1-meta">
-          <div class="meta-row" style="margin-bottom:0.75rem;">
-            <span class="tag tag-warm">Volume 1 · {vol1.className}</span>
-            <span class="tag tag-accent">{vol1.status}</span>
-          </div>
-          <h2>{vol1.title}</h2>
-          <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
-          <p style="color:var(--ink-muted);font-size:0.96rem;">
-            Set in the <strong>Age of the First Voyages</strong>, Captain Awang’s crossings leave behind the salt-stained charts, harbour ledgers, and cracked sea-flute remembered across Nusantara decades later.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.5rem;">
-            <a
-              href={novels.platforms.primary.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              Follow on Royal Road ↗
-            </a>
-            <a href="/#newsletter" class="btn btn-warm">Get Launch &amp; Kindle Alert</a>
-          </div>
-          <SocialBar
-            entityId="novel:vol-1"
-            entityType="novel"
-            title={`Vol. 1: ${vol1.title}`}
-            shareUrl="/novels#vol-1"
-            inlineComments
-          />
-        </div>
-      </div>
-
-      <!-- CHAPTER COMPANION INDEX -->
-      <div style="margin-top:3rem;">
-        <span class="eyebrow">Voyage Companion · Spoiler-Safe Reading Guide</span>
-        <h2 style="margin-bottom:0.65rem;">Volume 1: Chapters Across Nusantara</h2>
-        <p style="color:var(--ink-muted);max-width:64ch;margin-bottom:1.75rem;">
-          Reading along on Royal Road? Follow each chapter’s harbour below to explore its shore on the Atlas or read its companion chronicle.
-        </p>
-
-        <div class="chapter-table-wrap card">
-          <table class="chapter-table">
-            <thead>
-              <tr>
-                <th>Ch.</th>
-                <th>Chapter</th>
-                <th>Legend &amp; Thread</th>
-                <th>Region</th>
-                <th>Companion</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(vol1.chapters ?? []).map((ch) => {
-                const region = getRegion(ch.regionId);
-                return (
-                  <tr>
-                    <td class="ch-num">Ch. {ch.ch}</td>
-                    <td>
-                      <strong>{ch.title}</strong>
-                      <span class="ch-note">{ch.note}</span>
-                    </td>
-                    <td><span class="tag">{ch.quest}</span></td>
-                    <td>
-                      {region && (
-                        <a href={`/atlas/${region.slug}`} class="table-link">{region.name}</a>
-                      )}
-                    </td>
-                    <td>
-                      {ch.taleSlug ? (
-                        <a href={`/tales/${ch.taleSlug}`} class="table-link">Read Tale →</a>
-                      ) : (
-                        <a href={`/atlas/${region?.slug ?? ''}`} class="table-link-muted">View Atlas →</a>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VOLUMES 2–6 ROADMAP -->
-  <section class="section">
-    <div class="container">
-      <span class="eyebrow">The Complete Six-Book Cycle</span>
-      <h2 style="margin-bottom:2rem;">Volumes II – VI</h2>
-
-      <div class="upcoming-grid">
-        {upcoming.map((vol) => (
-          <article class="card vol-card">
-            <div class="meta-row" style="margin-bottom:0.65rem;">
-              <span class="tag tag-warm">Volume {vol.number}</span>
-              <span>{vol.className}</span>
-            </div>
-            <h3>{vol.title}</h3>
-            <p style="color:var(--ink-muted);font-size:0.94rem;margin-top:0.6rem;margin-bottom:0;flex:1;">
-              {vol.logline}
-            </p>
-            <SocialBar
-              entityId={`novel:vol-${vol.number}`}
-              entityType="novel"
-              title={`Vol. ${vol.number}: ${vol.title}`}
-              shareUrl="/novels"
-              compact
+      <div id="novels-list" class="novels-stack">
+        <!-- Fallback initial render for Book 1; reconciled live from /api/novels -->
+        <article class="card novel-hero" id="vol-1">
+          <div class="novel-cover-wrap">
+            <img
+              src={vol1.cover}
+              alt={`Cover illustration for ${vol1.title}`}
+              loading="eager"
             />
-          </article>
-        ))}
+          </div>
+
+          <div class="novel-details">
+            <div class="meta-row">
+              <span class="tag tag-warm">Book {vol1.volume}</span>
+              <span class="tag tag-accent">{vol1.status}</span>
+            </div>
+
+            <h2>{vol1.title}</h2>
+            <p class="novel-series-sub">{novels.seriesTitle}</p>
+            <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
+
+            <p class="novel-release-note">
+              Main chapters serialize first on <strong>{novels.platforms.royalRoad.label}</strong>, followed by full editions on <strong>{novels.platforms.kindle.label}</strong>. Earlier chapters are archived here after external release.
+            </p>
+
+            <div class="novel-platforms">
+              <a
+                href={novels.platforms.royalRoad.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                Read on {novels.platforms.royalRoad.label} ↗
+              </a>
+              <a
+                href={novels.platforms.kindle.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                {novels.platforms.kindle.label} ↗
+              </a>
+            </div>
+
+            <div class="chapters-box">
+              <div class="chapters-head">
+                <h3>Archived Chapters</h3>
+                <span class="chapters-badge">Delayed Web Archive</span>
+              </div>
+              <p class="chapters-empty">
+                Archived chapters will appear here following external serialization.
+              </p>
+            </div>
+
+            <SocialBar
+              entityId="novel:vol-1"
+              entityType="novel"
+              title={`Book 1: ${vol1.title}`}
+              shareUrl="/novels#vol-1"
+              inlineComments
+            />
+          </div>
+        </article>
       </div>
 
-      <CommentSection
-        entityId="novel:vol-1"
-        entityType="novel"
-        title={`Vol. 1: ${vol1.title}`}
-      />
+      <div class="card novels-empty" id="novels-empty" hidden>
+        <h3>No Novels Published Yet</h3>
+        <p style="color:var(--ink-muted);margin-top:0.4rem;">
+          New books and delayed web chapters will appear here as soon as they are released.
+        </p>
+      </div>
+
+      <div style="margin-top:2.5rem;" id="novels-comments-wrap">
+        <CommentSection
+          entityId="novel:vol-1"
+          entityType="novel"
+          title={`Book 1: ${vol1.title}`}
+        />
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .vol1-hero {
+  .page-head {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+</style>
+
+<style is:global>
+  .novels-stack {
     display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: clamp(1.75rem, 4vw, 3rem);
-    padding: clamp(1.65rem, 4vw, 2.75rem);
-    align-items: center;
+    gap: 2rem;
   }
 
-  .vol1-cover {
-    border-radius: var(--radius-sm);
+  .novel-hero {
+    display: grid;
+    grid-template-columns: minmax(220px, 310px) 1fr;
+    gap: clamp(1.5rem, 3.5vw, 2.75rem);
+    padding: clamp(1.4rem, 3.2vw, 2.35rem);
+    align-items: start;
+  }
+
+  .novel-cover-wrap {
+    border-radius: var(--radius-md);
     overflow: hidden;
-    box-shadow: var(--shadow-lg);
-    aspect-ratio: 2 / 3;
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-deep);
+    background: var(--bg-soft);
   }
 
-  .vol1-cover img {
+  .novel-cover-wrap img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 2 / 3;
     object-fit: cover;
   }
 
-  .chapter-table-wrap {
-    overflow-x: auto;
+  .novel-details h2 {
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    margin: 0.75rem 0 0;
   }
 
-  .chapter-table {
-    width: 100%;
-    border-collapse: collapse;
+  .novel-series-sub {
+    margin: 0.3rem 0 0;
     font-family: var(--font-ui);
-    font-size: 0.86rem;
-    text-align: left;
-  }
-
-  .chapter-table th {
-    padding: 0.95rem 1.15rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-subtle);
-    background: var(--bg-elevated);
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .chapter-table td {
-    padding: 0.95rem 1.15rem;
-    border-bottom: 1px solid var(--hairline);
-    vertical-align: top;
-  }
-
-  .chapter-table tr:last-child td {
-    border-bottom: none;
-  }
-
-  .ch-num {
-    font-weight: 700;
-    color: var(--accent-warm);
-    white-space: nowrap;
-  }
-
-  .ch-note {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--ink-muted);
-    margin-top: 0.2rem;
-  }
-
-  .table-link {
-    color: var(--accent);
+    font-size: 0.85rem;
     font-weight: 600;
-    white-space: nowrap;
+    color: var(--accent-warm);
   }
 
-  .table-link:hover {
-    text-decoration: underline;
+  .novel-release-note {
+    margin-top: 1rem;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
   }
 
-  .table-link-muted {
+  .novel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+
+  .novel-tag {
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-soft);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 0.16rem 0.6rem;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+  }
+
+  .novel-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+  }
+
+  .chapters-box {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .chapters-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .chapters-head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .chapters-badge {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--ink-subtle);
-    white-space: nowrap;
   }
 
-  .upcoming-grid {
+  .chapters-empty {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-subtle);
+    font-style: italic;
+  }
+
+  .chapter-list {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.35rem;
+    gap: 0.55rem;
   }
 
-  .vol-card {
-    padding: 1.55rem;
+  .chapter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: var(--bg-soft);
+    transition: border-color 0.2s var(--ease);
+  }
+
+  .chapter-row:hover {
+    border-color: var(--accent);
+  }
+
+  .chapter-main {
     display: flex;
     flex-direction: column;
+    gap: 0.15rem;
   }
 
-  @media (max-width: 900px) {
-    .vol1-hero,
-    .upcoming-grid {
+  .chapter-title {
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .chapter-title:hover {
+    color: var(--accent);
+  }
+
+  .chapter-summary {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .chapter-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .chapter-read-link {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .chapter-ext-link {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    color: var(--ink-subtle);
+    text-decoration: none;
+    border: 1px solid var(--hairline-strong);
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  .novels-empty {
+    padding: 2.5rem;
+    text-align: center;
+    max-width: 520px;
+    margin: 2rem auto;
+  }
+
+  @media (max-width: 820px) {
+    .novel-hero {
       grid-template-columns: 1fr;
     }
-
-    .vol1-cover {
-      max-width: 240px;
+    .novel-cover-wrap {
+      max-width: 260px;
     }
   }
 </style>
+
+<script is:inline>
+  (function () {
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function socialBarHtml(id, title, shareUrl) {
+      const eTitle = esc(title);
+      return `
+        <div class="social-bar" data-social-bar data-entity-id="${esc(id)}" data-entity-type="novel" data-entity-title="${eTitle}" data-share-url="${esc(shareUrl)}" data-inline-comments="1">
+          <div class="social-reactions">
+            <button type="button" class="social-btn social-btn-heart" data-react="heart" aria-pressed="false" aria-label="Heart ${eTitle}" title="Heart">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span class="social-count" data-count="heart">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-like" data-react="like" aria-pressed="false" aria-label="Like ${eTitle}" title="Like">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+              <span class="social-count" data-count="like">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-dislike" data-react="dislike" aria-pressed="false" aria-label="Dislike ${eTitle}" title="Dislike">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+              <span class="social-count" data-count="dislike">0</span>
+            </button>
+          </div>
+          <div class="social-actions">
+            <button type="button" class="social-btn social-btn-comment" data-open-comments aria-label="Comments for ${eTitle}" title="Comments">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              <span class="social-count" data-count="comments">0</span>
+            </button>
+            <button type="button" class="social-btn social-btn-share" data-share-btn aria-label="Share ${eTitle}" title="Share link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              <span class="social-share-label">Share</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNovelCard(n) {
+      const bookTag = n.volumeNumber ? `Book ${n.volumeNumber}` : 'Novel';
+      const tags = Array.isArray(n.tags) ? n.tags : [];
+      const chapters = Array.isArray(n.chapters) ? n.chapters : [];
+      const shareUrl = `/novels#${encodeURIComponent(n.slug || 'vol-1')}`;
+
+      const chaptersHtml = chapters.length
+        ? `<div class="chapter-list">${chapters
+            .map((ch) => {
+              const chUrl = `/novels/read?novel=${encodeURIComponent(n.slug)}&chapter=${encodeURIComponent(ch.slug)}`;
+              const numLabel = ch.chapterNumber ? `Ch. ${ch.chapterNumber} · ` : '';
+              return `
+                <div class="chapter-row">
+                  <div class="chapter-main">
+                    <a href="${esc(chUrl)}" class="chapter-title">${esc(numLabel + ch.title)}</a>
+                    ${ch.summary ? `<p class="chapter-summary">${esc(ch.summary)}</p>` : ''}
+                  </div>
+                  <div class="chapter-actions">
+                    ${ch.externalUrl ? `<a href="${esc(ch.externalUrl)}" target="_blank" rel="noopener noreferrer" class="chapter-ext-link">Original ↗</a>` : ''}
+                    <a href="${esc(chUrl)}" class="chapter-read-link">Read Chapter →</a>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}</div>`
+        : `<p class="chapters-empty">Archived chapters will appear here following external serialization.</p>`;
+
+      return `
+        <article class="card novel-hero" id="${esc(n.slug || 'vol-1')}">
+          <div class="novel-cover-wrap">
+            <img src="${esc(n.coverUrl || '/images/vol1-cover.jpg')}" alt="Cover illustration for ${esc(n.title)}" loading="lazy" />
+          </div>
+          <div class="novel-details">
+            <div class="meta-row">
+              <span class="tag tag-warm">${esc(bookTag)}</span>
+              ${n.statusBadge ? `<span class="tag tag-accent">${esc(n.statusBadge)}</span>` : ''}
+            </div>
+            <h2>${esc(n.title)}</h2>
+            ${n.subtitle || n.seriesLabel ? `<p class="novel-series-sub">${esc(n.subtitle || n.seriesLabel)}</p>` : ''}
+            ${n.description ? `<p class="lead" style="margin-top:0.85rem;">${esc(n.description)}</p>` : ''}
+            ${n.releaseNote ? `<p class="novel-release-note">${esc(n.releaseNote)}</p>` : ''}
+            ${tags.length ? `<div class="novel-tags">${tags.map((t) => `<span class="novel-tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+            ${
+              n.primaryPlatformUrl || n.secondaryPlatformUrl
+                ? `<div class="novel-platforms">
+                    ${n.primaryPlatformUrl ? `<a href="${esc(n.primaryPlatformUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${esc(n.primaryPlatformName || 'Royal Road')} ↗</a>` : ''}
+                    ${n.secondaryPlatformUrl ? `<a href="${esc(n.secondaryPlatformUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">${esc(n.secondaryPlatformName || 'Amazon Kindle')} ↗</a>` : ''}
+                  </div>`
+                : ''
+            }
+            <div class="chapters-box">
+              <div class="chapters-head">
+                <h3>Archived Chapters</h3>
+                <span class="chapters-badge">${chapters.length} ${chapters.length === 1 ? 'Chapter' : 'Chapters'}</span>
+              </div>
+              ${chaptersHtml}
+            </div>
+            ${socialBarHtml(n.id, n.title, shareUrl)}
+          </div>
+        </article>
+      `;
+    }
+
+    async function hydrateNovels() {
+      const list = document.getElementById('novels-list');
+      const empty = document.getElementById('novels-empty');
+      if (!list) return;
+      try {
+        const res = await fetch('/api/novels');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (data.pageSettings) {
+          const h1 = document.getElementById('novels-page-title');
+          const sub = document.getElementById('novels-page-subtitle');
+          if (h1 && data.pageSettings.novels_title) h1.textContent = data.pageSettings.novels_title;
+          if (sub && data.pageSettings.novels_subtitle) sub.textContent = data.pageSettings.novels_subtitle;
+        }
+
+        const items = Array.isArray(data.novels) ? data.novels : [];
+        if (!items.length) {
+          list.innerHTML = '';
+          if (empty) empty.hidden = false;
+          const cw = document.getElementById('novels-comments-wrap');
+          if (cw) cw.hidden = true;
+          return;
+        }
+        if (empty) empty.hidden = true;
+        list.innerHTML = items.map(renderNovelCard).join('');
+
+        // Keep bottom comment box aligned with the primary novel
+        const cBox = document.querySelector('#novels-comments-wrap [data-inline-comment-box]');
+        if (cBox && items[0]) {
+          cBox.setAttribute('data-entity-id', items[0].id);
+          cBox.setAttribute('data-entity-title', items[0].title);
+        }
+
+        document.dispatchEvent(new Event('babaylan:hydrate-social'));
+      } catch {}
+    }
+
+    if (!window.__novelsPageBound) {
+      window.__novelsPageBound = true;
+      document.addEventListener('astro:page-load', hydrateNovels);
+    }
+    hydrateNovels();
+  })();
+</script>
