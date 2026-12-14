@@ -1,0 +1,68 @@
+[
+  {
+    "id": "spirit:kapre",
+    "name": "Kapre",
+    "pronunciation": "KAH-preh",
+    "epithet": "Landlord of Ancient Canopies",
+    "region": "Maharlika",
+    "regionSlug": "maharlika",
+    "mortalRumor": "Travellers who cross beneath a giant beringin after dusk smell sweet tobacco smoke curling from empty branches and swear the footpath shifts back toward the harbour.",
+    "spiritEtiquette": "Never a mindless beast—think of him as an ancient, territorial landlord who remembers who planted the grove. Speak softly, ask leave before stepping between his roots, and share a cup of palm wine or clean embers.",
+    "heritage": "Honors Philippine folklore of the giant tree-dwelling kapre across Luzon and the Visayas."
+  },
+  {
+    "id": "spirit:sigbin",
+    "name": "Sigbin",
+    "pronunciation": "SIG-bin",
+    "epithet": "Dusk-Walking Spirit Hound",
+    "region": "Maharlika",
+    "regionSlug": "maharlika",
+    "mortalRumor": "Fishermen glimpse a low, dark silhouette padding backward along the salt flats at twilight, its wide ears twitching toward hidden root-gates beneath the pier.",
+    "spiritEtiquette": "Fiercely loyal to households that honour their hearth and keep promises. Leave a quiet bowl of salted coconut water beside the doorway and it will scent veiled thresholds before any mortal lantern can.",
+    "heritage": "Draws on Visayan and Mindanaoan folklore of the nocturnal sigbin, reimagined with loyalty and warmth."
+  },
+  {
+    "id": "spirit:diwata",
+    "name": "Diwata",
+    "pronunciation": "dee-WAH-tah",
+    "epithet": "Sovereign of Groves, Rivers & Peaks",
+    "region": "Maharlika & Segara Raya",
+    "regionSlug": "segara-raya",
+    "mortalRumor": "When mountain mist clears out of season or a forest spring runs sweet after drought, elders lower their voices and remind children not to shout near the headwaters.",
+    "spiritEtiquette": "Beings of ancient reciprocity rather than blind wrath. Offer fresh blossoms, woven cloth, or honest witness—never boast of owning a summit, for the mountain only lends its trail.",
+    "heritage": "Rooted in shared Austronesian and Philippine traditions of mountain and nature guardians."
+  },
+  {
+    "id": "spirit:orang-bunian",
+    "name": "Orang Bunian",
+    "pronunciation": "OH-rahng boo-NEE-ahn",
+    "epithet": "The Hidden Folk of the Golden Strait",
+    "region": "Suwarna Wipa",
+    "regionSlug": "suwarna-wipa",
+    "mortalRumor": "Pilots drifting through the mangrove fog beyond Kota Emas sometimes hear market laughter and smell fragrant clove cakes where the chart shows only open mudflats.",
+    "spiritEtiquette": "Their twilight bargains are exact, polite, and witnessed. Never accept a gift without naming its price aloud, never insult a host's table, and leave before the tide turns unless you mean to stay.",
+    "heritage": "Celebrates Malay, Sumatran, and Bornean oral traditions of the unseen Orang Bunian."
+  },
+  {
+    "id": "spirit:nuno",
+    "name": "Nuno sa Punso",
+    "pronunciation": "NOO-noh sah POON-soh",
+    "epithet": "Elder Beneath the Earthen Mound",
+    "region": "Maharlika",
+    "regionSlug": "maharlika",
+    "mortalRumor": "Farmhands who kick an old anthill or step across a root-knoll without greeting wake with a sudden chill no herbal poultice can explain.",
+    "spiritEtiquette": "A single spoken courtesy—'Tabi po'—opens every hidden footpath in the lowlands. The Nuno asks for neither gold nor fear, only acknowledgment that the earth was inhabited long before your footsteps.",
+    "heritage": "Honors the enduring Philippine custom of Tabi-tabi po and reverence for ancestral earth elders."
+  },
+  {
+    "id": "spirit:bakunawa",
+    "name": "Bakunawa",
+    "pronunciation": "bah-koo-NAH-wah",
+    "epithet": "The Moon-Eating Celestial Serpent",
+    "region": "Maluku & Lake Ranaw",
+    "regionSlug": "maluku",
+    "mortalRumor": "Old navigators swear that beyond the last spice island of Maluku, the sea curls into a ring where six eaten moons still gleam beneath dark scales.",
+    "spiritEtiquette": "Answered never with slaughter, but with rhythm—gongs, kulintang, and the six Pukaw drums waking the coast so the seventh moon remains in Langit while the deeper abyss stays sealed.",
+    "heritage": "Rooted in Visayan, Bikol, and Hiligaynon eclipse myths of the celestial serpent and the Pukaw noise rite."
+  }
+]

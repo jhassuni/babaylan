@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DescentHero from '../components/descent/DescentHero.astro';
 import NusantaraAtlas from '../components/atlas/NusantaraAtlas.astro';
+import PathCompassQuiz from '../components/codex/PathCompassQuiz.astro';
 import { novels, validateTaleRefs } from '../lib/canon';
 
 const allTales = await getCollection('tales');
@@ -150,7 +151,16 @@ const atlasTales = allTales.map((t) => ({
     </div>
   </section>
 
-  <!-- SECTION 4: THE DRUM-ROAD DISPATCH -->
+  <div class="container"><div class="woven-divider"></div></div>
+
+  <!-- SECTION 4: WHICH PATH WALKS THROUGH YOU? -->
+  <section class="section" id="path-compass">
+    <div class="container">
+      <PathCompassQuiz />
+    </div>
+  </section>
+
+  <!-- SECTION 5: THE DRUM-ROAD DISPATCH -->
   <section class="section section-tight" id="newsletter">
     <div class="container">
       <div class="dispatch-box card">

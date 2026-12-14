@@ -1,5 +1,6 @@
 ---
 import { regions, places, dungeons, novels, paths } from '../../lib/canon';
+import AtmosphericMotes from '../fx/AtmosphericMotes.astro';
 
 interface TaleLink {
   slug: string;
@@ -17,6 +18,69 @@ interface Props {
 
 const { tales, fullPage = true } = Astro.props;
 const vol1Chapters = novels.volumes[0].chapters ?? [];
+
+const voyageStops = [
+  {
+    id: 'voyage-1',
+    num: 'I',
+    chapter: 'Vol. 1 · Ch. 1',
+    placeId: 'place:kampung-air',
+    name: 'Kampung Air',
+    regionName: 'Segara Raya',
+    regionSlug: 'segara-raya',
+    x: 73,
+    y: 56,
+    note: 'At the Debt House above the reef-lit stilts, Awang’s perahu lien is read aloud—and a bark-cloth chart begins the voyage.',
+  },
+  {
+    id: 'voyage-2',
+    num: 'II',
+    chapter: 'Vol. 1 · Ch. 5',
+    placeId: 'place:istana-karang',
+    name: 'Istana Karang',
+    regionName: 'Segara Raya',
+    regionSlug: 'segara-raya',
+    x: 74,
+    y: 31,
+    note: 'At the living coral arch of the Reef Court, Awang plays a cracked sea-flute to answer an old maritime ledger.',
+  },
+  {
+    id: 'voyage-3',
+    num: 'III',
+    chapter: 'Vol. 1 · Ch. 7',
+    placeId: 'place:kampung-sinag',
+    name: 'Kampung Sinag',
+    regionName: 'Maharlika',
+    regionSlug: 'maharlika',
+    x: 52,
+    y: 54,
+    note: 'Landfall beneath Maharlika’s giant beringin before the first Pukaw drum shakes the southern coast.',
+  },
+  {
+    id: 'voyage-4',
+    num: 'IV',
+    chapter: 'Vol. 1 · Ch. 15',
+    placeId: 'place:kota-emas',
+    name: 'Kota Emas',
+    regionName: 'Suwarna Wipa',
+    regionSlug: 'suwarna-wipa',
+    x: 16,
+    y: 63,
+    note: 'Across the Golden Strait, where every oath requires a witness and dusk markets whisper beyond the mangroves.',
+  },
+  {
+    id: 'voyage-5',
+    num: 'V',
+    chapter: 'Vol. 1 · Ch. 20',
+    placeId: 'place:kampung-wedi',
+    name: 'Kampung Wedi & Pantai Hitam',
+    regionName: 'Nusa Kawa',
+    regionSlug: 'nusa-kawa',
+    x: 48,
+    y: 86,
+    note: 'Black volcanic sands beneath Gunung Perahu—where sailors stow every scrap of green before the spring tide rises.',
+  },
+];
 
 const mapPayload = {
   regions: regions.map((r) => ({
@@ -49,128 +113,203 @@ const mapPayload = {
       .filter((t) => t.dungeons.includes(d.id))
       .map((t) => ({ slug: t.slug, title: t.title, eraLabel: t.eraLabel })),
   })),
+  voyageStops,
 };
 
 const fiveMainZones = regions.filter((r) => r.id !== 'region:sea-road');
 const seaRoad = regions.find((r) => r.id === 'region:sea-road');
 const sunlitPlaces = places.filter((p) => !p.veilOnly);
+const pukawDrums = places.filter((p) => p.kind === 'drum');
 ---
 
-<div class={`atlas-fullscreen ${fullPage ? 'is-fullpage' : 'is-embedded'}`} id="nusantara-atlas">
+<div class={`atlas-fullscreen ${fullPage ? 'is-fullpage' : 'is-embedded'}`} id="nusantara-atlas" data-fullpage={fullPage ? '1' : '0'}>
   <!-- CANONICAL DARKER-TONED HAND-DRAWN MAP (SIMILAR IN LIGHT & DARK; DIFFERS IN DUAL-PATH LAYERS) -->
   <div class="atlas-canvas" id="atlas-canvas">
-    <img
-      src="/images/nusantara-atlas.jpg"
-      alt="Hand-drawn watercolor and ink cartographic map of the five regions of Nusantara"
-      class="atlas-plate"
-      loading="eager"
-    />
-    <div class="atlas-vignette" aria-hidden="true"></div>
+    <div class="atlas-viewport" id="atlas-viewport">
+      <img
+        src="/images/nusantara-atlas.jpg"
+        alt="Hand-drawn watercolor and ink cartographic map of the five regions of Nusantara"
+        class="atlas-plate"
+        loading="eager"
+        draggable="false"
+      />
+      <div class="atlas-vignette" aria-hidden="true"></div>
 
-    <!-- DUAL-PATH SEA ROUTES & SPIRIT CURRENTS OVERLAY -->
-    <svg class="atlas-routes atlas-routes-blood" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <!-- Sunlit Monsoon Sailing Lanes (Path of Blood — Light Mode) -->
-      <path d="M 16 63 Q 31 74 48 86" />
-      <path d="M 16 63 Q 36 62 52 54" />
-      <path d="M 52 54 Q 58 58 64 60" />
-      <path d="M 48 86 Q 57 74 64 60" />
-      <path d="M 64 60 Q 69 59 73 56" />
-      <path d="M 64 60 Q 70 71 74 79" />
-      <path d="M 73 56 Q 76 44 74 31" />
-    </svg>
+      <!-- DUAL-PATH SEA ROUTES & SPIRIT CURRENTS OVERLAY -->
+      <svg class="atlas-routes atlas-routes-blood" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Sunlit Monsoon Sailing Lanes (Path of Blood — Light Mode) -->
+        <path d="M 16 63 Q 31 74 48 86" />
+        <path d="M 16 63 Q 36 62 52 54" />
+        <path d="M 52 54 Q 58 58 64 60" />
+        <path d="M 48 86 Q 57 74 64 60" />
+        <path d="M 64 60 Q 69 59 73 56" />
+        <path d="M 64 60 Q 70 71 74 79" />
+        <path d="M 73 56 Q 76 44 74 31" />
+      </svg>
 
-    <svg class="atlas-routes atlas-routes-spirit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <!-- Veiled Ilalim Root & Spirit Arteries (Path of Spirit — Dark Mode) -->
-      <path d="M 22 59 Q 36 59 52 58" />
-      <path d="M 22 59 Q 23 70 27 79" />
-      <path d="M 27 79 Q 40 85 51 89" />
-      <path d="M 52 58 Q 49 52 48 46" />
-      <path d="M 48 46 Q 47 33 47 21" />
-      <path d="M 52 58 Q 62 50 70 39" />
-      <path d="M 52 58 Q 63 63 74 65" />
-      <path d="M 74 65 Q 83 72 91 78" />
-    </svg>
+      <svg class="atlas-routes atlas-routes-spirit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Veiled Ilalim Root & Spirit Arteries (Path of Spirit — Dark Mode) -->
+        <path d="M 22 59 Q 36 59 52 58" />
+        <path d="M 22 59 Q 23 70 27 79" />
+        <path d="M 27 79 Q 40 85 51 89" />
+        <path d="M 52 58 Q 49 52 48 46" />
+        <path d="M 48 46 Q 47 33 47 21" />
+        <path d="M 52 58 Q 62 50 70 39" />
+        <path d="M 52 58 Q 63 63 74 65" />
+        <path d="M 74 65 Q 83 72 91 78" />
+      </svg>
 
-    <!-- INTERACTIVE ZONE CRESTS FOR THE 5 REGIONS + SEA ROAD -->
-    <div class="atlas-markers" id="atlas-markers">
-      {fiveMainZones.map((zone) => (
-        <button
-          type="button"
-          class="zone-marker"
-          style={`left:${zone.mapPos.x}%;top:${zone.mapPos.y}%;`}
-          data-zone-id={zone.id}
-          aria-label={`Inspect ${zone.name} — ${zone.epithet}`}
-        >
-          <span class="zone-orb" aria-hidden="true">
-            <span class="zone-orb-jewel"></span>
-          </span>
-          <span class="zone-plaque">
-            <strong>{zone.name}</strong>
-            <span>{zone.epithet}</span>
-          </span>
-        </button>
-      ))}
+      <!-- VOL. 1 VOYAGE TRAIL OVERLAY (TOGGLED BY USER) -->
+      <svg class="atlas-routes atlas-routes-voyage" id="atlas-voyage-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          class="voyage-ink-path"
+          d="M 73 56 Q 76 44 74 31 Q 64 43 52 54 Q 35 61 16 63 Q 30 76 48 86"
+        />
+      </svg>
 
-      {seaRoad && (
-        <button
-          type="button"
-          class="zone-marker zone-marker-minor"
-          style={`left:${seaRoad.mapPos.x}%;top:${seaRoad.mapPos.y}%;`}
-          data-zone-id={seaRoad.id}
-          aria-label={`Inspect ${seaRoad.name} — ${seaRoad.epithet}`}
-        >
-          <span class="zone-orb zone-orb-sm" aria-hidden="true">
-            <span class="zone-orb-jewel"></span>
-          </span>
-          <span class="zone-plaque zone-plaque-sm">
-            <strong>{seaRoad.name}</strong>
-          </span>
-        </button>
-      )}
+      <!-- PUKAW ACOUSTIC RIPPLE LAYER -->
+      <div class="pukaw-ripple-layer" id="pukaw-ripple-layer" aria-hidden="true"></div>
 
-      <!-- LIGHT LAYER (PATH OF BLOOD): SUNLIT HARBOURS, PEAKS & LANDMARKS -->
-      {sunlitPlaces.map((p) => (
-        <button
-          type="button"
-          class="blood-pin"
-          style={`left:${p.x}%;top:${p.y}%;`}
-          data-place-id={p.id}
-          aria-label={`${p.name} (${p.kind})`}
-          title={`${p.name}`}
-        >
-          <span class="blood-pin-gold" aria-hidden="true"></span>
-          <span class="blood-pin-tip">{p.name}</span>
-        </button>
-      ))}
+      <!-- INTERACTIVE ZONE CRESTS FOR THE 5 REGIONS + SEA ROAD -->
+      <div class="atlas-markers" id="atlas-markers">
+        {fiveMainZones.map((zone) => (
+          <button
+            type="button"
+            class="zone-marker"
+            style={`left:${zone.mapPos.x}%;top:${zone.mapPos.y}%;`}
+            data-zone-id={zone.id}
+            aria-label={`Inspect ${zone.name} — ${zone.epithet}`}
+          >
+            <span class="zone-orb" aria-hidden="true">
+              <span class="zone-orb-jewel"></span>
+            </span>
+            <span class="zone-plaque">
+              <strong>{zone.name}</strong>
+              <span>{zone.epithet}</span>
+            </span>
+          </button>
+        ))}
 
-      <!-- DARK LAYER (PATH OF SPIRIT): VEILED ILALIM THRESHOLDS & SANCTUARIES -->
-      {dungeons.map((d) => (
-        <button
-          type="button"
-          class="veil-pin"
-          style={`left:${d.x}%;top:${d.y}%;`}
-          data-dungeon-id={d.id}
-          aria-label={`${d.name} (${d.ilalimLayer})`}
-          title={`${d.name} — ${d.ilalimLayer}`}
-        >
-          <span class="veil-pin-pearl" aria-hidden="true"></span>
-          <span class="veil-pin-tip">{d.name}</span>
-        </button>
-      ))}
+        {seaRoad && (
+          <button
+            type="button"
+            class="zone-marker zone-marker-minor"
+            style={`left:${seaRoad.mapPos.x}%;top:${seaRoad.mapPos.y}%;`}
+            data-zone-id={seaRoad.id}
+            aria-label={`Inspect ${seaRoad.name} — ${seaRoad.epithet}`}
+          >
+            <span class="zone-orb zone-orb-sm" aria-hidden="true">
+              <span class="zone-orb-jewel"></span>
+            </span>
+            <span class="zone-plaque zone-plaque-sm">
+              <strong>{seaRoad.name}</strong>
+            </span>
+          </button>
+        )}
+
+        <!-- LIGHT LAYER (PATH OF BLOOD): SUNLIT HARBOURS, PEAKS & LANDMARKS -->
+        {sunlitPlaces.map((p) => (
+          <button
+            type="button"
+            class="blood-pin"
+            style={`left:${p.x}%;top:${p.y}%;`}
+            data-place-id={p.id}
+            aria-label={`${p.name} (${p.kind})`}
+            title={`${p.name}`}
+          >
+            <span class="blood-pin-gold" aria-hidden="true"></span>
+            <span class="blood-pin-tip">{p.name}</span>
+          </button>
+        ))}
+
+        <!-- DARK LAYER (PATH OF SPIRIT): VEILED ILALIM THRESHOLDS & SANCTUARIES -->
+        {dungeons.map((d) => (
+          <button
+            type="button"
+            class="veil-pin"
+            style={`left:${d.x}%;top:${d.y}%;`}
+            data-dungeon-id={d.id}
+            aria-label={`${d.name} (${d.ilalimLayer})`}
+            title={`${d.name} — ${d.ilalimLayer}`}
+          >
+            <span class="veil-pin-pearl" aria-hidden="true"></span>
+            <span class="veil-pin-tip">{d.name}</span>
+          </button>
+        ))}
+
+        <!-- DARK LAYER EASTER EGG: THE SIX PUKAW DRUM TOWERS RINGING MAHARLIKA -->
+        {pukawDrums.map((drum) => (
+          <button
+            type="button"
+            class="pukaw-pin"
+            style={`left:${drum.x}%;top:${drum.y}%;`}
+            data-drum-id={drum.id}
+            data-drum-x={drum.x}
+            data-drum-y={drum.y}
+            aria-label={`Sound ${drum.name}`}
+            title={`${drum.name} — Click to sound the Pukaw`}
+          >
+            <span class="pukaw-drum-mark" aria-hidden="true"></span>
+            <span class="pukaw-pin-tip">{drum.name}</span>
+          </button>
+        ))}
+
+        <!-- VOL. 1 VOYAGE STOP MARKERS -->
+        {voyageStops.map((stop) => (
+          <button
+            type="button"
+            class="voyage-stop-pin"
+            style={`left:${stop.x}%;top:${stop.y}%;`}
+            data-voyage-id={stop.id}
+            aria-label={`${stop.chapter}: ${stop.name}`}
+          >
+            <span class="voyage-num">{stop.num}</span>
+            <span class="voyage-stop-tip">{stop.chapter} · {stop.name}</span>
+          </button>
+        ))}
+      </div>
     </div>
 
-    <!-- FLOATING BOTTOM-LEFT DUAL-LAYER LEGEND -->
+    <AtmosphericMotes density={18} mode="auto" />
+
+    <!-- PUKAW WHISPER TOAST (REVEALED WHEN SOUNDING A DRUM) -->
+    <div class="pukaw-whisper" id="pukaw-whisper" role="status" aria-live="polite" hidden>
+      <span class="pukaw-whisper-dot" aria-hidden="true"></span>
+      <span id="pukaw-whisper-text">Six moons were eaten. The seventh hangs only while someone listens.</span>
+    </div>
+
+    <!-- FLOATING BOTTOM-LEFT DUAL-LAYER LEGEND + VOL. 1 VOYAGE TOGGLE -->
     <div class="atlas-title-float" id="atlas-title-float">
       <span class="atlas-float-kicker" id="atlas-mode-kicker">Path of Blood · Sunlit Sight</span>
       <h1>The Archipelago</h1>
       <p id="atlas-mode-caption">
-        Showing sunlit harbours, sacred peaks, and monsoon lanes. Lift the veil to reveal the thresholds of Spirit.
+        Showing sunlit harbours, sacred peaks, and golden monsoon lanes. Lift the veil to reveal Spirit.
       </p>
       <div class="atlas-layer-legend" id="atlas-layer-legend">
         <span class="legend-dot legend-dot-gold" aria-hidden="true"></span>
-        <span id="atlas-legend-label">12 Living Harbours &amp; Sacred Peaks</span>
+        <span id="atlas-legend-label">12 Living Harbours, Peaks &amp; Monsoon Lanes</span>
+      </div>
+      <div class="atlas-legend-actions">
+        <button
+          type="button"
+          class="atlas-voyage-btn"
+          id="atlas-voyage-toggle"
+          aria-pressed="false"
+        >
+          <span class="voyage-btn-dot" aria-hidden="true"></span>
+          <span>Trace Vol. 1 Voyage</span>
+        </button>
       </div>
     </div>
+
+    <!-- FLOATING ZOOM / PAN CONTROLS (FULL-PAGE ATLAS) -->
+    {fullPage && (
+      <div class="atlas-zoom-controls" aria-label="Map zoom controls">
+        <button type="button" class="zoom-btn" id="atlas-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" class="zoom-btn" id="atlas-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" class="zoom-btn zoom-btn-reset" id="atlas-zoom-reset" aria-label="Reset map view" title="Reset view">↺</button>
+      </div>
+    )}
 
     <!-- CLICK-TO-REVEAL SLIDE-IN ZONE DETAIL DRAWER -->
     <aside
@@ -647,21 +786,332 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
     opacity: 1;
   }
 
+  /* Zoomable & Pannable Map Viewport */
+  .atlas-viewport {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .atlas-viewport.is-dragging {
+    transition: none;
+    cursor: grabbing;
+  }
+
+  .is-fullpage .atlas-viewport.is-zoomed {
+    cursor: grab;
+  }
+
+  /* Vol. 1 Voyage Trail Overlay */
+  .atlas-routes-voyage {
+    opacity: 0;
+    z-index: 4;
+    transition: opacity 420ms ease;
+  }
+
+  .atlas-fullscreen.show-voyage .atlas-routes-voyage {
+    opacity: 1;
+  }
+
+  .voyage-ink-path {
+    stroke: #e86b3a;
+    stroke-width: 2.6;
+    stroke-dasharray: 8 6;
+    filter: drop-shadow(0 0 8px rgba(240, 128, 66, 0.72));
+    animation: voyageDash 18s linear infinite;
+  }
+
+  @keyframes voyageDash {
+    to {
+      stroke-dashoffset: -140;
+    }
+  }
+
+  .voyage-stop-pin {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.75);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #ffe4b5;
+    background: linear-gradient(135deg, #c94c26, #8f2d14);
+    color: #fff8eb;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(143, 45, 20, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 320ms ease, transform 240ms var(--ease-out);
+  }
+
+  .atlas-fullscreen.show-voyage .voyage-stop-pin {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .voyage-stop-pin:hover,
+  .voyage-stop-pin:focus-visible {
+    transform: translate(-50%, -50%) scale(1.22);
+    z-index: 16;
+    outline: none;
+  }
+
+  .voyage-stop-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.25rem 0.62rem;
+    border-radius: 4px;
+    background: rgba(24, 14, 10, 0.94);
+    border: 1px solid rgba(242, 148, 96, 0.62);
+    color: #fff3de;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .voyage-stop-pin:hover .voyage-stop-tip,
+  .voyage-stop-pin:focus-visible .voyage-stop-tip {
+    opacity: 1;
+  }
+
+  /* Pukaw Drum Ring (Path of Spirit Easter Egg) */
+  .pukaw-ripple-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+  }
+
+  .pukaw-ripple-layer :global(.pukaw-ripple-ring) {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    border: 2px solid rgba(122, 238, 232, 0.9);
+    box-shadow: 0 0 18px rgba(245, 201, 98, 0.55);
+    animation: pukawExpand 2.2s cubic-bezier(0.12, 0.72, 0.25, 1) forwards;
+    pointer-events: none;
+  }
+
+  @keyframes pukawExpand {
+    0% {
+      opacity: 0.95;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(16);
+    }
+  }
+
+  .pukaw-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 6px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    transition: opacity 420ms ease, transform 200ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .pukaw-pin {
+    opacity: 0.92;
+    pointer-events: auto;
+  }
+
+  .pukaw-pin:hover,
+  .pukaw-pin:focus-visible {
+    z-index: 15;
+    transform: translate(-50%, -50%) scale(1.28);
+    outline: none;
+  }
+
+  .pukaw-drum-mark {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #ffe7a8, #d89026);
+    border: 1px solid rgba(114, 238, 230, 0.9);
+    box-shadow: 0 0 12px rgba(240, 188, 104, 0.85);
+  }
+
+  .pukaw-pin-tip {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.24rem 0.6rem;
+    border-radius: 4px;
+    background: rgba(8, 19, 27, 0.94);
+    border: 1px solid rgba(240, 188, 104, 0.58);
+    color: #fbe6b8;
+    font-family: var(--font-ui);
+    font-size: 0.69rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .pukaw-pin:hover .pukaw-pin-tip,
+  .pukaw-pin:focus-visible .pukaw-pin-tip {
+    opacity: 1;
+  }
+
+  .pukaw-whisper {
+    position: absolute;
+    top: 5.15rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.58rem 1.1rem;
+    border-radius: 999px;
+    background: rgba(8, 20, 29, 0.92);
+    border: 1px solid rgba(140, 226, 219, 0.45);
+    backdrop-filter: blur(14px);
+    color: #eef7f6;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.92rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+    pointer-events: none;
+    max-width: calc(100% - 2rem);
+  }
+
+  .pukaw-whisper[hidden] {
+    display: none;
+  }
+
+  .pukaw-whisper-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #62e8e0;
+    box-shadow: 0 0 10px #62e8e0;
+    flex-shrink: 0;
+  }
+
   /* Floating Title Overlay */
   .atlas-title-float {
     position: absolute;
     left: clamp(1rem, 3vw, 2.25rem);
     bottom: 5.35rem;
-    z-index: 8;
+    z-index: 9;
     max-width: 356px;
     padding: 1rem 1.25rem;
     border-radius: var(--radius-md);
-    background: rgba(9, 20, 28, 0.8);
+    background: rgba(9, 20, 28, 0.84);
     border: 1px solid rgba(246, 240, 228, 0.2);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     color: #f6f0e4;
-    pointer-events: none;
+    pointer-events: auto;
+  }
+
+  .atlas-legend-actions {
+    margin-top: 0.72rem;
+  }
+
+  .atlas-voyage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.76rem;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 107, 58, 0.55);
+    background: rgba(232, 107, 58, 0.14);
+    color: #ffd9c4;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: background-color 200ms ease, border-color 200ms ease, transform 180ms ease;
+  }
+
+  .atlas-voyage-btn:hover {
+    background: rgba(232, 107, 58, 0.26);
+    border-color: #f28a5c;
+  }
+
+  .atlas-voyage-btn[aria-pressed='true'] {
+    background: #c94c26;
+    border-color: #ffe4b5;
+    color: #fff8eb;
+  }
+
+  .voyage-btn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f28a5c;
+  }
+
+  .atlas-voyage-btn[aria-pressed='true'] .voyage-btn-dot {
+    background: #fff8eb;
+  }
+
+  /* Floating Zoom Controls (Full-Page Atlas) */
+  .atlas-zoom-controls {
+    position: absolute;
+    right: clamp(1rem, 3vw, 2.25rem);
+    bottom: 5.35rem;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .zoom-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 240, 228, 0.22);
+    background: rgba(9, 20, 28, 0.84);
+    color: #faf6ee;
+    font-family: var(--font-ui);
+    font-size: 1.05rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    transition: border-color 180ms ease, background-color 180ms ease, transform 160ms ease;
+  }
+
+  .zoom-btn:hover {
+    border-color: #f0bc68;
+    background: rgba(16, 32, 44, 0.94);
+    transform: translateY(-1px);
+  }
+
+  .zoom-btn-reset {
+    font-size: 0.92rem;
   }
 
   .is-embedded .atlas-title-float {
@@ -1023,6 +1473,15 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
       const drawer = document.getElementById('zone-drawer');
       const closeBtn = document.getElementById('zd-close');
       const canvas = document.getElementById('atlas-canvas');
+      const viewport = document.getElementById('atlas-viewport');
+      const rippleLayer = document.getElementById('pukaw-ripple-layer');
+      const whisperEl = document.getElementById('pukaw-whisper');
+      const whisperText = document.getElementById('pukaw-whisper-text');
+      const voyageBtn = document.getElementById('atlas-voyage-toggle');
+      const zoomInBtn = document.getElementById('atlas-zoom-in');
+      const zoomOutBtn = document.getElementById('atlas-zoom-out');
+      const zoomResetBtn = document.getElementById('atlas-zoom-reset');
+      const isFullPage = root.getAttribute('data-fullpage') === '1';
 
       const elKicker = document.getElementById('zd-kicker');
       const elTitle = document.getElementById('zd-title');
@@ -1045,6 +1504,8 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
       const zoneBtns = root.querySelectorAll('.zone-marker');
       const bloodPins = root.querySelectorAll('.blood-pin');
       const veilPins = root.querySelectorAll('.veil-pin');
+      const pukawPins = root.querySelectorAll('.pukaw-pin');
+      const voyagePins = root.querySelectorAll('.voyage-stop-pin');
 
       const kindLabels = {
         harbour: 'Living Harbour',
@@ -1052,6 +1513,12 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
         landmark: 'Coastal Landmark',
         drum: 'Pukaw Drum Tower',
       };
+
+      function chime(isSpirit) {
+        if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
+          window.babaylanAudio.playOrbChime(isSpirit);
+        }
+      }
 
       function clearSelection() {
         zoneBtns.forEach((b) => b.classList.remove('is-selected'));
@@ -1135,13 +1602,13 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
         drawer.hidden = false;
       }
 
-      function openPlace(placeId) {
+      function openPlace(placeId, customKicker) {
         const p = data.places.find((item) => item.id === placeId);
         if (!p || !drawer) return;
         zoneBtns.forEach((b) => b.classList.remove('is-selected'));
 
         const kindText = kindLabels[p.kind] || 'Sunlit Landmark';
-        if (elKicker) elKicker.textContent = `Path of Blood · ${p.regionName}`;
+        if (elKicker) elKicker.textContent = customKicker || `Path of Blood · ${p.regionName}`;
         if (elTitle) elTitle.textContent = p.name;
         if (elEpithet) elEpithet.textContent = kindText;
         if (elFeel) elFeel.textContent = p.summary;
@@ -1225,9 +1692,166 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
         drawer.hidden = false;
       }
 
+      function openVoyageStop(stopId) {
+        const s = (data.voyageStops || []).find((item) => item.id === stopId);
+        if (!s || !drawer) return;
+        zoneBtns.forEach((b) => b.classList.remove('is-selected'));
+
+        if (elKicker) elKicker.textContent = `${s.chapter} · Awang's Voyage`;
+        if (elTitle) elTitle.textContent = s.name;
+        if (elEpithet) elEpithet.textContent = `Stop ${s.num} · ${s.regionName}`;
+        if (elFeel) elFeel.textContent = s.note;
+        if (elLesson) elLesson.textContent = '“A bark-cloth chart that redraws itself whenever an oath is kept.”';
+        if (elPathsWrap) elPathsWrap.style.display = 'none';
+        if (elPlacesWrap) elPlacesWrap.style.display = 'none';
+        if (elDungeonsWrap) elDungeonsWrap.style.display = 'none';
+        if (elTalesWrap) elTalesWrap.style.display = 'none';
+        if (elChWrap) elChWrap.style.display = 'none';
+
+        if (elDossierLink) {
+          elDossierLink.setAttribute('href', '/novels#vol-1');
+          elDossierLink.textContent = 'Explore Vol. 1 Companion →';
+        }
+
+        drawer.hidden = false;
+      }
+
+      // Pukaw Drum Acoustic Ripple & Whisper Toast
+      let whisperTimer = null;
+      const whispers = [
+        'Six moons were eaten. The seventh hangs only while someone listens.',
+        'When the ring of six drums answers across Maharlika, the deep remembers its boundary.',
+        'Listen beneath the monsoon wind—Lake Ranaw still keeps the seventh beat.',
+      ];
+      let whisperIdx = 0;
+
+      function soundPukaw(xPct, yPct, drumId) {
+        if (window.babaylanAudio && window.babaylanAudio.playPukawDrum) {
+          window.babaylanAudio.playPukawDrum();
+        }
+        if (rippleLayer) {
+          [0, 320].forEach(function (delay) {
+            setTimeout(function () {
+              const ring = document.createElement('span');
+              ring.className = 'pukaw-ripple-ring';
+              ring.style.left = `${xPct}%`;
+              ring.style.top = `${yPct}%`;
+              rippleLayer.appendChild(ring);
+              setTimeout(function () {
+                ring.remove();
+              }, 2300);
+            }, delay);
+          });
+        }
+        if (whisperEl && whisperText) {
+          whisperText.textContent = whispers[whisperIdx % whispers.length];
+          whisperIdx += 1;
+          whisperEl.hidden = false;
+          if (whisperTimer) clearTimeout(whisperTimer);
+          whisperTimer = setTimeout(function () {
+            whisperEl.hidden = true;
+          }, 5200);
+        }
+        if (drumId) {
+          openPlace(drumId, 'The Pukaw Ring · Maharlika');
+        }
+      }
+
+      // Smooth Pan & Zoom (Full-Page Atlas)
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let isDragging = false;
+      let didDrag = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let startTx = 0;
+      let startTy = 0;
+
+      function clampTransform() {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const maxTx = ((scale - 1) * rect.width) / 2;
+        const maxTy = ((scale - 1) * rect.height) / 2;
+        tx = Math.max(-maxTx, Math.min(maxTx, tx));
+        ty = Math.max(-maxTy, Math.min(maxTy, ty));
+      }
+
+      function applyTransform() {
+        if (!viewport) return;
+        clampTransform();
+        viewport.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        viewport.classList.toggle('is-zoomed', scale > 1.02);
+      }
+
+      function setZoom(nextScale) {
+        scale = Math.max(1, Math.min(2.5, nextScale));
+        if (scale <= 1.01) {
+          scale = 1;
+          tx = 0;
+          ty = 0;
+        }
+        applyTransform();
+      }
+
+      if (isFullPage && canvas && viewport) {
+        if (zoomInBtn) zoomInBtn.addEventListener('click', function (e) { e.stopPropagation(); setZoom(scale + 0.35); });
+        if (zoomOutBtn) zoomOutBtn.addEventListener('click', function (e) { e.stopPropagation(); setZoom(scale - 0.35); });
+        if (zoomResetBtn) zoomResetBtn.addEventListener('click', function (e) { e.stopPropagation(); setZoom(1); });
+
+        canvas.addEventListener('wheel', function (e) {
+          if (drawer && !drawer.hidden && drawer.contains(e.target)) return;
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.2 : -0.2;
+          setZoom(scale + delta);
+        }, { passive: false });
+
+        viewport.addEventListener('pointerdown', function (e) {
+          if (scale <= 1.01) return;
+          if (e.target.closest('button')) return;
+          isDragging = true;
+          didDrag = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          startTx = tx;
+          startTy = ty;
+          viewport.classList.add('is-dragging');
+          viewport.setPointerCapture(e.pointerId);
+        });
+
+        viewport.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didDrag = true;
+          tx = startTx + dx;
+          ty = startTy + dy;
+          applyTransform();
+        });
+
+        function endDrag() {
+          if (!isDragging) return;
+          isDragging = false;
+          viewport.classList.remove('is-dragging');
+        }
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+      }
+
+      // Vol. 1 Voyage Trail Toggle
+      if (voyageBtn) {
+        voyageBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const active = root.classList.toggle('show-voyage');
+          voyageBtn.setAttribute('aria-pressed', String(active));
+          chime(false);
+        });
+      }
+
       zoneBtns.forEach(function (btn) {
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
+          chime(document.documentElement.getAttribute('data-sight') === 'babaylan');
           openZone(btn.getAttribute('data-zone-id'));
         });
       });
@@ -1235,6 +1859,7 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
       bloodPins.forEach(function (pin) {
         pin.addEventListener('click', function (e) {
           e.stopPropagation();
+          chime(false);
           openPlace(pin.getAttribute('data-place-id'));
         });
       });
@@ -1242,7 +1867,27 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
       veilPins.forEach(function (pin) {
         pin.addEventListener('click', function (e) {
           e.stopPropagation();
+          chime(true);
           openThreshold(pin.getAttribute('data-dungeon-id'));
+        });
+      });
+
+      pukawPins.forEach(function (pin) {
+        pin.addEventListener('click', function (e) {
+          e.stopPropagation();
+          soundPukaw(
+            pin.getAttribute('data-drum-x'),
+            pin.getAttribute('data-drum-y'),
+            pin.getAttribute('data-drum-id')
+          );
+        });
+      });
+
+      voyagePins.forEach(function (pin) {
+        pin.addEventListener('click', function (e) {
+          e.stopPropagation();
+          chime(false);
+          openVoyageStop(pin.getAttribute('data-voyage-id'));
         });
       });
 
@@ -1255,6 +1900,10 @@ const sunlitPlaces = places.filter((p) => !p.veilOnly);
 
       if (canvas) {
         canvas.addEventListener('click', function (e) {
+          if (didDrag) {
+            didDrag = false;
+            return;
+          }
           if (drawer && !drawer.hidden && !drawer.contains(e.target)) {
             clearSelection();
           }

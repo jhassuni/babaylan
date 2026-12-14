@@ -1,0 +1,437 @@
+---
+import { paths, regions } from '../../lib/canon';
+
+const pathProfiles = paths.map((p) => {
+  const regionMatch = regions.find((r) => r.name === p.homeland);
+  return {
+    slug: p.slug,
+    name: p.name,
+    english: p.english,
+    role: p.role,
+    homeland: p.homeland,
+    homelandSlug: regionMatch?.slug ?? 'maharlika',
+    volume: p.volume,
+    weapons: p.weapons,
+    summary: p.summary,
+  };
+});
+
+const questions = [
+  {
+    step: 'I',
+    prompt: 'A monsoon squall dims the seventh moon above the strait. What do you reach for first?',
+    options: [
+      { path: 'nakhoda', text: 'The helm and bark-cloth chart—every wind hides a lane if you read the swell.' },
+      { path: 'pahlawan', text: 'Shield and oath—someone must hold the harbour stairs until the village is safe.' },
+      { path: 'dukun', text: 'Incense and a quiet chant—storms carry voices that answer when spoken to rightly.' },
+      { path: 'pandai', text: 'The hearth tongs—iron quenched in calm hands endures when timber snaps.' },
+      { path: 'pemburu', text: 'The high ridge trail—watch the birds and roots before the first wave breaks.' },
+      { path: 'raja', text: 'The harbour bell and witness-ledger—a coast survives when its people stand as one.' },
+    ],
+  },
+  {
+    step: 'II',
+    prompt: 'At dusk, an unseen trader at the mangrove’s edge offers a gleaming heirloom. How do you answer?',
+    options: [
+      { path: 'nakhoda', text: 'Ask what tide it crossed and what harbour ledger still carries its debt.' },
+      { path: 'pahlawan', text: 'Step between the stranger and your companions until their intent is spoken plain.' },
+      { path: 'dukun', text: 'Bow first and offer clean water—courtesy opens doors that suspicion bars.' },
+      { path: 'pandai', text: 'Inspect the fold of the steel—every crafted relic remembers the hands that shaped it.' },
+      { path: 'pemburu', text: 'Study the mud around their feet—some tracks end where the lantern light stops.' },
+      { path: 'raja', text: 'Call two witnesses forward—no bargain binds across Nusantara without spoken oath.' },
+    ],
+  },
+  {
+    step: 'III',
+    prompt: 'Before dawn gilds the archipelago, what duty keeps you awake?',
+    options: [
+      { path: 'nakhoda', text: 'Finding the island that disappeared from every mortal chart.' },
+      { path: 'pahlawan', text: 'Keeping the drum-road standing so no shore sleeps unguarded.' },
+      { path: 'dukun', text: 'Listening until Blood and Spirit remember they speak the same tongue.' },
+      { path: 'pandai', text: 'Forging one honest work worthy of outlasting your own name.' },
+      { path: 'pemburu', text: 'Tracking the omen no one else noticed along the misted terraces.' },
+      { path: 'raja', text: 'Bearing the weight of an oath sworn for people who may never know its cost.' },
+    ],
+  },
+];
+---
+
+<div class="path-compass card" id="path-compass-quiz">
+  <div class="pc-head">
+    <div>
+      <span class="eyebrow">Interactive Compass · Six Paths of Nusantara</span>
+      <h2>Which Path Walks Through You?</h2>
+      <p class="pc-lead">
+        None is born a Babaylan—every awakening begins along one of the six ancient paths. Answer three brief riddles of the archipelago to discover your bearing.
+      </p>
+    </div>
+    <div class="pc-progress" id="pc-progress" aria-live="polite">
+      <span class="pc-step-dot is-active" data-step-dot="0"></span>
+      <span class="pc-step-dot" data-step-dot="1"></span>
+      <span class="pc-step-dot" data-step-dot="2"></span>
+    </div>
+  </div>
+
+  <div class="pc-stage" id="pc-stage">
+    {questions.map((q, qIdx) => (
+      <div class={`pc-question ${qIdx === 0 ? 'is-visible' : ''}`} data-q-index={qIdx} hidden={qIdx !== 0}>
+        <div class="pc-q-kicker">Riddle {q.step} of III</div>
+        <h3 class="pc-q-title">{q.prompt}</h3>
+        <div class="pc-options">
+          {q.options.map((opt) => (
+            <button
+              type="button"
+              class="pc-option-btn"
+              data-choice-path={opt.path}
+              data-q-step={qIdx}
+            >
+              <span class="pc-opt-bullet" aria-hidden="true">◆</span>
+              <span>{opt.text}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    <div class="pc-result" id="pc-result" hidden>
+      <div class="pc-result-inner">
+        <span class="eyebrow" id="pc-res-kicker">Your Bearing · Homeland</span>
+        <h3 class="pc-res-title" id="pc-res-title">Nakhoda — Seafarer</h3>
+        <p class="pc-res-role" id="pc-res-role"></p>
+        <p class="pc-res-summary" id="pc-res-summary"></p>
+
+        <div class="pc-res-meta">
+          <div>
+            <span class="pc-mini-label">Artisanal Craft</span>
+            <div class="pc-res-tags" id="pc-res-weapons"></div>
+          </div>
+          <div>
+            <span class="pc-mini-label">Matching Volume</span>
+            <p class="pc-res-vol" id="pc-res-vol"></p>
+          </div>
+        </div>
+
+        <div class="pc-res-actions">
+          <a href="/atlas/segara-raya" id="pc-res-atlas" class="btn btn-primary">Explore Homeland on Atlas →</a>
+          <a href="/codex#paths" class="btn btn-secondary">All Six Paths</a>
+          <button type="button" class="pc-reset-btn" id="pc-reset-btn">Walk the Compass Again ↺</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="path-compass-data" type="application/json" set:html={JSON.stringify(pathProfiles)}></script>
+
+<style>
+  .path-compass {
+    padding: clamp(1.75rem, 4vw, 2.85rem);
+    background: var(--bg-elevated);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.25rem;
+    margin-bottom: 1.85rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .pc-lead {
+    color: var(--ink-muted);
+    max-width: 60ch;
+    margin: 0.55rem 0 0;
+    font-size: 0.98rem;
+  }
+
+  .pc-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-top: 0.4rem;
+  }
+
+  .pc-step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: transparent;
+    transition: width 240ms var(--ease-out), background-color 240ms ease, border-color 240ms ease;
+  }
+
+  .pc-step-dot.is-active {
+    width: 26px;
+    border-radius: 999px;
+    background: var(--accent-warm);
+    border-color: var(--accent-warm);
+  }
+
+  .pc-step-dot.is-done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .pc-q-kicker {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    margin-bottom: 0.45rem;
+  }
+
+  .pc-q-title {
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    margin-bottom: 1.35rem;
+    max-width: 52ch;
+  }
+
+  .pc-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  .pc-option-btn {
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    transition: transform 180ms var(--ease-out), border-color 200ms ease, background-color 200ms ease;
+  }
+
+  .pc-option-btn:hover,
+  .pc-option-btn:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--accent-warm);
+    background: var(--bg-surface);
+    outline: none;
+  }
+
+  .pc-opt-bullet {
+    color: var(--accent-warm);
+    font-size: 0.72rem;
+    margin-top: 0.28rem;
+    flex-shrink: 0;
+  }
+
+  .pc-result {
+    animation: pcFade 340ms var(--ease-out);
+  }
+
+  @keyframes pcFade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .pc-res-title {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    margin-bottom: 0.35rem;
+  }
+
+  .pc-res-role {
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.95rem;
+  }
+
+  .pc-res-summary {
+    font-size: 1.04rem;
+    line-height: 1.68;
+    color: var(--ink-muted);
+    max-width: 60ch;
+    margin-bottom: 1.45rem;
+  }
+
+  .pc-res-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    border: 1px solid var(--hairline);
+    margin-bottom: 1.5rem;
+  }
+
+  .pc-mini-label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-bottom: 0.45rem;
+  }
+
+  .pc-res-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .pc-res-vol {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--accent-warm);
+    margin: 0;
+  }
+
+  .pc-res-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .pc-reset-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-subtle);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.45rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .pc-reset-btn:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 780px) {
+    .pc-options,
+    .pc-res-meta {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function initPathCompass() {
+      const root = document.getElementById('path-compass-quiz');
+      const raw = document.getElementById('path-compass-data');
+      if (!root || !raw || root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const profiles = JSON.parse(raw.textContent || '[]');
+      const questions = Array.from(root.querySelectorAll('.pc-question'));
+      const dots = Array.from(root.querySelectorAll('.pc-step-dot'));
+      const resultBox = document.getElementById('pc-result');
+      const resetBtn = document.getElementById('pc-reset-btn');
+
+      const resKicker = document.getElementById('pc-res-kicker');
+      const resTitle = document.getElementById('pc-res-title');
+      const resRole = document.getElementById('pc-res-role');
+      const resSummary = document.getElementById('pc-res-summary');
+      const resWeapons = document.getElementById('pc-res-weapons');
+      const resVol = document.getElementById('pc-res-vol');
+      const resAtlas = document.getElementById('pc-res-atlas');
+
+      let step = 0;
+      let scores = {};
+
+      function showStep(idx) {
+        step = idx;
+        questions.forEach(function (q, i) {
+          q.hidden = i !== idx;
+        });
+        if (resultBox) resultBox.hidden = true;
+        dots.forEach(function (d, i) {
+          d.classList.toggle('is-active', i === idx);
+          d.classList.toggle('is-done', i < idx);
+        });
+      }
+
+      function showResult() {
+        let winnerSlug = 'nakhoda';
+        let best = -1;
+        Object.keys(scores).forEach(function (slug) {
+          if (scores[slug] > best) {
+            best = scores[slug];
+            winnerSlug = slug;
+          }
+        });
+        const p = profiles.find((item) => item.slug === winnerSlug) || profiles[0];
+        if (!p) return;
+
+        questions.forEach((q) => (q.hidden = true));
+        dots.forEach((d) => {
+          d.classList.remove('is-active');
+          d.classList.add('is-done');
+        });
+
+        if (resKicker) resKicker.textContent = `Your Bearing · Homeland: ${p.homeland}`;
+        if (resTitle) resTitle.textContent = `${p.name} — ${p.english}`;
+        if (resRole) resRole.textContent = p.role;
+        if (resSummary) resSummary.textContent = p.summary;
+        if (resWeapons) {
+          resWeapons.innerHTML = (p.weapons || []).map((w) => `<span class="tag">${w}</span>`).join('');
+        }
+        if (resVol) resVol.textContent = p.volume;
+        if (resAtlas) {
+          resAtlas.setAttribute('href', `/atlas/${p.homelandSlug}`);
+          resAtlas.textContent = `Explore ${p.homeland} on Atlas →`;
+        }
+        if (resultBox) resultBox.hidden = false;
+
+        if (window.babaylanAudio && window.babaylanAudio.playVeilChime) {
+          window.babaylanAudio.playVeilChime(document.documentElement.getAttribute('data-sight') === 'babaylan');
+        }
+      }
+
+      root.querySelectorAll('.pc-option-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const slug = btn.getAttribute('data-choice-path');
+          if (slug) scores[slug] = (scores[slug] || 0) + 1;
+          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
+            window.babaylanAudio.playOrbChime(false);
+          }
+          if (step + 1 < questions.length) {
+            showStep(step + 1);
+          } else {
+            showResult();
+          }
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          scores = {};
+          showStep(0);
+        });
+      }
+    }
+
+    if (!window.__pathCompassBound) {
+      window.__pathCompassBound = true;
+      document.addEventListener('astro:page-load', initPathCompass);
+    }
+    initPathCompass();
+  })();
+</script>

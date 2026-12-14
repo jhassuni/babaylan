@@ -1,4 +1,6 @@
 ---
+import AtmosphericMotes from '../fx/AtmosphericMotes.astro';
+
 const slides = [
   {
     index: 0,
@@ -96,6 +98,7 @@ const waypoints = [
     </div>
 
     <div class="hero-scrim"></div>
+    <AtmosphericMotes density={26} mode="auto" />
 
     <!-- FOUR GOLD (DAY) / PEARL (NIGHT) INTERACTIVE LANDMARKS -->
     <div class="hero-waypoints" aria-label="Hover or select a pearl or gold relic to reveal the world">
@@ -152,12 +155,13 @@ const waypoints = [
     </div>
   </div>
 
-  <!-- UNDERWORLD LAYER: The Ilalim & Locked Manifesto -->
+  <!-- UNDERWORLD LAYER: The Ilalim & Ceremonial Manifesto -->
   <div class="ilalim-stage" id="ilalim-stage">
     <div class="ilalim-bg" id="ilalim-bg" aria-hidden="true">
       <img src="/images/hero-ilalim.jpg" alt="" loading="lazy" />
     </div>
     <div class="ilalim-scrim"></div>
+    <AtmosphericMotes density={24} mode="ilalim" />
 
     <div class="container ilalim-inner">
       <div class="manifesto-frame">

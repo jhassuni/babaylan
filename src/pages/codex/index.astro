@@ -1,20 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { paths, glossary } from '../../lib/canon';
+import spirits from '../../data/canon/spirits.json';
 ---
 
 <BaseLayout
   title="The Living Codex"
-  description="The Six Paths of Nusantara, artisanal island weapons, searchable Glossed Glossary with pronunciations, and cultural sources."
+  description="The Six Paths of Nusantara, Dual-Sight Spirits of Nusantara folklore, artisanal island weapons, and searchable Glossed Glossary."
   activeNav="codex"
 >
   <section class="section-tight">
     <div class="container">
-      <span class="eyebrow">The Living Codex · Paths, Vocabulary &amp; Living Heritage</span>
+      <span class="eyebrow">The Living Codex · Paths, Spirits &amp; Vocabulary</span>
       <h1>The Codex of Babaylan</h1>
       <p class="lead" style="max-width:65ch;margin-top:0.8rem;">
-        Every path, weapon, ritual, and spirit across Nusantara follows one rule: <em>native name first, English gloss second</em>. Browse the six paths or search any word you encountered in the stories.
+        Every path, weapon, ritual, and spirit across Nusantara follows one rule: <em>native name first, English gloss second</em>. Browse the six paths, lift the veil on Nusantara’s spirits, or search any word you encountered in the stories.
       </p>
+      <div class="codex-jumps">
+        <a href="#paths" class="tag">The Six Paths</a>
+        <a href="#spirits" class="tag tag-warm">Spirits of Nusantara</a>
+        <a href="#glossary" class="tag tag-accent">Words of Nusantara</a>
+      </div>
     </div>
   </section>
 
@@ -43,6 +49,61 @@ import { paths, glossary } from '../../lib/canon';
               </div>
             </div>
             <div class="path-vol">{cls.volume}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="woven-divider"></div></div>
+
+  <!-- DUAL-SIGHT SPIRITS OF NUSANTARA -->
+  <section class="section" id="spirits">
+    <div class="container">
+      <div class="spirits-head">
+        <div>
+          <span class="eyebrow">Folklore Rendered With Warmth · Dual Sight</span>
+          <h2>Spirits of Nusantara</h2>
+          <p class="lead" style="max-width:62ch;margin-top:0.65rem;margin-bottom:0;">
+            By day, coastal villagers speak in wary rumor. Lift the veil—globally or on any single card—to learn the courtesy, offering, and etiquette that turns dread into respect.
+          </p>
+        </div>
+      </div>
+
+      <div class="spirits-grid">
+        {spirits.map((sp) => (
+          <article class="card spirit-card" data-spirit-card>
+            <div class="spirit-top">
+              <div>
+                <div class="meta-row" style="margin-bottom:0.45rem;">
+                  <a href={`/atlas/${sp.regionSlug}`} class="tag tag-accent">{sp.region}</a>
+                  <span class="gloss-pron">/{sp.pronunciation}/</span>
+                </div>
+                <h3>{sp.name}</h3>
+                <p class="spirit-epithet">{sp.epithet}</p>
+              </div>
+              <button
+                type="button"
+                class="spirit-peek-btn"
+                aria-pressed="false"
+                title="Peek beneath the veil on this spirit"
+              >
+                <span class="peek-label-day">Lift Veil</span>
+                <span class="peek-label-night">Mortal Rumor</span>
+              </button>
+            </div>
+
+            <div class="spirit-face spirit-face-rumor">
+              <span class="spirit-face-kicker">Sunlit Sight · Village Rumor</span>
+              <p>{sp.mortalRumor}</p>
+            </div>
+
+            <div class="spirit-face spirit-face-etiquette">
+              <span class="spirit-face-kicker spirit-kicker-veil">Babaylan Sight · Spirit Etiquette</span>
+              <p>{sp.spiritEtiquette}</p>
+            </div>
+
+            <p class="spirit-heritage">{sp.heritage}</p>
           </article>
         ))}
       </div>
@@ -105,6 +166,17 @@ import { paths, glossary } from '../../lib/canon';
 </BaseLayout>
 
 <style>
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .codex-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.25rem;
+  }
+
   .paths-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -142,6 +214,126 @@ import { paths, glossary } from '../../lib/canon';
     font-size: 0.78rem;
     color: var(--accent-warm);
     font-weight: 600;
+  }
+
+  /* Dual-Sight Spirits of Nusantara */
+  .spirits-head {
+    margin-bottom: 1.85rem;
+  }
+
+  .spirits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+  }
+
+  .spirit-card {
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    transition: border-color 280ms ease, background-color 320ms ease;
+  }
+
+  .spirit-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .spirit-epithet {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-warm);
+    margin: 0.2rem 0 0;
+  }
+
+  .spirit-peek-btn {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+
+  .spirit-peek-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .spirit-face {
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+  }
+
+  .spirit-face p {
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.62;
+    color: var(--ink);
+  }
+
+  .spirit-face-kicker {
+    font-family: var(--font-ui);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+  }
+
+  .spirit-kicker-veil {
+    color: var(--accent);
+  }
+
+  /* Default (Sunlit Sight): show Rumor, hide Etiquette */
+  .spirit-face-etiquette,
+  .peek-label-night {
+    display: none;
+  }
+
+  /* Global Babaylan Sight OR local card flip shows Etiquette */
+  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .spirit-face-rumor,
+  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .spirit-face-rumor,
+  :global(:root:not([data-sight])) .spirit-card.is-flipped .spirit-face-rumor {
+    display: none;
+  }
+
+  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .spirit-face-etiquette,
+  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .spirit-face-etiquette,
+  :global(:root:not([data-sight])) .spirit-card.is-flipped .spirit-face-etiquette {
+    display: block;
+    border-color: rgba(53, 194, 182, 0.42);
+  }
+
+  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .peek-label-day,
+  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .peek-label-day,
+  :global(:root:not([data-sight])) .spirit-card.is-flipped .peek-label-day {
+    display: none;
+  }
+
+  :global(:root[data-sight='babaylan']) .spirit-card:not(.is-flipped) .peek-label-night,
+  :global(:root[data-sight='mortal']) .spirit-card.is-flipped .peek-label-night,
+  :global(:root:not([data-sight])) .spirit-card.is-flipped .peek-label-night {
+    display: inline;
+  }
+
+  .spirit-heritage {
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
   }
 
   .glossary-head {
@@ -222,8 +414,9 @@ import { paths, glossary } from '../../lib/canon';
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     .paths-grid,
+    .spirits-grid,
     .glossary-grid {
       grid-template-columns: 1fr;
     }
@@ -232,25 +425,38 @@ import { paths, glossary } from '../../lib/canon';
 
 <script is:inline>
   (function () {
-    function initGlossarySearch() {
+    function initCodex() {
       const input = document.getElementById('glossary-search');
-      if (!input || input.dataset.bound) return;
-      input.dataset.bound = '1';
+      if (input && !input.dataset.bound) {
+        input.dataset.bound = '1';
+        const cards = document.querySelectorAll('.glossary-card');
+        input.addEventListener('input', function () {
+          const q = input.value.trim().toLowerCase();
+          cards.forEach(function (card) {
+            const hay = card.getAttribute('data-search') || '';
+            card.style.display = !q || hay.includes(q) ? 'block' : 'none';
+          });
+        });
+      }
 
-      const cards = document.querySelectorAll('.glossary-card');
-      input.addEventListener('input', function () {
-        const q = input.value.trim().toLowerCase();
-        cards.forEach(function (card) {
-          const hay = card.getAttribute('data-search') || '';
-          card.style.display = !q || hay.includes(q) ? 'block' : 'none';
+      document.querySelectorAll('[data-spirit-card]').forEach(function (card) {
+        const btn = card.querySelector('.spirit-peek-btn');
+        if (!btn || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+          const flipped = card.classList.toggle('is-flipped');
+          btn.setAttribute('aria-pressed', String(flipped));
+          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
+            window.babaylanAudio.playOrbChime(flipped);
+          }
         });
       });
     }
 
-    if (!window.__glossarySearchBound) {
-      window.__glossarySearchBound = true;
-      document.addEventListener('astro:page-load', initGlossarySearch);
+    if (!window.__codexPageLoadBound) {
+      window.__codexPageLoadBound = true;
+      document.addEventListener('astro:page-load', initCodex);
     }
-    initGlossarySearch();
+    initCodex();
   })();
 </script>

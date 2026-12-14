@@ -25,7 +25,12 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
   description={tale.data.excerpt}
   activeNav="tales"
 >
-  <article class="tale-article">
+  <!-- SLIM TOP READING PROGRESS HAIRLINE -->
+  <div class="read-progress-track" aria-hidden="true">
+    <div class="read-progress-bar" id="read-progress-bar"></div>
+  </div>
+
+  <article class="tale-article" id="tale-article">
     <header class="tale-header">
       <div class="container-narrow">
         <a href="/tales" class="back-link">← All Tales &amp; Chronicles</a>
@@ -38,9 +43,18 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
         <h1>{tale.data.title}</h1>
         <p class="lead" style="margin-top:0.65rem;">{tale.data.subtitle}</p>
-        <p class="gloss-hint">
-          Hover or tap any <em>dotted term</em> for an instant Nusantara gloss &amp; pronunciation.
-        </p>
+
+        <div class="reader-bar">
+          <p class="gloss-hint">
+            Hover or tap any <em>dotted term</em> for an instant Nusantara gloss &amp; pronunciation.
+          </p>
+          <div class="reader-controls" role="group" aria-label="Reading text size">
+            <span class="reader-ctrl-label">Text</span>
+            <button type="button" class="reader-btn" data-font-scale="0.92" aria-label="Smaller text">A−</button>
+            <button type="button" class="reader-btn is-active" data-font-scale="1" aria-label="Default text">A</button>
+            <button type="button" class="reader-btn" data-font-scale="1.14" aria-label="Larger text">A+</button>
+          </div>
+        </div>
       </div>
 
       {tale.data.cover && (
@@ -53,7 +67,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
     </header>
 
     <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
-      <div class="prose">
+      <div class="prose" id="tale-prose">
         <Content />
       </div>
 
@@ -117,6 +131,24 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 </BaseLayout>
 
 <style>
+  .read-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 80;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .read-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-warm), var(--accent));
+    transition: width 80ms linear;
+  }
+
   .tale-header {
     padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
   }
@@ -132,12 +164,57 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
     text-decoration: underline;
   }
 
+  .reader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+
   .gloss-hint {
     font-family: var(--font-ui);
     font-size: 0.8rem;
     color: var(--ink-subtle);
-    margin-top: 0.9rem;
-    margin-bottom: 0;
+    margin: 0;
+  }
+
+  .reader-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .reader-ctrl-label {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-right: 0.25rem;
+  }
+
+  .reader-btn {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.56rem;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+  }
+
+  .reader-btn:hover,
+  .reader-btn.is-active {
+    border-color: var(--accent-warm);
+    color: var(--ink);
+    background: var(--bg-elevated);
   }
 
   .tale-hero-img {
@@ -208,3 +285,50 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
     }
   }
 </style>
+
+<script is:inline>
+  (function () {
+    function initTaleReader() {
+      const bar = document.getElementById('read-progress-bar');
+      const prose = document.getElementById('tale-prose');
+      const btns = document.querySelectorAll('.reader-btn[data-font-scale]');
+
+      function updateProgress() {
+        const b = document.getElementById('read-progress-bar');
+        if (!b) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        b.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      if (bar) updateProgress();
+      if (!window.__taleProgressBound) {
+        window.__taleProgressBound = true;
+        window.addEventListener('scroll', updateProgress, { passive: true });
+      }
+
+      const savedScale = localStorage.getItem('babaylan-reader-scale');
+      if (prose && savedScale) {
+        prose.style.fontSize = `${(1.12 * Number(savedScale)).toFixed(3)}rem`;
+        btns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-font-scale') === savedScale));
+      }
+
+      btns.forEach(function (btn) {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+          const scale = btn.getAttribute('data-font-scale') || '1';
+          if (prose) prose.style.fontSize = `${(1.12 * Number(scale)).toFixed(3)}rem`;
+          localStorage.setItem('babaylan-reader-scale', scale);
+          btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+    }
+
+    if (!window.__taleReaderBound) {
+      window.__taleReaderBound = true;
+      document.addEventListener('astro:page-load', initTaleReader);
+    }
+    initTaleReader();
+  })();
+</script>

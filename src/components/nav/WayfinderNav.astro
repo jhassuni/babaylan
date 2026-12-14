@@ -69,11 +69,32 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
 
   <div class="hud-controls">
     <button
+      id="global-audio-toggle"
+      type="button"
+      class="hud-pill hud-audio-btn"
+      aria-pressed="false"
+      aria-label="Toggle ambient sea and kulintang soundscape"
+      title="Ambient soundscape (muted by default)"
+    >
+      <svg class="audio-icon audio-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+      <svg class="audio-icon audio-icon-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span class="audio-label" id="audio-toggle-label">Sound</span>
+    </button>
+
+    <button
       id="global-veil-toggle"
       type="button"
       class="hud-pill hud-veil"
       aria-pressed="false"
-      title="Switch between Mortal Sight (Day / Gold) and Babaylan Sight (Night / Pearl)"
+      title="Switch between Path of Blood (Sunlit Sight) and Path of Spirit (Babaylan Sight)"
     >
       <span class="veil-indicator" aria-hidden="true"></span>
       <span id="veil-toggle-label">Lift the Veil</span>
@@ -613,12 +634,258 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
     .dock-dot {
       display: none;
     }
+
+    .audio-label {
+      display: none;
+    }
+  }
+
+  .hud-audio-btn .audio-icon-on {
+    display: none;
+  }
+
+  .hud-audio-btn[aria-pressed='true'] .audio-icon-off {
+    display: none;
+  }
+
+  .hud-audio-btn[aria-pressed='true'] .audio-icon-on {
+    display: inline;
+    color: #f0bc68;
+  }
+
+  :global(:root[data-sight='babaylan']) .hud-audio-btn[aria-pressed='true'] .audio-icon-on {
+    color: #62e8e0;
   }
 </style>
 
 <script is:inline>
   (function () {
+    // Persistent Web Audio API Sea-Swell (Blood/Sunlit) + Kulintang/Agung Drone (Spirit/Babaylan)
+    if (!window.babaylanAudio) {
+      const engine = {
+        ctx: null,
+        enabled: false,
+        master: null,
+        surfGain: null,
+        spiritGain: null,
+
+        ensureCtx() {
+          if (this.ctx) return this.ctx;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          const ctx = new AudioCtx();
+          this.ctx = ctx;
+
+          const master = ctx.createGain();
+          master.gain.value = 0.0001;
+          master.connect(ctx.destination);
+          this.master = master;
+
+          // 1. Tropical Lagoon Surf (filtered pink-ish noise with slow ocean wave LFO)
+          const bufSize = ctx.sampleRate * 4;
+          const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2) * 0.55;
+          }
+          const surfSrc = ctx.createBufferSource();
+          surfSrc.buffer = noiseBuf;
+          surfSrc.loop = true;
+
+          const surfFilter = ctx.createBiquadFilter();
+          surfFilter.type = 'lowpass';
+          surfFilter.frequency.value = 460;
+          surfFilter.Q.value = 0.8;
+
+          const waveLfo = ctx.createOscillator();
+          waveLfo.type = 'sine';
+          waveLfo.frequency.value = 0.11;
+          const waveLfoGain = ctx.createGain();
+          waveLfoGain.gain.value = 180;
+          waveLfo.connect(waveLfoGain);
+          waveLfoGain.connect(surfFilter.frequency);
+          waveLfo.start();
+
+          const surfGain = ctx.createGain();
+          surfGain.gain.value = 0.24;
+          surfSrc.connect(surfFilter);
+          surfFilter.connect(surfGain);
+          surfGain.connect(master);
+          surfSrc.start();
+          this.surfGain = surfGain;
+
+          // 2. Babaylan Sight — Warm Bronze Kulintang / Agung Harmonic Pad (D3, A3, E4, F#4)
+          const spiritGain = ctx.createGain();
+          spiritGain.gain.value = 0.0001;
+          spiritGain.connect(master);
+          this.spiritGain = spiritGain;
+
+          const droneFreqs = [146.83, 220.0, 329.63, 369.99];
+          droneFreqs.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            osc.type = idx < 2 ? 'sine' : 'triangle';
+            osc.frequency.value = freq;
+
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 620;
+
+            const g = ctx.createGain();
+            g.gain.value = idx === 0 ? 0.055 : idx === 1 ? 0.036 : 0.016;
+
+            const breath = ctx.createOscillator();
+            breath.frequency.value = 0.07 + idx * 0.025;
+            const breathGain = ctx.createGain();
+            breathGain.gain.value = g.gain.value * 0.35;
+            breath.connect(breathGain);
+            breathGain.connect(g.gain);
+            breath.start();
+
+            osc.connect(lp);
+            lp.connect(g);
+            g.connect(spiritGain);
+            osc.start();
+          });
+
+          return ctx;
+        },
+
+        syncSight() {
+          if (!this.ctx || !this.surfGain || !this.spiritGain) return;
+          const now = this.ctx.currentTime;
+          const isSpirit = document.documentElement.getAttribute('data-sight') === 'babaylan';
+          this.surfGain.gain.cancelScheduledValues(now);
+          this.spiritGain.gain.cancelScheduledValues(now);
+          this.surfGain.gain.setTargetAtTime(isSpirit ? 0.08 : 0.24, now, 0.45);
+          this.spiritGain.gain.setTargetAtTime(isSpirit ? 0.85 : 0.0001, now, 0.55);
+        },
+
+        toggle() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return false;
+          if (ctx.state === 'suspended') ctx.resume();
+          this.enabled = !this.enabled;
+          const now = ctx.currentTime;
+          this.master.gain.cancelScheduledValues(now);
+          this.master.gain.setTargetAtTime(this.enabled ? 0.55 : 0.0001, now, 0.28);
+          this.syncSight();
+          if (this.enabled) {
+            this.playOrbChime(document.documentElement.getAttribute('data-sight') === 'babaylan');
+          }
+          return this.enabled;
+        },
+
+        playVeilChime(isSpirit) {
+          if (!this.enabled || !this.ctx || !this.master) return;
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          const freqs = isSpirit ? [220, 329.63, 440] : [293.66, 440, 587.33];
+          freqs.forEach(function (f, i) {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.04);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, now + i * 0.04);
+            g.gain.exponentialRampToValueAtTime(0.08 / (i + 1), now + i * 0.04 + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.04 + 1.8);
+            osc.connect(g);
+            g.connect(engine.master);
+            osc.start(now + i * 0.04);
+            osc.stop(now + i * 0.04 + 1.9);
+          });
+        },
+
+        playOrbChime(isSpirit) {
+          if (!this.enabled || !this.ctx || !this.master) return;
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          const base = isSpirit ? 587.33 : 523.25;
+          [base, base * 1.5].forEach(function (f, i) {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(i === 0 ? 0.09 : 0.035, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+            osc.connect(g);
+            g.connect(engine.master);
+            osc.start(now);
+            osc.stop(now + 0.95);
+          });
+        },
+
+        playPukawDrum() {
+          if (!this.enabled || !this.ctx || !this.master) return;
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          // Deep resonant agung / Pukaw drum thrum
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(118, now);
+          osc.frequency.exponentialRampToValueAtTime(64, now + 0.45);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.28, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 1.65);
+
+          // Metallic bronze overtone
+          const gong = ctx.createOscillator();
+          gong.type = 'sine';
+          gong.frequency.setValueAtTime(220, now);
+          const gg = ctx.createGain();
+          gg.gain.setValueAtTime(0.0001, now);
+          gg.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+          gg.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+          gong.connect(gg);
+          gg.connect(this.master);
+          gong.start(now);
+          gong.stop(now + 2.15);
+        },
+      };
+
+      window.babaylanAudio = engine;
+      window.addEventListener('babaylan-sight-change', function (e) {
+        engine.syncSight();
+        const isSpirit = e && e.detail && e.detail.sight === 'babaylan';
+        engine.playVeilChime(isSpirit);
+      });
+    }
+
+    function initAudioButton() {
+      const btn = document.getElementById('global-audio-toggle');
+      const label = document.getElementById('audio-toggle-label');
+      if (!btn) return;
+
+      function syncBtn() {
+        const on = Boolean(window.babaylanAudio && window.babaylanAudio.enabled);
+        btn.setAttribute('aria-pressed', String(on));
+        if (label) label.textContent = on ? 'Sound On' : 'Sound';
+      }
+
+      if (!btn.dataset.audioBound) {
+        btn.dataset.audioBound = '1';
+        btn.addEventListener('click', function () {
+          if (window.babaylanAudio) {
+            window.babaylanAudio.toggle();
+            syncBtn();
+          }
+        });
+      }
+      syncBtn();
+    }
+
     function initCompass() {
+      initAudioButton();
       const portal = document.getElementById('compass-portal');
       const openBtn = document.getElementById('compass-open-btn');
       const dockBtn = document.getElementById('dock-compass-btn');
