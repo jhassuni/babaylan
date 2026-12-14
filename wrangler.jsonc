@@ -15,12 +15,11 @@
       "database_name": "babaylan",
       "database_id": "ad0c1424-3801-4481-9ad2-b25fcd833c16"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "babaylan-media"
+    }
   ]
-  // Uncomment after creating your R2 bucket in Cloudflare Dashboard (e.g. "babaylan-media"):
-  // ,"r2_buckets": [
-  //   {
-  //     "binding": "MEDIA",
-  //     "bucket_name": "babaylan-media"
-  //   }
-  // ]
 }

@@ -269,6 +269,7 @@ const categories = [
             data-order={entry.order}
             data-search={`${entry.title} ${entry.categoryLabel} ${entry.meta} ${entry.regionName} ${entry.summary} ${entry.note ?? ''}`.toLowerCase()}
           >
+            <div class="lib-card-media" data-media-slot hidden></div>
             <div class="lib-card-top">
               <div class="lib-card-badges">
                 <span class={`lib-cat-pill cat-${entry.category}`}>{entry.categoryLabel}</span>
@@ -577,6 +578,30 @@ const categories = [
     box-shadow: 0 0 0 2px var(--accent), var(--shadow-lg);
   }
 
+  .lib-card-media {
+    margin: -1.35rem -1.4rem 1rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0d1d27;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .lib-card-media[hidden] {
+    display: none;
+  }
+
+  .lib-card-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .lib-card:hover .lib-card-media :global(img) {
+    transform: scale(1.03);
+  }
+
   .lib-card-top {
     display: grid;
     gap: 0.45rem;
@@ -847,6 +872,35 @@ const categories = [
         }
       }
 
+      // Hydrate any R2-uploaded artwork for Library entries
+      async function hydrateLibraryMedia() {
+        try {
+          const res = await fetch('/api/media', { credentials: 'same-origin' });
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || !ct.includes('application/json')) return;
+          const data = await res.json();
+          const assets = (data && data.assets) || [];
+          const seen = new Set();
+          assets.forEach(function (a) {
+            if (!a || !a.entityId || seen.has(a.entityId)) return;
+            if (!(a.contentType || '').startsWith('image/')) return;
+            const card = allCards.find((c) => c.dataset.entryId === a.entityId);
+            if (!card) return;
+            const slot = card.querySelector('[data-media-slot]');
+            if (!slot) return;
+            seen.add(a.entityId);
+            const img = document.createElement('img');
+            img.src = a.url;
+            img.alt = a.altText || card.dataset.entryTitle || 'Archive artwork';
+            img.loading = 'lazy';
+            slot.innerHTML = '';
+            slot.appendChild(img);
+            slot.hidden = false;
+          });
+        } catch {}
+      }
+
+      hydrateLibraryMedia();
       setTimeout(checkDeepLink, 180);
     }
 

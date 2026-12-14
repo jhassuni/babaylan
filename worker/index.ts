@@ -878,6 +878,30 @@ export default {
           );
         }
 
+        // Media: Delete Uploaded Asset (Owner or Admin)
+        if (pathname.startsWith('/api/media/') && request.method === 'DELETE') {
+          if (!user) return jsonResponse({ ok: false, error: 'Sign in required.' }, 401);
+          const mediaId = decodeURIComponent(pathname.slice('/api/media/'.length));
+          if (!mediaId) return jsonResponse({ ok: false, error: 'Media ID required.' }, 400);
+
+          const existing = await env.DB.prepare(
+            `SELECT id, r2_key, uploaded_by FROM media_assets WHERE id = ? LIMIT 1`
+          )
+            .bind(mediaId)
+            .first<{ id: string; r2_key: string; uploaded_by: string | null }>();
+
+          if (!existing) return jsonResponse({ ok: false, error: 'Media asset not found.' }, 404);
+          if (existing.uploaded_by && existing.uploaded_by !== user.id && user.role !== 'admin') {
+            return jsonResponse({ ok: false, error: 'Not permitted to delete this media asset.' }, 403);
+          }
+
+          if (env.MEDIA) {
+            await env.MEDIA.delete(existing.r2_key);
+          }
+          await env.DB.prepare(`DELETE FROM media_assets WHERE id = ?`).bind(mediaId).run();
+          return jsonResponse({ ok: true }, 200, setCookies);
+        }
+
         return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, setCookies);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unexpected server error';
