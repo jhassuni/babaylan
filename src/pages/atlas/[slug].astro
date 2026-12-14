@@ -102,6 +102,25 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
       </div>
 
       <aside class="dossier-sidebar">
+        <a href="/atlas" class="card atlas-locator-card" aria-label={`View ${region.name} on the full Atlas of Nusantara`}>
+          <div class="atlas-locator-stage">
+            <img
+              src="/images/nusantara-atlas.jpg"
+              alt={`Canonical hand-drawn map of Nusantara showing ${region.name}`}
+              loading="lazy"
+            />
+            <span
+              class="atlas-locator-beacon"
+              style={`left:${region.mapPos.x}%;top:${region.mapPos.y}%;`}
+              aria-hidden="true"
+            ></span>
+          </div>
+          <div class="atlas-locator-foot">
+            <span>{region.compass}</span>
+            <strong>Open Full Atlas →</strong>
+          </div>
+        </a>
+
         <div class="card sidebar-box">
           <h3>Chronicles Set Here</h3>
           {regionTales.length > 0 ? (
@@ -197,6 +216,74 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
   .dossier-sidebar {
     display: grid;
     gap: 1.25rem;
+  }
+
+  .atlas-locator-card {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    transition: transform 220ms var(--ease-out), border-color 220ms ease;
+  }
+
+  .atlas-locator-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-warm);
+  }
+
+  .atlas-locator-stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #efe9d8;
+  }
+
+  .atlas-locator-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 450ms ease, transform 420ms var(--ease-out);
+  }
+
+  .atlas-locator-card:hover .atlas-locator-stage img {
+    transform: scale(1.03);
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-locator-stage img {
+    filter: brightness(0.58) contrast(1.1) saturate(0.88) hue-rotate(-14deg);
+  }
+
+  .atlas-locator-beacon {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 30% 26%, #fffbe2 0%, #fde088 26%, #e6ad3a 60%, #8f560a 100%);
+    box-shadow: 0 0 18px 5px rgba(253, 214, 110, 0.85), 0 4px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  :global(:root[data-sight='babaylan']) .atlas-locator-beacon {
+    background: radial-gradient(circle at 29% 25%, #ffffff 0%, #e8f8fa 32%, #8ac2cb 72%, #2b5163 100%);
+    box-shadow: 0 0 20px 6px rgba(196, 244, 248, 0.88), 0 0 8px rgba(53, 194, 182, 0.6);
+  }
+
+  .atlas-locator-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.78rem 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+  }
+
+  .atlas-locator-foot span {
+    color: var(--ink-subtle);
+  }
+
+  .atlas-locator-foot strong {
+    color: var(--accent);
+    font-weight: 600;
   }
 
   .sidebar-box {
