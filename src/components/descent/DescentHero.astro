@@ -108,7 +108,6 @@ const waypoints = [
           aria-label={`${wp.label} — ${wp.tag}`}
         >
           <span class="orb-beacon" aria-hidden="true">
-            <span class="orb-halo"></span>
             <span class="orb-jewel"></span>
           </span>
           <span class="wp-tag-mini">{wp.label}</span>
@@ -132,10 +131,6 @@ const waypoints = [
         <div class="hero-actions">
           <a href="/atlas" class="btn btn-primary">Explore the Atlas</a>
           <a href="/tales" class="btn btn-hero-ghost">Read the Tales</a>
-          <button type="button" class="btn btn-hero-veil" id="hero-veil-btn">
-            <span class="veil-dot" aria-hidden="true"></span>
-            <span id="hero-veil-text">Lift the Veil</span>
-          </button>
         </div>
 
         <!-- CAROUSEL SCENE INDICATOR -->
@@ -235,6 +230,11 @@ const waypoints = [
     height: 100%;
     object-fit: cover;
     object-position: center 42%;
+    transition: filter 450ms ease;
+  }
+
+  :global(:root[data-sight='babaylan']) .hero-slide img {
+    filter: brightness(0.84) saturate(0.95) contrast(1.04);
   }
 
   .hero-slide.is-active {
@@ -256,23 +256,39 @@ const waypoints = [
     z-index: 1;
   }
 
+  /* Airy sunlit scrim in Day mode — protects left copy without darkening sky/water */
   .hero-scrim {
     position: absolute;
     inset: 0;
     z-index: 4;
     background:
-      radial-gradient(circle at 20% 76%, rgba(8, 19, 27, 0.78) 0%, rgba(8, 19, 27, 0.16) 54%),
+      radial-gradient(ellipse 58% 66% at 18% 76%, rgba(10, 26, 38, 0.72) 0%, rgba(10, 26, 38, 0.28) 54%, rgba(10, 26, 38, 0) 82%),
       linear-gradient(
         180deg,
-        rgba(8, 19, 27, 0.32) 0%,
-        rgba(8, 19, 27, 0.14) 38%,
-        rgba(8, 19, 27, 0.9) 93%,
+        rgba(10, 26, 38, 0.14) 0%,
+        rgba(10, 26, 38, 0) 24%,
+        rgba(10, 26, 38, 0.08) 64%,
+        rgba(8, 19, 27, 0.78) 95%,
         #08131b 100%
       );
     pointer-events: none;
+    transition: background 450ms ease;
   }
 
-  /* Gold (Day / Mortal Sight) & Pearl (Night / Babaylan Sight) Waypoints */
+  :global(:root[data-sight='babaylan']) .hero-scrim {
+    background:
+      radial-gradient(ellipse 62% 70% at 18% 76%, rgba(6, 17, 26, 0.82) 0%, rgba(6, 17, 26, 0.34) 56%, rgba(6, 17, 26, 0.12) 86%),
+      linear-gradient(
+        180deg,
+        rgba(6, 17, 26, 0.32) 0%,
+        rgba(6, 17, 26, 0.12) 34%,
+        rgba(6, 17, 26, 0.24) 68%,
+        rgba(8, 19, 27, 0.88) 95%,
+        #08131b 100%
+      );
+  }
+
+  /* Pure Sculptural Gold (Day) & Maluku Pearl (Night) Waypoints — Zero Outer Circles */
   .hero-waypoints {
     position: absolute;
     inset: 0;
@@ -286,7 +302,7 @@ const waypoints = [
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     outline: none;
     z-index: 6;
   }
@@ -306,92 +322,109 @@ const waypoints = [
     flex-shrink: 0;
   }
 
-  .orb-halo {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid rgba(246, 206, 118, 0.72);
-    background: radial-gradient(circle, rgba(240, 185, 72, 0.24) 0%, rgba(240, 185, 72, 0) 70%);
-    transition: transform 320ms var(--ease-out), border-color 320ms ease, background 320ms ease;
-  }
-
-  /* Precolonial Philippine Gold Orb (Mortal Sight — Day) */
+  /* Precolonial Philippine Gold Sphere (Mortal Sight — Day) */
   .orb-jewel {
-    width: 18px;
-    height: 18px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: radial-gradient(
-      circle at 32% 28%,
-      #fff8d6 0%,
-      #f5c962 34%,
-      #c98922 72%,
-      #6f430b 100%
-    );
-    box-shadow:
-      0 0 16px rgba(245, 201, 98, 0.75),
-      inset -2px -3px 5px rgba(84, 46, 6, 0.55),
-      inset 1px 1px 3px rgba(255, 250, 224, 0.9);
-    transition: transform 280ms var(--ease-out), background 420ms ease, box-shadow 420ms ease;
-  }
-
-  /* Maluku Sea-Pearl / Mutiara Orb (Babaylan Sight — Night) */
-  :global(:root[data-sight='babaylan']) .orb-halo {
-    border-color: rgba(212, 240, 242, 0.76);
-    background: radial-gradient(circle, rgba(164, 232, 234, 0.26) 0%, rgba(164, 232, 234, 0) 72%);
-  }
-
-  :global(:root[data-sight='babaylan']) .orb-jewel {
     background: radial-gradient(
       circle at 30% 26%,
-      #ffffff 0%,
-      #eef7f8 28%,
-      #b7dce0 58%,
-      #598e9b 86%,
-      #224252 100%
+      #fffbe2 0%,
+      #fde088 24%,
+      #e6ad3a 56%,
+      #b57414 82%,
+      #6a3d06 100%
     );
     box-shadow:
-      0 0 20px rgba(206, 244, 246, 0.85),
-      0 0 8px rgba(53, 194, 182, 0.55),
-      inset -2px -3px 6px rgba(34, 66, 82, 0.45),
-      inset 2px 2px 4px rgba(255, 255, 255, 0.98);
+      0 6px 18px rgba(42, 24, 4, 0.45),
+      0 0 12px rgba(246, 200, 92, 0.42),
+      inset -4px -5px 8px rgba(84, 46, 6, 0.52),
+      inset 3px 3px 6px rgba(255, 253, 236, 0.92);
+    transition: transform 300ms var(--ease-out), background 420ms ease, box-shadow 320ms ease;
   }
 
-  .waypoint:hover .orb-halo,
-  .waypoint:focus-visible .orb-halo,
-  .waypoint.is-spotlight .orb-halo {
-    transform: scale(1.34);
+  /* Maluku Sea-Pearl / Mutiara Sphere (Babaylan Sight — Night) */
+  :global(:root[data-sight='babaylan']) .orb-jewel {
+    background: radial-gradient(
+      circle at 29% 25%,
+      #ffffff 0%,
+      #f2fbfc 24%,
+      #cde7eb 52%,
+      #78adb8 80%,
+      #2b5163 100%
+    );
+    box-shadow:
+      0 6px 20px rgba(4, 15, 22, 0.55),
+      0 0 14px rgba(196, 240, 244, 0.48),
+      inset -4px -5px 8px rgba(34, 66, 82, 0.45),
+      inset 3px 3px 6px rgba(255, 255, 255, 0.98);
   }
 
+  /* Radiant Glow Only on Hover / Active Spotlight */
   .waypoint:hover .orb-jewel,
-  .waypoint:focus-visible .orb-jewel,
+  .waypoint:focus-visible .orb-jewel {
+    transform: scale(1.24);
+    box-shadow:
+      0 0 28px 8px rgba(253, 214, 110, 0.85),
+      0 0 54px 16px rgba(245, 186, 66, 0.45),
+      inset -3px -4px 7px rgba(84, 46, 6, 0.42),
+      inset 3px 3px 7px rgba(255, 254, 242, 0.98);
+  }
+
   .waypoint.is-spotlight .orb-jewel {
-    transform: scale(1.16);
+    transform: scale(1.12);
+    box-shadow:
+      0 0 22px 5px rgba(250, 206, 102, 0.68),
+      0 0 40px 10px rgba(240, 180, 62, 0.3),
+      inset -3px -4px 7px rgba(84, 46, 6, 0.46),
+      inset 3px 3px 6px rgba(255, 253, 236, 0.95);
+  }
+
+  :global(:root[data-sight='babaylan']) .waypoint:hover .orb-jewel,
+  :global(:root[data-sight='babaylan']) .waypoint:focus-visible .orb-jewel {
+    transform: scale(1.24);
+    box-shadow:
+      0 0 30px 9px rgba(214, 248, 252, 0.9),
+      0 0 56px 18px rgba(72, 212, 206, 0.5),
+      inset -3px -4px 7px rgba(34, 66, 82, 0.38),
+      inset 3px 3px 7px rgba(255, 255, 255, 1);
+  }
+
+  :global(:root[data-sight='babaylan']) .waypoint.is-spotlight .orb-jewel {
+    transform: scale(1.12);
+    box-shadow:
+      0 0 22px 6px rgba(206, 244, 248, 0.72),
+      0 0 40px 12px rgba(53, 194, 182, 0.34),
+      inset -3px -4px 7px rgba(34, 66, 82, 0.42),
+      inset 3px 3px 6px rgba(255, 255, 255, 0.98);
   }
 
   .wp-tag-mini {
     font-family: var(--font-ui);
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     font-weight: 600;
     letter-spacing: 0.03em;
     color: #faf6ee;
-    padding: 0.32rem 0.72rem;
+    padding: 0.34rem 0.76rem;
     border-radius: 999px;
-    background: rgba(8, 19, 27, 0.68);
+    background: rgba(8, 22, 32, 0.62);
     border: 1px solid rgba(246, 240, 228, 0.24);
     backdrop-filter: blur(10px);
     white-space: nowrap;
-    transition: border-color 220ms ease, background-color 220ms ease;
+    transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
   }
 
   .waypoint.is-spotlight .wp-tag-mini,
   .waypoint:hover .wp-tag-mini {
-    border-color: rgba(245, 201, 98, 0.75);
-    background: rgba(8, 19, 27, 0.86);
+    border-color: rgba(253, 214, 110, 0.8);
+    background: rgba(8, 22, 32, 0.84);
+    box-shadow: 0 4px 18px rgba(245, 186, 66, 0.28);
   }
 
   :global(:root[data-sight='babaylan']) .waypoint.is-spotlight .wp-tag-mini,
   :global(:root[data-sight='babaylan']) .waypoint:hover .wp-tag-mini {
-    border-color: rgba(206, 244, 246, 0.75);
+    border-color: rgba(206, 244, 248, 0.82);
+    box-shadow: 0 4px 18px rgba(72, 212, 206, 0.3);
   }
 
   .wp-card {
@@ -475,30 +508,32 @@ const waypoints = [
   .hero-kicker {
     font-family: var(--font-ui);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #f0bc68;
+    color: #ffe29e;
+    text-shadow: 0 2px 14px rgba(5, 16, 26, 0.9), 0 1px 4px rgba(5, 16, 26, 0.95);
     display: block;
     margin-bottom: 0.8rem;
   }
 
   .hero-headline {
     color: #faf6ee;
-    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.65);
+    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.72), 0 1px 6px rgba(4, 12, 18, 0.6);
     margin-bottom: 1rem;
     font-size: clamp(2.15rem, 4vw, 3.45rem);
   }
 
   .hero-headline em {
     font-style: italic;
-    color: #f3c574;
+    color: #ffd77a;
   }
 
   .hero-sub {
     font-size: clamp(0.98rem, 1.3vw, 1.12rem);
     line-height: 1.6;
-    color: rgba(246, 240, 228, 0.88);
+    color: rgba(250, 246, 238, 0.94);
+    text-shadow: 0 2px 14px rgba(4, 12, 18, 0.78);
     max-width: 48ch;
     margin-bottom: 1.55rem;
   }
@@ -520,29 +555,6 @@ const waypoints = [
   .btn-hero-ghost:hover {
     background: rgba(246, 240, 228, 0.22);
     border-color: rgba(246, 240, 228, 0.65);
-  }
-
-  .btn-hero-veil {
-    background: rgba(8, 19, 27, 0.64);
-    border: 1px solid rgba(240, 188, 104, 0.45);
-    color: #f7d9a0;
-    backdrop-filter: blur(8px);
-  }
-
-  .btn-hero-veil:hover {
-    background: rgba(8, 19, 27, 0.84);
-    border-color: #f0bc68;
-  }
-
-  .veil-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #fff6cf, #d89626);
-  }
-
-  :global(:root[data-sight='babaylan']) .veil-dot {
-    background: radial-gradient(circle at 30% 30%, #ffffff, #7bd6d6);
   }
 
   /* Slide Progress Controls */
@@ -587,7 +599,7 @@ const waypoints = [
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(246, 240, 228, 0.76);
+    color: rgba(246, 240, 228, 0.84);
   }
 
   /* Ilalim Descent Section */
@@ -725,6 +737,7 @@ const waypoints = [
 
 <script is:inline>
   (function () {
+    const AUTO_INTERVAL_MS = 30000;
     let autoTimer = null;
 
     function clearAutoTimer() {
@@ -748,18 +761,9 @@ const waypoints = [
       const dots = Array.from(stage.querySelectorAll('.slide-dot'));
       const waypoints = Array.from(stage.querySelectorAll('.waypoint'));
       const captionEl = document.getElementById('hero-slide-caption');
-      const heroVeilBtn = document.getElementById('hero-veil-btn');
 
       let currentIndex = 0;
       let isHoverPaused = false;
-
-      function syncHeroBtn() {
-        const heroVeilText = document.getElementById('hero-veil-text');
-        const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
-        if (heroVeilText) {
-          heroVeilText.textContent = isBabaylan ? 'Sunlit Sight' : 'Lift the Veil';
-        }
-      }
 
       function goToSlide(nextIndex) {
         if (nextIndex === currentIndex || !slides[nextIndex]) return;
@@ -800,7 +804,7 @@ const waypoints = [
 
       function startAutoPlay() {
         clearAutoTimer();
-        if (prefersReduced) return;
+        if (prefersReduced || isHoverPaused) return;
         autoTimer = setInterval(function () {
           if (isHoverPaused || document.hidden) return;
           if (!document.getElementById('hero-stage')) {
@@ -808,18 +812,20 @@ const waypoints = [
             return;
           }
           goToSlide((currentIndex + 1) % slides.length);
-        }, 4800);
+        }, AUTO_INTERVAL_MS);
       }
 
-      // Hovering any Gold/Pearl orb reveals its corresponding world image immediately
+      // Hovering any Gold/Pearl orb turns the carousel OFF and reveals its vista immediately
       waypoints.forEach(function (wp) {
         const target = Number(wp.getAttribute('data-slide-target'));
         function focusOrb() {
           isHoverPaused = true;
+          clearAutoTimer();
           if (!Number.isNaN(target)) goToSlide(target);
         }
         function releaseOrb() {
           isHoverPaused = false;
+          startAutoPlay();
         }
         wp.addEventListener('mouseenter', focusOrb);
         wp.addEventListener('focus', focusOrb);
@@ -835,20 +841,6 @@ const waypoints = [
         });
       });
 
-      if (heroVeilBtn) {
-        heroVeilBtn.addEventListener('click', function () {
-          const current = document.documentElement.getAttribute('data-sight') === 'babaylan' ? 'babaylan' : 'mortal';
-          if (window.setBabaylanSight) {
-            window.setBabaylanSight(current === 'babaylan' ? 'mortal' : 'babaylan');
-          }
-        });
-      }
-
-      if (!window.__heroSightListener) {
-        window.__heroSightListener = true;
-        window.addEventListener('babaylan-sight-change', syncHeroBtn);
-      }
-      syncHeroBtn();
       startAutoPlay();
 
       if (!prefersReduced && !window.__ilalimScrollBound) {

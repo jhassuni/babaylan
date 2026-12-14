@@ -84,7 +84,6 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
           aria-label={`Inspect ${zone.name} — ${zone.epithet}`}
         >
           <span class="zone-orb" aria-hidden="true">
-            <span class="zone-orb-ring"></span>
             <span class="zone-orb-jewel"></span>
           </span>
           <span class="zone-plaque">
@@ -103,7 +102,6 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
           aria-label={`Inspect ${seaRoad.name} — ${seaRoad.epithet}`}
         >
           <span class="zone-orb zone-orb-sm" aria-hidden="true">
-            <span class="zone-orb-ring"></span>
             <span class="zone-orb-jewel"></span>
           </span>
           <span class="zone-plaque zone-plaque-sm">
@@ -284,76 +282,82 @@ const seaRoad = regions.find((r) => r.id === 'region:sea-road');
 
   .zone-orb {
     position: relative;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
   }
 
   .zone-orb-sm {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
 
-  .zone-orb-ring {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 50%;
-    border: 1.5px solid rgba(246, 206, 118, 0.85);
-    background: rgba(8, 19, 27, 0.24);
-    backdrop-filter: blur(3px);
-    transition: transform 280ms var(--ease-out), border-color 300ms ease;
-  }
-
-  /* Day = Precolonial Gold Orb */
+  /* Day = Pure Precolonial Gold Sphere (No Outer Circle) */
   .zone-orb-jewel {
     position: relative;
     z-index: 2;
-    width: 17px;
-    height: 17px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: radial-gradient(
-      circle at 32% 28%,
-      #fff8d6 0%,
-      #f5c962 36%,
-      #c98922 72%,
-      #6f430b 100%
+      circle at 30% 26%,
+      #fffbe2 0%,
+      #fde088 24%,
+      #e6ad3a 56%,
+      #b57414 82%,
+      #6a3d06 100%
     );
     box-shadow:
-      0 0 18px rgba(245, 201, 98, 0.9),
-      inset -2px -2px 4px rgba(84, 46, 6, 0.55);
-    transition: transform 240ms ease, background 380ms ease, box-shadow 380ms ease;
+      0 6px 16px rgba(42, 24, 4, 0.48),
+      0 0 10px rgba(246, 200, 92, 0.42),
+      inset -3px -4px 7px rgba(84, 46, 6, 0.52),
+      inset 2px 2px 5px rgba(255, 253, 236, 0.92);
+    transition: transform 280ms var(--ease-out), background 380ms ease, box-shadow 300ms ease;
   }
 
   .zone-orb-sm .zone-orb-jewel {
-    width: 11px;
-    height: 11px;
+    width: 18px;
+    height: 18px;
   }
 
-  /* Night (Babaylan Sight) = Maluku Pearl Orb */
-  :global(:root[data-sight='babaylan']) .zone-orb-ring {
-    border-color: rgba(212, 240, 242, 0.8);
-  }
-
+  /* Night (Babaylan Sight) = Pure Maluku Sea-Pearl Sphere */
   :global(:root[data-sight='babaylan']) .zone-orb-jewel {
     background: radial-gradient(
-      circle at 30% 26%,
+      circle at 29% 25%,
       #ffffff 0%,
-      #eef7f8 30%,
-      #b7dce0 60%,
-      #598e9b 88%,
-      #224252 100%
+      #f2fbfc 24%,
+      #cde7eb 52%,
+      #78adb8 80%,
+      #2b5163 100%
     );
     box-shadow:
-      0 0 18px rgba(206, 244, 246, 0.88),
-      0 0 8px rgba(53, 194, 182, 0.55);
+      0 6px 18px rgba(4, 15, 22, 0.55),
+      0 0 12px rgba(196, 240, 244, 0.48),
+      inset -3px -4px 7px rgba(34, 66, 82, 0.45),
+      inset 2px 2px 5px rgba(255, 255, 255, 0.98);
   }
 
-  .zone-marker:hover .zone-orb-ring,
-  .zone-marker.is-selected .zone-orb-ring {
-    transform: scale(1.28);
-    border-color: #ffffff;
+  .zone-marker:hover .zone-orb-jewel,
+  .zone-marker:focus-visible .zone-orb-jewel,
+  .zone-marker.is-selected .zone-orb-jewel {
+    transform: scale(1.22);
+    box-shadow:
+      0 0 26px 7px rgba(253, 214, 110, 0.85),
+      0 0 48px 14px rgba(245, 186, 66, 0.45),
+      inset -3px -4px 7px rgba(84, 46, 6, 0.42),
+      inset 2px 2px 6px rgba(255, 254, 242, 0.98);
+  }
+
+  :global(:root[data-sight='babaylan']) .zone-marker:hover .zone-orb-jewel,
+  :global(:root[data-sight='babaylan']) .zone-marker:focus-visible .zone-orb-jewel,
+  :global(:root[data-sight='babaylan']) .zone-marker.is-selected .zone-orb-jewel {
+    transform: scale(1.22);
+    box-shadow:
+      0 0 28px 8px rgba(214, 248, 252, 0.9),
+      0 0 52px 16px rgba(72, 212, 206, 0.48),
+      inset -3px -4px 7px rgba(34, 66, 82, 0.38),
+      inset 2px 2px 6px rgba(255, 255, 255, 1);
   }
 
   .zone-plaque {
