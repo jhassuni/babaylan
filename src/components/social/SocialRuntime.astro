@@ -532,15 +532,6 @@ const pathOptions = [
       } catch {}
     }
 
-    function hashSeed(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return Math.abs(h);
-    }
-
     function escapeHtml(text) {
       return String(text || '')
         .replace(/&/g, '&amp;')
@@ -570,19 +561,149 @@ const pathOptions = [
       }, 2800);
     }
 
-    // Singleton social store (D1 API-ready adapter; persists locally until Cloudflare D1 binding is enabled)
+    async function apiRequest(path, options) {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(options && options.headers ? options.headers : {}) },
+        ...options,
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('NO_WORKER_API');
+      }
+      const data = await res.json();
+      return { ok: res.ok, status: res.status, data };
+    }
+
     if (!window.babaylanSocial) {
       window.babaylanSocial = {
+        mode: 'api', // switches automatically to 'local' only if Worker /api/* is absent (e.g. plain astro preview)
+        currentUser: null,
+        summaryCache: {},
+        commentsCache: {},
         activeDrawerEntity: null,
 
         getUser() {
+          if (this.mode === 'api') return this.currentUser;
           const sessionId = readJson(KEYS.session, null);
           if (!sessionId) return null;
           const users = readJson(KEYS.users, []);
           return users.find((u) => u.id === sessionId) || null;
         },
 
-        register({ name, email, path, password }) {
+        getEntityState(entityId) {
+          if (this.mode === 'api') {
+            const entry = this.summaryCache[entityId] || {
+              counts: { heart: 0, like: 0, dislike: 0, comments: 0 },
+              mine: { heart: false, like: false, dislike: false },
+            };
+            return {
+              counts: entry.counts,
+              mine: entry.mine,
+              comments: this.commentsCache[entityId] || [],
+            };
+          }
+          const allReact = readJson(KEYS.reactions, {});
+          const mine = allReact[entityId] || { heart: false, like: false, dislike: false };
+          const allComments = readJson(KEYS.comments, {});
+          const comments = allComments[entityId] || [];
+          return {
+            counts: {
+              heart: mine.heart ? 1 : 0,
+              like: mine.like ? 1 : 0,
+              dislike: mine.dislike ? 1 : 0,
+              comments: comments.length,
+            },
+            mine,
+            comments,
+          };
+        },
+
+        async hydratePage() {
+          const idsSet = new Set();
+          document.querySelectorAll('[data-social-bar]').forEach((el) => {
+            const id = el.getAttribute('data-entity-id');
+            if (id) idsSet.add(id);
+          });
+          const inlineIds = [];
+          document.querySelectorAll('[data-inline-comment-box]').forEach((el) => {
+            const id = el.getAttribute('data-entity-id');
+            if (id) {
+              idsSet.add(id);
+              inlineIds.push(id);
+            }
+          });
+          const ids = Array.from(idsSet);
+
+          try {
+            const [meRes, sumRes] = await Promise.all([
+              apiRequest('/api/auth/me', { method: 'GET' }),
+              ids.length
+                ? apiRequest(`/api/social/summary?ids=${encodeURIComponent(ids.join(','))}`, { method: 'GET' })
+                : Promise.resolve({ ok: true, data: { items: {} } }),
+            ]);
+
+            this.mode = 'api';
+            this.currentUser = meRes.ok ? meRes.data.user || null : null;
+            if (sumRes.ok && sumRes.data && sumRes.data.items) {
+              Object.assign(this.summaryCache, sumRes.data.items);
+            }
+
+            if (inlineIds.length) {
+              await Promise.all(inlineIds.map((id) => this.fetchComments(id)));
+            }
+          } catch {
+            this.mode = 'local';
+          }
+
+          this.syncAll();
+        },
+
+        async fetchComments(entityId) {
+          if (this.mode !== 'api') return this.getEntityState(entityId).comments;
+          try {
+            const res = await apiRequest(
+              `/api/social/comments?entityId=${encodeURIComponent(entityId)}`,
+              { method: 'GET' }
+            );
+            if (res.ok && res.data && Array.isArray(res.data.comments)) {
+              this.commentsCache[entityId] = res.data.comments;
+              if (!this.summaryCache[entityId]) {
+                this.summaryCache[entityId] = {
+                  counts: { heart: 0, like: 0, dislike: 0, comments: res.data.comments.length },
+                  mine: { heart: false, like: false, dislike: false },
+                };
+              } else {
+                this.summaryCache[entityId].counts.comments = res.data.comments.length;
+              }
+              return res.data.comments;
+            }
+          } catch {}
+          return this.commentsCache[entityId] || [];
+        },
+
+        async register({ name, email, path, password }) {
+          if (this.mode === 'api') {
+            try {
+              const res = await apiRequest('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ name, email, path, password }),
+              });
+              if (!res.ok || !res.data.ok) {
+                return { ok: false, error: (res.data && res.data.error) || 'Could not create account.' };
+              }
+              this.currentUser = res.data.user;
+              await this.hydratePage();
+              return { ok: true, user: this.currentUser };
+            } catch (err) {
+              if (err && err.message !== 'NO_WORKER_API') {
+                return { ok: false, error: 'Connection issue. Please try again.' };
+              }
+              this.mode = 'local';
+            }
+          }
+
+          // Local fallback
           const users = readJson(KEYS.users, []);
           const cleanEmail = email.trim().toLowerCase();
           if (users.some((u) => u.email === cleanEmail)) {
@@ -603,7 +724,27 @@ const pathOptions = [
           return { ok: true, user };
         },
 
-        signIn({ identifier, password }) {
+        async signIn({ identifier, password }) {
+          if (this.mode === 'api') {
+            try {
+              const res = await apiRequest('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ identifier, password }),
+              });
+              if (!res.ok || !res.data.ok) {
+                return { ok: false, error: (res.data && res.data.error) || 'Invalid credentials.' };
+              }
+              this.currentUser = res.data.user;
+              await this.hydratePage();
+              return { ok: true, user: this.currentUser };
+            } catch (err) {
+              if (err && err.message !== 'NO_WORKER_API') {
+                return { ok: false, error: 'Connection issue. Please try again.' };
+              }
+              this.mode = 'local';
+            }
+          }
+
           const users = readJson(KEYS.users, []);
           const needle = identifier.trim().toLowerCase();
           const encoded = btoa(unescape(encodeURIComponent(password)));
@@ -618,55 +759,112 @@ const pathOptions = [
           return { ok: true, user: match };
         },
 
-        signOut() {
+        async signOut() {
+          if (this.mode === 'api') {
+            try {
+              await apiRequest('/api/auth/logout', { method: 'POST' });
+            } catch {}
+            this.currentUser = null;
+            await this.hydratePage();
+            return;
+          }
           writeJson(KEYS.session, null);
           this.syncAll();
         },
 
-        getEntityState(entityId) {
-          const seed = hashSeed(entityId);
-          const base = {
-            heart: 12 + (seed % 34),
-            like: 8 + ((seed >> 3) % 29),
-            dislike: seed % 3,
-          };
-          const allReact = readJson(KEYS.reactions, {});
-          const mine = allReact[entityId] || { heart: false, like: false, dislike: false };
-          const allComments = readJson(KEYS.comments, {});
-          const comments = allComments[entityId] || [];
-          return {
-            counts: {
-              heart: base.heart + (mine.heart ? 1 : 0),
-              like: base.like + (mine.like ? 1 : 0),
-              dislike: base.dislike + (mine.dislike ? 1 : 0),
-              comments: comments.length,
-            },
-            mine,
-            comments,
-          };
-        },
+        async toggleReaction(entityId, type, entityType) {
+          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
+            window.babaylanAudio.playOrbChime(type === 'heart');
+          }
 
-        toggleReaction(entityId, type) {
+          if (this.mode === 'api') {
+            // Instant optimistic update
+            const cur = this.summaryCache[entityId] || {
+              counts: { heart: 0, like: 0, dislike: 0, comments: 0 },
+              mine: { heart: false, like: false, dislike: false },
+            };
+            const prevMine = { ...cur.mine };
+            const prevCounts = { ...cur.counts };
+
+            const nextVal = !cur.mine[type];
+            cur.mine[type] = nextVal;
+            cur.counts[type] = Math.max(0, cur.counts[type] + (nextVal ? 1 : -1));
+            if (type === 'like' && nextVal && cur.mine.dislike) {
+              cur.mine.dislike = false;
+              cur.counts.dislike = Math.max(0, cur.counts.dislike - 1);
+            }
+            if (type === 'dislike' && nextVal && cur.mine.like) {
+              cur.mine.like = false;
+              cur.counts.like = Math.max(0, cur.counts.like - 1);
+            }
+            this.summaryCache[entityId] = cur;
+            this.syncAll();
+
+            try {
+              const res = await apiRequest('/api/social/react', {
+                method: 'POST',
+                body: JSON.stringify({ entityId, entityType: entityType || '', reactionType: type }),
+              });
+              if (res.ok && res.data && res.data.state) {
+                this.summaryCache[entityId] = res.data.state;
+                this.syncAll();
+                return res.data.state;
+              }
+            } catch {
+              this.summaryCache[entityId] = { counts: prevCounts, mine: prevMine };
+              this.syncAll();
+            }
+            return this.getEntityState(entityId);
+          }
+
+          // Local fallback
           const allReact = readJson(KEYS.reactions, {});
           const cur = allReact[entityId] || { heart: false, like: false, dislike: false };
           cur[type] = !cur[type];
-          // Like & Dislike are mutually exclusive; Heart is independent
           if (type === 'like' && cur.like) cur.dislike = false;
           if (type === 'dislike' && cur.dislike) cur.like = false;
           allReact[entityId] = cur;
           writeJson(KEYS.reactions, allReact);
-          if (window.babaylanAudio && window.babaylanAudio.playOrbChime) {
-            window.babaylanAudio.playOrbChime(type === 'heart');
-          }
           this.syncAll();
           return this.getEntityState(entityId);
         },
 
-        addComment(entityId, body) {
+        async addComment(entityId, body, entityType) {
           const user = this.getUser();
           if (!user) return { ok: false, error: 'Please register or sign in first.' };
           const text = body.trim();
           if (!text) return { ok: false, error: 'Comment cannot be empty.' };
+
+          if (this.mode === 'api') {
+            try {
+              const res = await apiRequest('/api/social/comments', {
+                method: 'POST',
+                body: JSON.stringify({ entityId, entityType: entityType || '', body: text }),
+              });
+              if (!res.ok || !res.data.ok) {
+                return { ok: false, error: (res.data && res.data.error) || 'Could not post comment.' };
+              }
+              const list = this.commentsCache[entityId] || [];
+              list.unshift(res.data.comment);
+              this.commentsCache[entityId] = list;
+              if (!this.summaryCache[entityId]) {
+                this.summaryCache[entityId] = {
+                  counts: { heart: 0, like: 0, dislike: 0, comments: list.length },
+                  mine: { heart: false, like: false, dislike: false },
+                };
+              } else {
+                this.summaryCache[entityId].counts.comments = list.length;
+              }
+              if (this.currentUser && this.currentUser.stats) {
+                this.currentUser.stats.comments = (this.currentUser.stats.comments || 0) + 1;
+              }
+              this.syncAll();
+              return { ok: true };
+            } catch {
+              return { ok: false, error: 'Connection issue while posting comment.' };
+            }
+          }
+
           const allComments = readJson(KEYS.comments, {});
           const list = allComments[entityId] || [];
           list.unshift({
@@ -683,9 +881,30 @@ const pathOptions = [
           return { ok: true };
         },
 
-        deleteComment(entityId, commentId) {
+        async deleteComment(entityId, commentId) {
           const user = this.getUser();
           if (!user) return;
+
+          if (this.mode === 'api') {
+            try {
+              const res = await apiRequest(`/api/social/comments/${encodeURIComponent(commentId)}`, {
+                method: 'DELETE',
+              });
+              if (res.ok) {
+                const list = (this.commentsCache[entityId] || []).filter((c) => c.id !== commentId);
+                this.commentsCache[entityId] = list;
+                if (this.summaryCache[entityId]) {
+                  this.summaryCache[entityId].counts.comments = list.length;
+                }
+                if (this.currentUser && this.currentUser.stats) {
+                  this.currentUser.stats.comments = Math.max(0, (this.currentUser.stats.comments || 1) - 1);
+                }
+                this.syncAll();
+              }
+            } catch {}
+            return;
+          }
+
           const allComments = readJson(KEYS.comments, {});
           const list = allComments[entityId] || [];
           allComments[entityId] = list.filter((c) => !(c.id === commentId && c.userId === user.id));
@@ -711,9 +930,15 @@ const pathOptions = [
           }
         },
 
-        openAccountModal(tab) {
+        async openAccountModal(tab) {
           const modal = document.getElementById('account-modal');
           if (!modal) return;
+          if (this.mode === 'api') {
+            try {
+              const meRes = await apiRequest('/api/auth/me', { method: 'GET' });
+              if (meRes.ok) this.currentUser = meRes.data.user || null;
+            } catch {}
+          }
           const user = this.getUser();
           const tabs = document.getElementById('sm-tabs');
           const regForm = document.getElementById('sm-register-form');
@@ -736,20 +961,25 @@ const pathOptions = [
             if (pName) pName.textContent = user.name;
             if (pEmail) pEmail.textContent = user.email;
 
-            const allReact = readJson(KEYS.reactions, {});
-            let rCount = 0;
-            Object.values(allReact).forEach((m) => {
-              if (m.heart) rCount++;
-              if (m.like) rCount++;
-              if (m.dislike) rCount++;
-            });
-            const allComments = readJson(KEYS.comments, {});
-            let cCount = 0;
-            Object.values(allComments).forEach((arr) => {
-              cCount += arr.filter((c) => c.userId === user.id).length;
-            });
-            if (sReact) sReact.textContent = String(rCount);
-            if (sCmt) sCmt.textContent = String(cCount);
+            if (this.mode === 'api' && user.stats) {
+              if (sReact) sReact.textContent = String(user.stats.reactions || 0);
+              if (sCmt) sCmt.textContent = String(user.stats.comments || 0);
+            } else {
+              const allReact = readJson(KEYS.reactions, {});
+              let rCount = 0;
+              Object.values(allReact).forEach((m) => {
+                if (m.heart) rCount++;
+                if (m.like) rCount++;
+                if (m.dislike) rCount++;
+              });
+              const allComments = readJson(KEYS.comments, {});
+              let cCount = 0;
+              Object.values(allComments).forEach((arr) => {
+                cCount += arr.filter((c) => c.userId === user.id).length;
+              });
+              if (sReact) sReact.textContent = String(rCount);
+              if (sCmt) sCmt.textContent = String(cCount);
+            }
           } else {
             const mode = tab === 'signin' ? 'signin' : 'register';
             if (heading) heading.textContent = mode === 'signin' ? 'Welcome Back, Wayfarer' : 'Join to Comment & React';
@@ -771,8 +1001,8 @@ const pathOptions = [
           if (modal) modal.hidden = true;
         },
 
-        openCommentsDrawer(entityId, title, shareUrl) {
-          this.activeDrawerEntity = { entityId, title, shareUrl };
+        async openCommentsDrawer(entityId, title, shareUrl, entityType) {
+          this.activeDrawerEntity = { entityId, title, shareUrl, entityType: entityType || '' };
           const wrap = document.getElementById('social-comments-drawer');
           const elTitle = document.getElementById('sd-title');
           const elKicker = document.getElementById('sd-kicker');
@@ -780,6 +1010,10 @@ const pathOptions = [
           if (elKicker) elKicker.textContent = 'Harbour Discussion';
           this.renderDrawer();
           if (wrap) wrap.hidden = false;
+          if (this.mode === 'api') {
+            await this.fetchComments(entityId);
+            this.syncAll();
+          }
         },
 
         closeCommentsDrawer() {
@@ -796,7 +1030,7 @@ const pathOptions = [
           }
           return comments
             .map(function (c) {
-              const canDel = user && user.id === c.userId;
+              const canDel = user && (user.id === c.userId || user.role === 'admin');
               return `<article class="comment-item">
                 <div class="comment-meta">
                   <span class="comment-author">
@@ -805,7 +1039,7 @@ const pathOptions = [
                   </span>
                   <span>
                     <span class="comment-time">${formatTime(c.createdAt)}</span>
-                    ${canDel ? `<button type="button" class="comment-delete" data-del-comment="${c.id}" data-del-entity="${escapeHtml(entityId)}">Delete</button>` : ''}
+                    ${canDel ? `<button type="button" class="comment-delete" data-del-comment="${escapeHtml(c.id)}" data-del-entity="${escapeHtml(entityId)}">Delete</button>` : ''}
                   </span>
                 </div>
                 <p class="comment-body">${escapeHtml(c.body)}</p>
@@ -816,7 +1050,7 @@ const pathOptions = [
 
         renderDrawer() {
           if (!this.activeDrawerEntity) return;
-          const { entityId, title } = this.activeDrawerEntity;
+          const { entityId, title, entityType } = this.activeDrawerEntity;
           const user = this.getUser();
           const guest = document.getElementById('sd-guest-cta');
           const form = document.getElementById('sd-form');
@@ -839,7 +1073,7 @@ const pathOptions = [
             </div>`;
             strip.querySelectorAll('[data-drawer-react]').forEach((b) => {
               b.addEventListener('click', () => {
-                this.toggleReaction(entityId, b.getAttribute('data-drawer-react'));
+                this.toggleReaction(entityId, b.getAttribute('data-drawer-react'), entityType);
               });
             });
             const sh = strip.querySelector('[data-drawer-share]');
@@ -852,7 +1086,6 @@ const pathOptions = [
         syncAll() {
           const user = this.getUser();
 
-          // Sync HUD Account button
           const hudAccBtn = document.getElementById('global-account-btn');
           const hudAccLabel = document.getElementById('account-btn-label');
           if (hudAccBtn && hudAccLabel) {
@@ -860,7 +1093,6 @@ const pathOptions = [
             hudAccBtn.setAttribute('data-signed-in', user ? '1' : '0');
           }
 
-          // Sync every SocialBar on page
           document.querySelectorAll('[data-social-bar]').forEach((bar) => {
             const id = bar.getAttribute('data-entity-id');
             if (!id) return;
@@ -875,7 +1107,6 @@ const pathOptions = [
             if (cCnt) cCnt.textContent = String(st.counts.comments);
           });
 
-          // Sync inline CommentSection boxes
           document.querySelectorAll('[data-inline-comment-box]').forEach((box) => {
             const id = box.getAttribute('data-entity-id');
             if (!id) return;
@@ -892,7 +1123,6 @@ const pathOptions = [
             if (list) list.innerHTML = this.renderCommentsHtml(id);
           });
 
-          // Sync open drawer if any
           if (this.activeDrawerEntity) this.renderDrawer();
           window.dispatchEvent(new CustomEvent('babaylan-social-change'));
         },
@@ -903,7 +1133,6 @@ const pathOptions = [
       const api = window.babaylanSocial;
       if (!api) return;
 
-      // Global delegated click bindings (safe across Astro ClientRouter transitions)
       if (!window.__babaylanSocialDelegated) {
         window.__babaylanSocialDelegated = true;
 
@@ -911,19 +1140,18 @@ const pathOptions = [
           const target = e.target;
           if (!(target instanceof Element)) return;
 
-          // Reaction button on any SocialBar
           const reactBtn = target.closest('[data-social-bar] [data-react]');
           if (reactBtn) {
             e.preventDefault();
             e.stopPropagation();
             const bar = reactBtn.closest('[data-social-bar]');
             const id = bar && bar.getAttribute('data-entity-id');
+            const etype = bar && bar.getAttribute('data-entity-type');
             const type = reactBtn.getAttribute('data-react');
-            if (id && type) api.toggleReaction(id, type);
+            if (id && type) api.toggleReaction(id, type, etype);
             return;
           }
 
-          // Share button on any SocialBar
           const shareBtn = target.closest('[data-social-bar] [data-share-btn]');
           if (shareBtn) {
             e.preventDefault();
@@ -935,7 +1163,6 @@ const pathOptions = [
             return;
           }
 
-          // Comment button on any SocialBar
           const cmtBtn = target.closest('[data-social-bar] [data-open-comments]');
           if (cmtBtn) {
             e.preventDefault();
@@ -950,19 +1177,18 @@ const pathOptions = [
             api.openCommentsDrawer(
               bar.getAttribute('data-entity-id'),
               bar.getAttribute('data-entity-title') || 'Entry',
-              bar.getAttribute('data-share-url') || ''
+              bar.getAttribute('data-share-url') || '',
+              bar.getAttribute('data-entity-type') || ''
             );
             return;
           }
 
-          // Delete comment
           const delBtn = target.closest('[data-del-comment]');
           if (delBtn) {
             api.deleteComment(delBtn.getAttribute('data-del-entity'), delBtn.getAttribute('data-del-comment'));
             return;
           }
 
-          // Auth modal triggers
           const authTrigger = target.closest('[data-trigger-auth], #global-account-btn, #sd-open-auth');
           if (authTrigger) {
             e.preventDefault();
@@ -971,7 +1197,6 @@ const pathOptions = [
             return;
           }
 
-          // Modal tab switch
           const tabBtn = target.closest('.sm-tab');
           if (tabBtn) {
             api.openAccountModal(tabBtn.getAttribute('data-auth-tab'));
@@ -989,26 +1214,30 @@ const pathOptions = [
           }
 
           if (target.closest('#sm-signout-btn')) {
-            api.signOut();
-            api.closeAccountModal();
-            showToast('Signed out of Reader Ledger');
+            api.signOut().then(() => {
+              api.closeAccountModal();
+              showToast('Signed out of Reader Ledger');
+            });
             return;
           }
         });
 
-        document.addEventListener('submit', function (e) {
+        document.addEventListener('submit', async function (e) {
           const form = e.target;
           if (!(form instanceof HTMLFormElement)) return;
 
           if (form.id === 'sm-register-form') {
             e.preventDefault();
             const err = document.getElementById('sm-reg-error');
-            const res = api.register({
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            const res = await api.register({
               name: document.getElementById('reg-name').value,
               email: document.getElementById('reg-email').value,
               path: document.getElementById('reg-path').value,
               password: document.getElementById('reg-pass').value,
             });
+            if (btn) btn.disabled = false;
             if (!res.ok) {
               if (err) err.textContent = res.error;
               return;
@@ -1023,10 +1252,13 @@ const pathOptions = [
           if (form.id === 'sm-signin-form') {
             e.preventDefault();
             const err = document.getElementById('sm-signin-error');
-            const res = api.signIn({
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            const res = await api.signIn({
               identifier: document.getElementById('signin-email').value,
               password: document.getElementById('signin-pass').value,
             });
+            if (btn) btn.disabled = false;
             if (!res.ok) {
               if (err) err.textContent = res.error;
               return;
@@ -1041,10 +1273,19 @@ const pathOptions = [
           if (form.id === 'sd-form' && api.activeDrawerEntity) {
             e.preventDefault();
             const ta = document.getElementById('sd-textarea');
-            const res = api.addComment(api.activeDrawerEntity.entityId, ta ? ta.value : '');
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            const res = await api.addComment(
+              api.activeDrawerEntity.entityId,
+              ta ? ta.value : '',
+              api.activeDrawerEntity.entityType
+            );
+            if (btn) btn.disabled = false;
             if (res.ok && ta) {
               ta.value = '';
               showToast('Comment posted');
+            } else if (!res.ok) {
+              showToast(res.error || 'Could not post comment');
             }
             return;
           }
@@ -1053,12 +1294,18 @@ const pathOptions = [
             e.preventDefault();
             const box = form.closest('[data-inline-comment-box]');
             const ta = form.querySelector('textarea');
+            const btn = form.querySelector('button[type="submit"]');
             const id = box && box.getAttribute('data-entity-id');
+            const etype = box && box.getAttribute('data-entity-type');
             if (id && ta) {
-              const res = api.addComment(id, ta.value);
+              if (btn) btn.disabled = true;
+              const res = await api.addComment(id, ta.value, etype);
+              if (btn) btn.disabled = false;
               if (res.ok) {
                 ta.value = '';
                 showToast('Comment posted');
+              } else {
+                showToast(res.error || 'Could not post comment');
               }
             }
           }
@@ -1072,7 +1319,7 @@ const pathOptions = [
         });
       }
 
-      api.syncAll();
+      api.hydratePage();
     }
 
     if (!window.__socialRuntimeBound) {

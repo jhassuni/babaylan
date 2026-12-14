@@ -186,3 +186,20 @@ CREATE TABLE IF NOT EXISTS comments (
 
 CREATE INDEX IF NOT EXISTS idx_comments_entity ON comments(entity_type, entity_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_comments_user   ON comments(user_id);
+
+-- -----------------------------------------------------------------------------
+-- 4. MEDIA ASSETS (Cloudflare R2 images & future Blender .glb 3D assets)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS media_assets (
+  id           TEXT PRIMARY KEY,
+  entity_type  TEXT NOT NULL,                 -- post | tale | place | dungeon | monster | event | item | avatar
+  entity_id    TEXT NOT NULL,
+  r2_key       TEXT NOT NULL UNIQUE,
+  content_type TEXT NOT NULL,
+  size_bytes   INTEGER NOT NULL,
+  alt_text     TEXT,
+  uploaded_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_media_entity ON media_assets(entity_type, entity_id);
