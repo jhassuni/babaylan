@@ -28,7 +28,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
   <article class="tale-article">
     <header class="tale-header">
       <div class="container-narrow">
-        <a href="/tales" class="back-link">← All Quest Chronicles</a>
+        <a href="/tales" class="back-link">← All Tales &amp; Chronicles</a>
 
         <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
           {tale.data.questRef && <span class="tag tag-warm">{tale.data.questRef}</span>}
@@ -57,7 +57,6 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
         <Content />
       </div>
 
-      <!-- CANON GRAPH FOOTER: WHERE THIS STORY LIVES IN THE WORLD -->
       <aside class="canon-card card">
         <span class="eyebrow">Where This Tale Lives in Nusantara</span>
         <div class="canon-grid">
@@ -74,7 +73,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
           {linkedPlaces.length > 0 && (
             <div>
-              <span class="canon-label">Sites &amp; Hubs</span>
+              <span class="canon-label">Sites &amp; Harbours</span>
               <div class="canon-tags">
                 {linkedPlaces.map((p) => (
                   <a href={`/atlas/${linkedRegions[0]?.slug ?? ''}`} class="tag">{p!.name}</a>
@@ -85,10 +84,10 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
           {linkedDungeons.length > 0 && (
             <div>
-              <span class="canon-label">Ilalim Dungeon</span>
+              <span class="canon-label">Ilalim Threshold</span>
               <div class="canon-tags">
                 {linkedDungeons.map((d) => (
-                  <span class="tag tag-warm">{d!.code} — {d!.name}</span>
+                  <span class="tag tag-warm">{d!.name}</span>
                 ))}
               </div>
             </div>
@@ -96,7 +95,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
           {linkedClasses.length > 0 && (
             <div>
-              <span class="canon-label">Class Paths</span>
+              <span class="canon-label">Paths</span>
               <div class="canon-tags">
                 {linkedClasses.map((c) => (
                   <a href="/codex#paths" class="tag">{c!.name} ({c!.english})</a>
@@ -108,7 +107,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
         {tale.data.novelBeat && (
           <div class="canon-novel-tie">
-            <span>Connected Novel Beat:</span>
+            <span>Connected Volume Chapter:</span>
             <a href="/novels#vol-1">{tale.data.novelBeat} →</a>
           </div>
         )}

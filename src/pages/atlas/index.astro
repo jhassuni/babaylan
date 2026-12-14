@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NusantaraAtlas from '../../components/atlas/NusantaraAtlas.astro';
-import { regions, places, dungeons } from '../../lib/canon';
 
 const allTales = await getCollection('tales');
 const atlasTales = allTales.map((t) => ({
@@ -17,100 +16,10 @@ const atlasTales = allTales.map((t) => ({
 
 <BaseLayout
   title="Atlas of Nusantara"
-  description="Interactive 2.5D five-region archipelago chart of Nusantara. Lift the veil to inspect the six Pukaw drums, Ilalim dungeons, and secret sea lanes."
+  description="Explore the five regions of Nusantara — Maharlika, Suwarna Wipa, Nusa Kawa, Segara Raya, and Maluku. Click any region to uncover its harbours, legends, and chronicles."
   activeNav="atlas"
+  fullBleedHero
+  hideFooter
 >
-  <section class="section-tight">
-    <div class="container">
-      <span class="eyebrow">The Living World · Five Regions &amp; The Sea Road</span>
-      <h1>Atlas of Nusantara</h1>
-      <p class="lead" style="max-width:64ch;margin-top:0.85rem;">
-        Every island, sea lane, drum tower, and root-world mouth shares one canonical chart across the Godot 4 game, the six-volume novel series, and every Quest Chronicle published on this portal.
-      </p>
-    </div>
-  </section>
-
-  <section class="section-tight" style="padding-top:0;">
-    <div class="container">
-      <NusantaraAtlas tales={atlasTales} />
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <span class="eyebrow">Region Dossiers</span>
-      <h2 style="margin-bottom:2rem;">The Five Regions &amp; Open Sea</h2>
-
-      <div class="region-grid">
-        {regions.map((region) => {
-          const regionPlaces = places.filter((p) => p.regionId === region.id && !p.veilOnly);
-          const regionDungeons = dungeons.filter((d) => d.regionId === region.id);
-          return (
-            <a href={`/atlas/${region.slug}`} class="card card-interactive region-card">
-              <div class="meta-row" style="margin-bottom:0.75rem;">
-                <span class="tag tag-warm">{region.compass}</span>
-                <span>Hub: {region.hubName}</span>
-              </div>
-              <h3>{region.name}</h3>
-              <p class="region-epithet">{region.epithet}</p>
-              <p class="region-feel">{region.feel}</p>
-              <div class="region-stats">
-                <span>{regionPlaces.length} Key Sites</span>
-                <span>· {regionDungeons.length} Ilalim Mouths</span>
-              </div>
-            </a>
-          );
-        })}
-      </div>
-    </div>
-  </section>
+  <NusantaraAtlas tales={atlasTales} fullPage />
 </BaseLayout>
-
-<style>
-  .region-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.35rem;
-  }
-
-  .region-card {
-    padding: 1.65rem;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .region-epithet {
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin: 0.3rem 0 0.8rem;
-  }
-
-  .region-feel {
-    font-size: 0.94rem;
-    color: var(--ink-muted);
-    flex: 1;
-    margin-bottom: 1.1rem;
-  }
-
-  .region-stats {
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--hairline);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    color: var(--ink-subtle);
-  }
-
-  @media (max-width: 960px) {
-    .region-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .region-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

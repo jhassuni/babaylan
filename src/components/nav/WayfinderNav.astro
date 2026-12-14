@@ -1,6 +1,6 @@
 ---
 interface Props {
-  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex' | 'game';
+  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex';
   overHero?: boolean;
 }
 
@@ -12,30 +12,27 @@ const realms = [
     href: '/',
     short: 'Portal',
     title: 'Sanctuary & Descent',
-    subtitle: 'Kampung Sinag · The Veil Between Blood & Spirit',
+    subtitle: 'Kampung Sinag · The Bridge of Blood & Spirit',
     note: 'Begin at sunlit turquoise shores and descend along the beringin roots into the Ilalim.',
     image: '/images/hero-surface.jpg',
-    futureGlb: 'scenes/sinag_shore.glb',
   },
   {
     id: 'atlas',
     href: '/atlas',
     short: 'Atlas',
     title: 'Atlas of Nusantara',
-    subtitle: 'Five Regions · 1600 × 1050 Interactive Chart',
-    note: 'Sail the Sea Road, inspect hubs across two eras, and lift the veil to reveal dungeons and Pukaw drums.',
-    image: '/images/realm-atlas.jpg',
-    futureGlb: 'scenes/nusantara_archipelago.glb',
+    subtitle: 'Five Regions · Monsoon Lanes & Deep Thresholds',
+    note: 'Explore the five realms of the archipelago, uncover each region’s history, and lift the veil to reveal hidden sanctuaries.',
+    image: '/images/nusantara-map-day.jpg',
   },
   {
     id: 'tales',
     href: '/tales',
     short: 'Tales',
-    title: 'Quest Chronicles',
-    subtitle: 'Playable Quests · Harbour Ledgers · Side Stories',
-    note: 'Read standalone stories woven directly from the game’s quest register, with inline glosses.',
+    title: 'Tales & Chronicles',
+    subtitle: 'Short Stories · Harbour Ledgers · Folklore',
+    note: 'Read standalone stories and harbour ledgers gathered from across the five seas, with inline glosses.',
     image: '/images/tale-cracked-flute.jpg',
-    futureGlb: 'scenes/cracked_flute.glb',
   },
   {
     id: 'novels',
@@ -43,9 +40,8 @@ const realms = [
     short: 'Novels',
     title: 'The Six Volumes',
     subtitle: 'Royal Road · Amazon Kindle · Vol. 1 Companion',
-    note: 'Six books across six status classes—starting with Captain Awang in The Map That Should Not Exist.',
-    image: '/images/vol1-cover.jpg',
-    futureGlb: 'scenes/layag_perahu.glb',
+    note: 'Six books following six paths across Nusantara—beginning with Captain Awang in The Map That Should Not Exist.',
+    image: '/images/hero-voyage.jpg',
   },
   {
     id: 'codex',
@@ -53,26 +49,15 @@ const realms = [
     short: 'Codex',
     title: 'The Living Codex',
     subtitle: 'Six Paths · Artisanal Arsenal · Glossed Glossary',
-    note: 'Explore the six Malay status classes, forged keris blades, and searchable archipelago vocabulary.',
+    note: 'Explore the six ancient paths, forged keris blades, and searchable archipelago vocabulary.',
     image: '/images/realm-codex.jpg',
-    futureGlb: 'scenes/keris_relic.glb',
-  },
-  {
-    id: 'game',
-    href: '/game',
-    short: 'Game',
-    title: 'Babaylan: The ARPG',
-    subtitle: 'Godot 4 + Blender · Steam PC · Offline-First',
-    note: 'Open-world archipelago meets Torchlight-inspired root-world dungeon delving.',
-    image: '/images/hero-ilalim.jpg',
-    futureGlb: 'scenes/bakunawa_coil.glb',
   },
 ] as const;
 
 const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
 ---
 
-<!-- FLOATING MINIMAL CORNER HUD (NO TRADITIONAL TOP BAR) -->
+<!-- FLOATING MINIMAL CORNER HUD -->
 <div class={`floating-hud ${overHero ? 'hud-over-hero' : ''}`} role="banner">
   <a href="/" class="hud-brand" aria-label="Babaylan Tales Home">
     <span class="hud-brand-mark" aria-hidden="true">◆</span>
@@ -88,7 +73,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
       type="button"
       class="hud-pill hud-veil"
       aria-pressed="false"
-      title="Switch between Mortal Sight (Blood) and Babaylan Sight (Spirit)"
+      title="Switch between Mortal Sight (Day / Gold) and Babaylan Sight (Night / Pearl)"
     >
       <span class="veil-indicator" aria-hidden="true"></span>
       <span id="veil-toggle-label">Lift the Veil</span>
@@ -100,7 +85,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
       class="hud-pill hud-compass-btn"
       aria-expanded="false"
       aria-controls="compass-portal"
-      title="Open Visual Realm Compass (Shortcut: K)"
+      title="Open Realm Compass"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle>
@@ -111,7 +96,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
   </div>
 </div>
 
-<!-- FLOATING BOTTOM WAYFINDER DOCK (MODERN INTERACTIVE NAVIGATION) -->
+<!-- FLOATING BOTTOM WAYFINDER DOCK -->
 <nav class="wayfinder-dock" aria-label="Realm Wayfinder">
   <div class="dock-inner">
     {realms.map((item) => (
@@ -128,8 +113,8 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
       type="button"
       class="dock-compass-trigger"
       id="dock-compass-btn"
-      aria-label="Open Visual Realm Portal"
-      title="Visual Realm Portal"
+      aria-label="Open Realm Compass"
+      title="Open Realm Compass"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle>
@@ -139,21 +124,21 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
   </div>
 </nav>
 
-<!-- FULL-SCREEN INTERACTIVE VISUAL COMPASS PORTAL (2D NOW, 3D .GLB READY LATER) -->
+<!-- FULL-SCREEN INTERACTIVE REALM COMPASS -->
 <div
   id="compass-portal"
   class="compass-portal"
   role="dialog"
   aria-modal="true"
-  aria-label="Babaylan Visual Realm Compass"
+  aria-label="Babaylan Realm Compass"
   hidden
 >
   <div class="compass-backdrop" id="compass-backdrop"></div>
   <div class="compass-shell">
     <div class="compass-top">
       <div>
-        <span class="compass-kicker">Wayfinder Compass · Select a Realm</span>
-        <p class="compass-sub">Hover or tap any destination to preview its world stage (2D painterly plates — ready for 3D Blender scenes).</p>
+        <span class="compass-kicker">Wayfinder Compass · Choose a Bearing</span>
+        <p class="compass-sub">Hover or select any realm across Nusantara to gaze upon its shore.</p>
       </div>
       <button type="button" class="hud-pill" id="compass-close-btn" aria-label="Close Compass">
         Close ✕
@@ -172,7 +157,6 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
               data-realm-sub={item.subtitle}
               data-realm-note={item.note}
               data-realm-img={item.image}
-              data-realm-glb={item.futureGlb}
             >
               <span class="compass-idx">0{idx + 1}</span>
               <span class="compass-link-text">
@@ -185,13 +169,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
         ))}
       </ul>
 
-      <!-- 3D-READY INTERACTIVE VISUAL PREVIEW STAGE -->
-      <div
-        class="compass-stage-wrap"
-        id="compass-stage-wrap"
-        data-scene-mode="2d"
-        data-future-glb={activeRealm.futureGlb}
-      >
+      <div class="compass-stage-wrap" id="compass-stage-wrap">
         <div class="compass-stage-card" id="compass-stage-card">
           <img
             id="compass-stage-img"
@@ -544,7 +522,7 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
     opacity: 0.7;
   }
 
-  /* Visual 2.5D Preview Stage (3D-Ready Container) */
+  /* Visual Realm Preview Stage */
   .compass-stage-wrap {
     perspective: 1200px;
     display: flex;
@@ -682,12 +660,10 @@ const activeRealm = realms.find((r) => r.id === activeNav) ?? realms[0];
             const title = link.getAttribute('data-realm-title');
             const sub = link.getAttribute('data-realm-sub');
             const note = link.getAttribute('data-realm-note');
-            const glb = link.getAttribute('data-realm-glb');
             if (stageImg && img) stageImg.src = img;
             if (stageTitle && title) stageTitle.textContent = title;
             if (stageSub && sub) stageSub.textContent = sub;
             if (stageNote && note) stageNote.textContent = note;
-            if (stageWrap && glb) stageWrap.setAttribute('data-future-glb', glb);
           }
           link.addEventListener('mouseenter', previewRealm);
           link.addEventListener('focus', previewRealm);

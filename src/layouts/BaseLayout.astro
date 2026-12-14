@@ -6,15 +6,17 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex' | 'game';
+  activeNav?: 'home' | 'atlas' | 'tales' | 'novels' | 'codex';
   fullBleedHero?: boolean;
+  hideFooter?: boolean;
 }
 
 const {
   title,
-  description = 'Babaylan: Blood & Spirit — Explore the interactive Atlas of Nusantara, Quest Chronicles, and the Six-Volume Novel Hub.',
+  description = 'Babaylan: Blood & Spirit — Explore the Atlas of Nusantara, Tales & Chronicles, and the Six-Volume Novel Hub.',
   activeNav = 'home',
   fullBleedHero = false,
+  hideFooter = false,
 } = Astro.props;
 
 const fullTitle = title === 'Babaylan Tales'
@@ -61,52 +63,53 @@ const fullTitle = title === 'Babaylan Tales'
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-col">
-            <div class="brand-mark" style="margin-bottom:0.85rem;">
-              <span class="brand-title">Babaylan: Blood &amp; Spirit</span>
-              <span class="brand-sub">babaylantales.com</span>
+    {!hideFooter && (
+      <footer class="site-footer">
+        <div class="container">
+          <div class="footer-grid">
+            <div class="footer-col">
+              <div class="brand-mark" style="margin-bottom:0.85rem;">
+                <span class="brand-title">Babaylan: Blood &amp; Spirit</span>
+                <span class="brand-sub">babaylantales.com</span>
+              </div>
+              <p style="font-size:0.95rem;color:var(--ink-muted);max-width:34ch;margin-bottom:0;">
+                An Austropolynesian ocean fantasy drawn from Malay folklore — familiar in its islands and outriggers, unfamiliar in its myths.
+              </p>
             </div>
-            <p style="font-size:0.95rem;color:var(--ink-muted);max-width:34ch;margin-bottom:0;">
-              An Austropolynesian ocean fantasy drawn from Malay folklore — familiar in its islands and outriggers, unfamiliar in its myths.
-            </p>
+
+            <div class="footer-col">
+              <h4>Explore Nusantara</h4>
+              <ul>
+                <li><a href="/atlas">Atlas of Nusantara</a></li>
+                <li><a href="/tales">Tales &amp; Chronicles</a></li>
+                <li><a href="/codex">Six Paths &amp; Glossary</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>The Series</h4>
+              <ul>
+                <li><a href="/novels">Six Volumes Overview</a></li>
+                <li><a href="/novels#vol-1">Vol. 1: The Map That Should Not Exist</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>Stay on the Drum-Road</h4>
+              <ul>
+                <li><a href="/#newsletter">Reader Dispatch &amp; Lore Club</a></li>
+                <li><a href="https://www.royalroad.com/" target="_blank" rel="noopener noreferrer">Read on Royal Road ↗</a></li>
+              </ul>
+            </div>
           </div>
 
-          <div class="footer-col">
-            <h4>Explore Nusantara</h4>
-            <ul>
-              <li><a href="/atlas">Interactive 2.5D Atlas</a></li>
-              <li><a href="/tales">Quest Chronicles</a></li>
-              <li><a href="/codex">Six Paths &amp; Glossary</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h4>The Series</h4>
-            <ul>
-              <li><a href="/novels">Six Volumes Overview</a></li>
-              <li><a href="/novels#vol-1">Vol. 1: The Map That Should Not Exist</a></li>
-              <li><a href="/game">The Godot 4 ARPG</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h4>Stay on the Drum-Road</h4>
-            <ul>
-              <li><a href="/#newsletter">Reader Dispatch &amp; Lore Club</a></li>
-              <li><a href="https://www.royalroad.com/" target="_blank" rel="noopener noreferrer">Read on Royal Road ↗</a></li>
-            </ul>
+          <div class="footer-bottom">
+            <span>© 2026 Babaylan: Blood &amp; Spirit · One living archipelago across every tale and volume.</span>
+            <span>Honoring the living folklore traditions of the archipelago.</span>
           </div>
         </div>
-
-        <div class="footer-bottom">
-          <span>© 2026 Babaylan: Blood &amp; Spirit · One shared world across novels, quest tales, and game.</span>
-          <span>Honoring the living folklore traditions of the archipelago.</span>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    )}
 
     <script is:inline>
       (function () {

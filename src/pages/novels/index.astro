@@ -8,7 +8,7 @@ const upcoming = novels.volumes.slice(1);
 
 <BaseLayout
   title="The Six Volumes — Novels"
-  description="Babaylan: Blood & Spirit — Six volumes across six class paths, serializing on Royal Road and Amazon Kindle, mapped chapter-by-chapter to the Nusantara Atlas."
+  description="Babaylan: Blood & Spirit — Six volumes across six ancient paths, serializing on Royal Road and Amazon Kindle, mapped chapter-by-chapter across the Atlas of Nusantara."
   activeNav="novels"
 >
   <section class="section-tight">
@@ -16,12 +16,12 @@ const upcoming = novels.volumes.slice(1);
       <span class="eyebrow">The Novel Series · Royal Road &amp; Amazon Kindle</span>
       <h1>Six Books. Six Paths. One Archipelago.</h1>
       <p class="lead" style="max-width:66ch;margin-top:0.85rem;">
-        Every volume follows a different status class across the same five regions of Nusantara. Full main chapters publish externally on <strong>Royal Road</strong> (and complete volumes on <strong>Amazon Kindle</strong>), while <strong>babaylantales.com</strong> serves as the spoiler-safe companion atlas, glossary, and Quest Tale vault.
+        Every volume follows a different path across the five regions of Nusantara. Full chapters serialize on <strong>Royal Road</strong> (followed by complete <strong>Amazon Kindle</strong> editions), while <strong>babaylantales.com</strong> serves as the living Atlas, glossary, and side-chronicle sanctuary.
       </p>
     </div>
   </section>
 
-  <!-- VOL 1 FEATURE & CHAPTER-TO-QUEST MAP -->
+  <!-- VOL 1 FEATURE & VOYAGE COMPANION INDEX -->
   <section class="section-tight" id="vol-1">
     <div class="container">
       <div class="vol1-hero card">
@@ -39,7 +39,7 @@ const upcoming = novels.volumes.slice(1);
           <h2>{vol1.title}</h2>
           <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
           <p style="color:var(--ink-muted);font-size:0.96rem;">
-            <strong>The Canon Guarantee:</strong> Every chapter of Volume 1 corresponds to a real, playable quest or world event in <em>Babaylan: Blood &amp; Spirit</em>. The novel is set decades before the game—so the ships, ledgers, and cracked sea-flute Captain Awang leaves behind are the relics players discover years later.
+            Set in the <strong>Age of the First Voyages</strong>, Captain Awang’s crossings leave behind the salt-stained charts, harbour ledgers, and cracked sea-flute remembered across Nusantara decades later.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.5rem;">
             <a
@@ -55,12 +55,12 @@ const upcoming = novels.volumes.slice(1);
         </div>
       </div>
 
-      <!-- CHAPTER-TO-QUEST COMPANION TABLE -->
+      <!-- CHAPTER COMPANION INDEX -->
       <div style="margin-top:3rem;">
-        <span class="eyebrow">Novel–Game Quest Map · Spoiler-Safe Companion Index</span>
-        <h2 style="margin-bottom:0.65rem;">Volume 1: Key Chapters &amp; Playable Quests</h2>
+        <span class="eyebrow">Voyage Companion · Spoiler-Safe Reading Guide</span>
+        <h2 style="margin-bottom:0.65rem;">Volume 1: Chapters Across Nusantara</h2>
         <p style="color:var(--ink-muted);max-width:64ch;margin-bottom:1.75rem;">
-          Coming from a Royal Road author's note? Find your chapter below to jump straight to its island on the Atlas or read its companion Quest Chronicle.
+          Reading along on Royal Road? Follow each chapter’s harbour below to explore its shore on the Atlas or read its companion chronicle.
         </p>
 
         <div class="chapter-table-wrap card">
@@ -68,8 +68,8 @@ const upcoming = novels.volumes.slice(1);
             <thead>
               <tr>
                 <th>Ch.</th>
-                <th>Chapter Beat</th>
-                <th>Game Quest / Event</th>
+                <th>Chapter</th>
+                <th>Legend &amp; Thread</th>
                 <th>Region</th>
                 <th>Companion</th>
               </tr>
@@ -94,7 +94,7 @@ const upcoming = novels.volumes.slice(1);
                       {ch.taleSlug ? (
                         <a href={`/tales/${ch.taleSlug}`} class="table-link">Read Tale →</a>
                       ) : (
-                        <a href={`/atlas/${region?.slug ?? ''}`} class="table-link-muted">View Map →</a>
+                        <a href={`/atlas/${region?.slug ?? ''}`} class="table-link-muted">View Atlas →</a>
                       )}
                     </td>
                   </tr>

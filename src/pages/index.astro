@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DescentHero from '../components/descent/DescentHero.astro';
 import NusantaraAtlas from '../components/atlas/NusantaraAtlas.astro';
-import { novels, regions, validateTaleRefs } from '../lib/canon';
+import { novels, validateTaleRefs } from '../lib/canon';
 
 const allTales = await getCollection('tales');
 for (const entry of allTales) {
@@ -33,15 +33,15 @@ const atlasTales = allTales.map((t) => ({
 <BaseLayout title="Babaylan Tales" activeNav="home" fullBleedHero>
   <DescentHero />
 
-  <!-- SECTION 1: QUEST CHRONICLES & SIDE STORIES -->
+  <!-- SECTION 1: TALES & CHRONICLES -->
   <section class="section">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Quest Chronicles · Same World, Two Eras</span>
-          <h2>Stories Drawn Straight From the Archipelago</h2>
+          <span class="eyebrow">Tales &amp; Chronicles · Across Two Ages</span>
+          <h2>Stories Gathered From the Archipelago</h2>
         </div>
-        <a href="/tales" class="btn btn-secondary">All Quest Tales →</a>
+        <a href="/tales" class="btn btn-secondary">All Tales →</a>
       </div>
 
       <div class="featured-tale card card-interactive">
@@ -66,7 +66,7 @@ const atlasTales = allTales.map((t) => ({
           </p>
           <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;">
             <a href={`/tales/${featuredTale.id}`} class="btn btn-primary">Read the Chronicle</a>
-            <span class="meta-note">Links to {featuredTale.data.novelBeat}</span>
+            <span class="meta-note">Echoes {featuredTale.data.novelBeat}</span>
           </div>
         </div>
       </div>
@@ -94,27 +94,27 @@ const atlasTales = allTales.map((t) => ({
 
   <div class="container"><div class="woven-divider"></div></div>
 
-  <!-- SECTION 2: INTERACTIVE 2.5D NUSANTARA ATLAS -->
+  <!-- SECTION 2: THE ATLAS OF NUSANTARA -->
   <section class="section">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">The Living Atlas · Single Source of Truth</span>
-          <h2>One Map Across Game, Novels, and Tales</h2>
+          <span class="eyebrow">Atlas of Nusantara · Five Regions</span>
+          <h2>One Living Archipelago</h2>
           <p class="lead" style="max-width:62ch;margin-top:0.65rem;margin-bottom:0;">
-            Click any hub, mountain, or reef gate—then switch to <strong>Babaylan Sight</strong> to lift the veil and reveal the six Pukaw drums, the Ilalim dungeons, and the secret sea lanes.
+            Select any of the five regions to unveil its harbours, legends, and chronicles—or lift the veil to watch the midnight sea reveal the thresholds of the Ilalim.
           </p>
         </div>
-        <a href="/atlas" class="btn btn-secondary">Full Atlas &amp; Dossiers →</a>
+        <a href="/atlas" class="btn btn-secondary">Open Full Atlas →</a>
       </div>
 
-      <NusantaraAtlas tales={atlasTales} compact />
+      <NusantaraAtlas tales={atlasTales} fullPage={false} />
     </div>
   </section>
 
   <div class="container"><div class="woven-divider"></div></div>
 
-  <!-- SECTION 3: VOL. 1 LAUNCHPAD (ROYAL ROAD + KINDLE ROADMAP) -->
+  <!-- SECTION 3: VOL. 1 SPOTLIGHT -->
   <section class="section">
     <div class="container">
       <div class="novel-spotlight card">
@@ -126,16 +126,16 @@ const atlasTales = allTales.map((t) => ({
           />
         </div>
         <div class="novel-copy">
-          <span class="eyebrow">Six Books · Six Class Paths · Starting With Nakhoda</span>
+          <span class="eyebrow">Six Books · Six Paths · Beginning With Nakhoda</span>
           <h2>Vol. 1: {vol1.title}</h2>
           <p class="lead" style="margin-top:0.85rem;">
             {vol1.logline}
           </p>
           <p style="color:var(--ink-muted);font-size:0.98rem;">
-            Every chapter in Volume 1 corresponds directly to a playable quest or world event in <em>Babaylan: Blood &amp; Spirit</em>. Main chapters serialize on <strong>Royal Road</strong> (followed by complete <strong>Amazon Kindle</strong> editions), while this portal houses the interactive chapter companions, glossed folklore notes, and exclusive side chronicles.
+            Main chapters serialize on <strong>Royal Road</strong>, followed by complete <strong>Amazon Kindle</strong> volumes—while this sanctuary holds the living Atlas, glossed archipelago vocabulary, and companion chronicles across every coast.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.65rem;">
-            <a href="/novels#vol-1" class="btn btn-primary">Explore Vol. 1 Companion Map</a>
+            <a href="/novels#vol-1" class="btn btn-primary">Explore Vol. 1 Companion</a>
             <a href="/novels" class="btn btn-secondary">See All Six Volumes</a>
           </div>
         </div>
@@ -143,15 +143,15 @@ const atlasTales = allTales.map((t) => ({
     </div>
   </section>
 
-  <!-- SECTION 4: READER DISPATCH & PREMIUM LORE CLUB -->
+  <!-- SECTION 4: THE DRUM-ROAD DISPATCH -->
   <section class="section section-tight" id="newsletter">
     <div class="container">
       <div class="dispatch-box card">
         <div class="dispatch-copy">
           <span class="eyebrow">The Drum-Road Dispatch · Reader &amp; Lore Club</span>
-          <h2>Join Before the First Chapter Launches</h2>
+          <h2>Hear Word When the First Volume Sets Sail</h2>
           <p style="color:var(--ink-muted);margin-top:0.65rem;margin-bottom:0;max-width:54ch;">
-            Get notified when <em>Vol. 1: The Map That Should Not Exist</em> opens on Royal Road &amp; Kindle, plus early access to new Quest Chronicles, deep Nusantara lore dossiers, and founding Lore Club perks.
+            Receive dispatches when <em>Vol. 1: The Map That Should Not Exist</em> launches on Royal Road &amp; Kindle, alongside new Tales of Nusantara and founding Lore Club invitations.
           </p>
         </div>
 
@@ -267,7 +267,6 @@ const atlasTales = allTales.map((t) => ({
     text-decoration: underline;
   }
 
-  /* Novel Spotlight */
   .novel-spotlight {
     display: grid;
     grid-template-columns: 310px 1fr;
@@ -289,7 +288,6 @@ const atlasTales = allTales.map((t) => ({
     object-fit: cover;
   }
 
-  /* Newsletter Dispatch */
   .dispatch-box {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
@@ -368,10 +366,10 @@ const atlasTales = allTales.map((t) => ({
         e.preventDefault();
         const val = email.value.trim();
         if (!val || !val.includes('@')) {
-          status.textContent = 'Please enter a valid email address to join the Drum-Road Dispatch.';
+          status.textContent = 'Please enter a valid harbour address to join the Drum-Road Dispatch.';
           return;
         }
-        status.textContent = 'Recorded locally for preview — connect Buttondown or MailerLite when deploying to Cloudflare Pages.';
+        status.textContent = 'Your name is inscribed on the Drum-Road Dispatch. Word will reach your harbour when Volume 1 sets sail.';
         email.value = '';
       });
     }

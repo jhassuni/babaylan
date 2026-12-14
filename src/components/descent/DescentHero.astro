@@ -1,31 +1,67 @@
 ---
+const slides = [
+  {
+    index: 0,
+    src: '/images/hero-surface.jpg',
+    caption: 'Kampung Sinag · The Sunlit Shore',
+    alt: 'Sunlit coastal village of Kampung Sinag with an outrigger perahu gliding across turquoise reef waters beneath a giant beringin tree',
+  },
+  {
+    index: 1,
+    src: '/images/realm-atlas.jpg',
+    caption: 'The Five Regions of Nusantara',
+    alt: 'Aerial view of the lush archipelago of Nusantara with glowing turquoise reefs, volcanic crater lake, and outrigger sails',
+  },
+  {
+    index: 2,
+    src: '/images/tale-cracked-flute.jpg',
+    caption: 'Kampung Air · The Wrong Melody',
+    alt: 'Dusk wooden pier in Kampung Air with a carved cracked bamboo sea-flute resting beside reef lanterns overlooking a luminous coral arch',
+  },
+  {
+    index: 3,
+    src: '/images/hero-voyage.jpg',
+    caption: 'Vol. 1 · The Map That Should Not Exist',
+    alt: 'An ancient outrigger perahu gliding beneath a giant silver moon toward a lantern-lit coral sea-arch',
+  },
+  {
+    index: 4,
+    src: '/images/realm-codex.jpg',
+    caption: 'Artisanal Craft · Keris, Kulintang & Mutiara',
+    alt: 'A finely forged wavy keris dagger, brass kulintang gongs, glowing mutiara pearl, and bark-cloth chart lit by warm oil lamp',
+  },
+];
+
 const waypoints = [
   {
     id: 'wp-beringin',
     href: '/atlas',
+    slideIndex: 1,
     label: 'The Great Beringin',
-    tag: '2.5D Nusantara Atlas',
-    note: 'Roots drop straight into the six layers of the Ilalim. Sail all five regions.',
-    x: '73%',
-    y: '25%',
+    tag: 'Atlas of Nusantara',
+    note: 'Five regions linked by monsoon lanes—and roots descending into the six layers of the Ilalim.',
+    x: '74%',
+    y: '30%',
     align: 'left',
   },
   {
     id: 'wp-sinag',
     href: '/tales',
+    slideIndex: 2,
     label: 'Kampung Sinag',
-    tag: 'Quest Chronicles',
-    note: 'Read harbour ledgers and playable quest tales drawn straight from the archipelago.',
-    x: '80%',
-    y: '55%',
+    tag: 'Tales & Chronicles',
+    note: 'Harbour ledgers, folklore, and oral histories gathered across two eras of the archipelago.',
+    x: '81%',
+    y: '54%',
     align: 'left',
   },
   {
     id: 'wp-perahu',
     href: '/novels',
-    label: 'The Perahu Mooring',
-    tag: 'Vol. 1 — Royal Road & Kindle',
-    note: 'Follow Captain Awang in The Map That Should Not Exist.',
+    slideIndex: 3,
+    label: 'The Sea Voyages',
+    tag: 'The Six Volumes',
+    note: 'Begin with Captain Awang in Vol. 1: The Map That Should Not Exist.',
     x: '68%',
     y: '74%',
     align: 'left',
@@ -33,54 +69,47 @@ const waypoints = [
   {
     id: 'wp-magayon',
     href: '/codex',
+    slideIndex: 4,
     label: 'Gunung Magayon',
-    tag: 'Six Paths & Codex',
-    note: 'Explore the six status classes, artisanal weapons, and glossed vocabulary.',
-    x: '41%',
-    y: '18%',
+    tag: 'The Living Codex',
+    note: 'The six ancient paths, forged keris blades, brass kulintang, and glossed vocabulary.',
+    x: '42%',
+    y: '14%',
     align: 'right',
   },
 ];
 ---
 
-<section class="descent-wrap" aria-label="Babaylan: Blood and Spirit Interactive Scene">
-  <!-- FULL-BLEED 100VH INTERACTIVE SCENE STAGE (2D NOW -> 3D BLENDER .GLB READY LATER) -->
-  <div
-    class="hero-stage"
-    id="hero-stage"
-    data-scene-mode="2d"
-    data-future-glb="scenes/kampung_sinag_diorama.glb"
-  >
-    <div class="hero-art-layer hero-art-surface" id="hero-art-surface">
-      <img
-        src="/images/hero-surface.jpg"
-        alt="Sunlit coastal village of Kampung Sinag with an outrigger perahu gliding across turquoise reef waters beneath a giant beringin tree and Gunung Magayon"
-        loading="eager"
-      />
+<section class="descent-wrap" aria-label="Babaylan: Blood and Spirit">
+  <!-- FULL-BLEED 100VH HERO WITH 5-IMAGE RIGHT-TO-LEFT CAROUSEL & GOLD/PEARL WAYPOINTS -->
+  <div class="hero-stage" id="hero-stage">
+    <div class="hero-slides" id="hero-slides" aria-live="polite">
+      {slides.map((s, i) => (
+        <div
+          class={`hero-slide ${i === 0 ? 'is-active' : ''}`}
+          data-slide-index={i}
+          data-slide-caption={s.caption}
+        >
+          <img src={s.src} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+        </div>
+      ))}
     </div>
-    <div class="hero-art-layer hero-art-spirit" id="hero-art-spirit" aria-hidden="true">
-      <img
-        src="/images/hero-ilalim.jpg"
-        alt=""
-        loading="eager"
-      />
-    </div>
+
     <div class="hero-scrim"></div>
 
-    <!-- DIEGETIC INTERACTIVE WORLD WAYPOINTS ON THE ARTWORK -->
-    <div class="hero-waypoints" aria-label="Explore landmarks directly on the scene">
+    <!-- FOUR GOLD (DAY) / PEARL (NIGHT) INTERACTIVE LANDMARKS -->
+    <div class="hero-waypoints" aria-label="Hover or select a pearl or gold relic to reveal the world">
       {waypoints.map((wp) => (
         <a
           href={wp.href}
           class={`waypoint waypoint-${wp.align}`}
           style={`left:${wp.x};top:${wp.y};`}
-          data-wp-x={wp.x}
-          data-wp-y={wp.y}
+          data-slide-target={wp.slideIndex}
           aria-label={`${wp.label} — ${wp.tag}`}
         >
-          <span class="wp-beacon" aria-hidden="true">
-            <span class="wp-ring"></span>
-            <span class="wp-core"></span>
+          <span class="orb-beacon" aria-hidden="true">
+            <span class="orb-halo"></span>
+            <span class="orb-jewel"></span>
           </span>
           <span class="wp-tag-mini">{wp.label}</span>
           <span class="wp-card">
@@ -98,15 +127,31 @@ const waypoints = [
         <span class="hero-kicker">Babaylan: Blood &amp; Spirit · babaylantales.com</span>
         <h1 class="hero-headline">Nusantara is the world. <em>Babaylan</em> is the sight that wakes it.</h1>
         <p class="hero-sub">
-          Click any landmark across the coast, open the Compass, or lift the veil to step beneath the waterline into the six layers of the Ilalim.
+          Rest your gaze upon the gold of the sunlit islands—or lift the veil to see the moon-pearls of the deep. Five realms, six paths, and one ancient archipelago waiting to be remembered.
         </p>
         <div class="hero-actions">
-          <a href="/atlas" class="btn btn-primary">Sail the 2.5D Atlas</a>
-          <a href="/tales" class="btn btn-hero-ghost">Read Quest Tales</a>
+          <a href="/atlas" class="btn btn-primary">Explore the Atlas</a>
+          <a href="/tales" class="btn btn-hero-ghost">Read the Tales</a>
           <button type="button" class="btn btn-hero-veil" id="hero-veil-btn">
             <span class="veil-dot" aria-hidden="true"></span>
-            <span id="hero-veil-text">Experience Babaylan Sight</span>
+            <span id="hero-veil-text">Lift the Veil</span>
           </button>
+        </div>
+
+        <!-- CAROUSEL SCENE INDICATOR -->
+        <div class="slide-controls" aria-label="World vistas">
+          <div class="slide-dots" id="hero-slide-dots">
+            {slides.map((s, i) => (
+              <button
+                type="button"
+                class={`slide-dot ${i === 0 ? 'is-active' : ''}`}
+                data-dot-index={i}
+                aria-label={`View scene: ${s.caption}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              ></button>
+            ))}
+          </div>
+          <span class="slide-caption" id="hero-slide-caption">{slides[0].caption}</span>
         </div>
       </div>
     </div>
@@ -165,51 +210,73 @@ const waypoints = [
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    padding-block: 6.5rem 6.2rem;
+    padding-block: 6.2rem 6rem;
   }
 
-  .hero-art-layer {
+  /* 5-Image Right-to-Left Sliding Track */
+  .hero-slides {
     position: absolute;
-    inset: -5%;
-    transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms ease-out;
-    will-change: transform, opacity;
+    inset: -3%;
+    overflow: hidden;
   }
 
-  .hero-art-layer img {
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translate3d(100%, 0, 0) scale(1.03);
+    transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 760ms ease;
+    will-change: transform, opacity;
+    z-index: 1;
+  }
+
+  .hero-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 40%;
+    object-position: center 42%;
   }
 
-  .hero-art-spirit {
+  .hero-slide.is-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.02);
+    z-index: 3;
+  }
+
+  .hero-slide.is-leaving {
     opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(1.01);
+    z-index: 2;
   }
 
-  :global(:root[data-sight='babaylan']) .hero-art-spirit {
-    opacity: 0.94;
+  .hero-slide.is-waiting-right {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0) scale(1.03);
+    transition: none;
+    z-index: 1;
   }
 
   .hero-scrim {
     position: absolute;
     inset: 0;
+    z-index: 4;
     background:
-      radial-gradient(circle at 22% 76%, rgba(8, 19, 27, 0.72) 0%, rgba(8, 19, 27, 0.12) 55%),
+      radial-gradient(circle at 20% 76%, rgba(8, 19, 27, 0.78) 0%, rgba(8, 19, 27, 0.16) 54%),
       linear-gradient(
         180deg,
-        rgba(8, 19, 27, 0.34) 0%,
-        rgba(8, 19, 27, 0.16) 40%,
-        rgba(8, 19, 27, 0.88) 92%,
+        rgba(8, 19, 27, 0.32) 0%,
+        rgba(8, 19, 27, 0.14) 38%,
+        rgba(8, 19, 27, 0.9) 93%,
         #08131b 100%
       );
     pointer-events: none;
   }
 
-  /* Interactive Diegetic Landmarks */
+  /* Gold (Day / Mortal Sight) & Pearl (Night / Babaylan Sight) Waypoints */
   .hero-waypoints {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 6;
     pointer-events: none;
   }
 
@@ -219,57 +286,86 @@ const waypoints = [
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     outline: none;
-    z-index: 4;
+    z-index: 6;
   }
 
   .waypoint:hover,
-  .waypoint:focus-visible {
-    z-index: 12;
+  .waypoint:focus-visible,
+  .waypoint.is-spotlight {
+    z-index: 15;
   }
 
-  .wp-beacon {
+  .orb-beacon {
     position: relative;
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     display: grid;
     place-items: center;
     flex-shrink: 0;
   }
 
-  .wp-ring {
+  .orb-halo {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1.5px solid rgba(246, 212, 146, 0.72);
-    background: rgba(8, 19, 27, 0.42);
-    backdrop-filter: blur(4px);
-    transition: transform 280ms var(--ease-out), border-color 240ms ease;
+    border: 1.5px solid rgba(246, 206, 118, 0.72);
+    background: radial-gradient(circle, rgba(240, 185, 72, 0.24) 0%, rgba(240, 185, 72, 0) 70%);
+    transition: transform 320ms var(--ease-out), border-color 320ms ease, background 320ms ease;
   }
 
-  .wp-core {
-    width: 8px;
-    height: 8px;
+  /* Precolonial Philippine Gold Orb (Mortal Sight — Day) */
+  .orb-jewel {
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    background: #f3c574;
-    box-shadow: 0 0 12px rgba(243, 197, 116, 0.85);
-    transition: transform 240ms ease, background-color 240ms ease;
+    background: radial-gradient(
+      circle at 32% 28%,
+      #fff8d6 0%,
+      #f5c962 34%,
+      #c98922 72%,
+      #6f430b 100%
+    );
+    box-shadow:
+      0 0 16px rgba(245, 201, 98, 0.75),
+      inset -2px -3px 5px rgba(84, 46, 6, 0.55),
+      inset 1px 1px 3px rgba(255, 250, 224, 0.9);
+    transition: transform 280ms var(--ease-out), background 420ms ease, box-shadow 420ms ease;
   }
 
-  :global(:root[data-sight='babaylan']) .wp-core {
-    background: #35c2b6;
-    box-shadow: 0 0 14px rgba(53, 194, 182, 0.9);
+  /* Maluku Sea-Pearl / Mutiara Orb (Babaylan Sight — Night) */
+  :global(:root[data-sight='babaylan']) .orb-halo {
+    border-color: rgba(212, 240, 242, 0.76);
+    background: radial-gradient(circle, rgba(164, 232, 234, 0.26) 0%, rgba(164, 232, 234, 0) 72%);
   }
 
-  :global(:root[data-sight='babaylan']) .wp-ring {
-    border-color: rgba(53, 194, 182, 0.78);
+  :global(:root[data-sight='babaylan']) .orb-jewel {
+    background: radial-gradient(
+      circle at 30% 26%,
+      #ffffff 0%,
+      #eef7f8 28%,
+      #b7dce0 58%,
+      #598e9b 86%,
+      #224252 100%
+    );
+    box-shadow:
+      0 0 20px rgba(206, 244, 246, 0.85),
+      0 0 8px rgba(53, 194, 182, 0.55),
+      inset -2px -3px 6px rgba(34, 66, 82, 0.45),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.98);
   }
 
-  .waypoint:hover .wp-ring,
-  .waypoint:focus-visible .wp-ring {
-    transform: scale(1.28);
-    border-color: #faf6ee;
+  .waypoint:hover .orb-halo,
+  .waypoint:focus-visible .orb-halo,
+  .waypoint.is-spotlight .orb-halo {
+    transform: scale(1.34);
+  }
+
+  .waypoint:hover .orb-jewel,
+  .waypoint:focus-visible .orb-jewel,
+  .waypoint.is-spotlight .orb-jewel {
+    transform: scale(1.16);
   }
 
   .wp-tag-mini {
@@ -278,19 +374,30 @@ const waypoints = [
     font-weight: 600;
     letter-spacing: 0.03em;
     color: #faf6ee;
-    padding: 0.3rem 0.68rem;
+    padding: 0.32rem 0.72rem;
     border-radius: 999px;
-    background: rgba(8, 19, 27, 0.66);
+    background: rgba(8, 19, 27, 0.68);
     border: 1px solid rgba(246, 240, 228, 0.24);
     backdrop-filter: blur(10px);
     white-space: nowrap;
-    transition: opacity 200ms ease, transform 200ms ease;
+    transition: border-color 220ms ease, background-color 220ms ease;
+  }
+
+  .waypoint.is-spotlight .wp-tag-mini,
+  .waypoint:hover .wp-tag-mini {
+    border-color: rgba(245, 201, 98, 0.75);
+    background: rgba(8, 19, 27, 0.86);
+  }
+
+  :global(:root[data-sight='babaylan']) .waypoint.is-spotlight .wp-tag-mini,
+  :global(:root[data-sight='babaylan']) .waypoint:hover .wp-tag-mini {
+    border-color: rgba(206, 244, 246, 0.75);
   }
 
   .wp-card {
     position: absolute;
     top: 50%;
-    width: 265px;
+    width: 262px;
     padding: 1rem 1.15rem;
     border-radius: var(--radius-md);
     background: rgba(9, 21, 30, 0.92);
@@ -356,7 +463,7 @@ const waypoints = [
 
   .hero-content {
     position: relative;
-    z-index: 3;
+    z-index: 5;
     pointer-events: none;
   }
 
@@ -378,7 +485,7 @@ const waypoints = [
 
   .hero-headline {
     color: #faf6ee;
-    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.6);
+    text-shadow: 0 4px 28px rgba(4, 12, 18, 0.65);
     margin-bottom: 1rem;
     font-size: clamp(2.15rem, 4vw, 3.45rem);
   }
@@ -393,7 +500,7 @@ const waypoints = [
     line-height: 1.6;
     color: rgba(246, 240, 228, 0.88);
     max-width: 48ch;
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.55rem;
   }
 
   .hero-actions {
@@ -416,26 +523,71 @@ const waypoints = [
   }
 
   .btn-hero-veil {
-    background: rgba(8, 19, 27, 0.62);
+    background: rgba(8, 19, 27, 0.64);
     border: 1px solid rgba(240, 188, 104, 0.45);
     color: #f7d9a0;
     backdrop-filter: blur(8px);
   }
 
   .btn-hero-veil:hover {
-    background: rgba(8, 19, 27, 0.82);
+    background: rgba(8, 19, 27, 0.84);
     border-color: #f0bc68;
   }
 
   .veil-dot {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: #f0bc68;
+    background: radial-gradient(circle at 30% 30%, #fff6cf, #d89626);
   }
 
   :global(:root[data-sight='babaylan']) .veil-dot {
-    background: #35c2b6;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #7bd6d6);
+  }
+
+  /* Slide Progress Controls */
+  .slide-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+  }
+
+  .slide-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .slide-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 240, 228, 0.48);
+    background: rgba(246, 240, 228, 0.16);
+    transition: width 260ms var(--ease-out), background-color 240ms ease, border-color 240ms ease;
+  }
+
+  .slide-dot.is-active {
+    width: 26px;
+    border-radius: 999px;
+    background: #f3c574;
+    border-color: #f3c574;
+  }
+
+  :global(:root[data-sight='babaylan']) .slide-dot.is-active {
+    background: #dceff0;
+    border-color: #dceff0;
+  }
+
+  .slide-caption {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(246, 240, 228, 0.76);
   }
 
   /* Ilalim Descent Section */
@@ -573,23 +725,115 @@ const waypoints = [
 
 <script is:inline>
   (function () {
+    let autoTimer = null;
+
+    function clearAutoTimer() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
     function initDescentHero() {
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const stage = document.getElementById('hero-stage');
-      if (!stage || stage.dataset.bound) return;
+      if (!stage) {
+        clearAutoTimer();
+        return;
+      }
+      if (stage.dataset.bound) return;
       stage.dataset.bound = '1';
 
-      const surface = document.getElementById('hero-art-surface');
-      const spirit = document.getElementById('hero-art-spirit');
+      const slides = Array.from(stage.querySelectorAll('.hero-slide'));
+      const dots = Array.from(stage.querySelectorAll('.slide-dot'));
+      const waypoints = Array.from(stage.querySelectorAll('.waypoint'));
+      const captionEl = document.getElementById('hero-slide-caption');
       const heroVeilBtn = document.getElementById('hero-veil-btn');
+
+      let currentIndex = 0;
+      let isHoverPaused = false;
 
       function syncHeroBtn() {
         const heroVeilText = document.getElementById('hero-veil-text');
         const isBabaylan = document.documentElement.getAttribute('data-sight') === 'babaylan';
         if (heroVeilText) {
-          heroVeilText.textContent = isBabaylan ? 'Return to Mortal Sight' : 'Experience Babaylan Sight';
+          heroVeilText.textContent = isBabaylan ? 'Sunlit Sight' : 'Lift the Veil';
         }
       }
+
+      function goToSlide(nextIndex) {
+        if (nextIndex === currentIndex || !slides[nextIndex]) return;
+        const prev = slides[currentIndex];
+        const next = slides[nextIndex];
+
+        // Position incoming slide off to the right without animating, then glide right -> left
+        next.classList.remove('is-leaving', 'is-active');
+        next.classList.add('is-waiting-right');
+        void next.offsetWidth;
+        next.classList.remove('is-waiting-right');
+
+        prev.classList.remove('is-active');
+        prev.classList.add('is-leaving');
+        next.classList.add('is-active');
+
+        setTimeout(function () {
+          prev.classList.remove('is-leaving');
+        }, 940);
+
+        currentIndex = nextIndex;
+
+        dots.forEach(function (dot, i) {
+          const active = i === currentIndex;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-pressed', String(active));
+        });
+
+        waypoints.forEach(function (wp) {
+          const target = Number(wp.getAttribute('data-slide-target'));
+          wp.classList.toggle('is-spotlight', target === currentIndex);
+        });
+
+        if (captionEl) {
+          captionEl.textContent = next.getAttribute('data-slide-caption') || '';
+        }
+      }
+
+      function startAutoPlay() {
+        clearAutoTimer();
+        if (prefersReduced) return;
+        autoTimer = setInterval(function () {
+          if (isHoverPaused || document.hidden) return;
+          if (!document.getElementById('hero-stage')) {
+            clearAutoTimer();
+            return;
+          }
+          goToSlide((currentIndex + 1) % slides.length);
+        }, 4800);
+      }
+
+      // Hovering any Gold/Pearl orb reveals its corresponding world image immediately
+      waypoints.forEach(function (wp) {
+        const target = Number(wp.getAttribute('data-slide-target'));
+        function focusOrb() {
+          isHoverPaused = true;
+          if (!Number.isNaN(target)) goToSlide(target);
+        }
+        function releaseOrb() {
+          isHoverPaused = false;
+        }
+        wp.addEventListener('mouseenter', focusOrb);
+        wp.addEventListener('focus', focusOrb);
+        wp.addEventListener('mouseleave', releaseOrb);
+        wp.addEventListener('blur', releaseOrb);
+      });
+
+      // Manual dot controls
+      dots.forEach(function (dot, idx) {
+        dot.addEventListener('click', function () {
+          goToSlide(idx);
+          startAutoPlay();
+        });
+      });
 
       if (heroVeilBtn) {
         heroVeilBtn.addEventListener('click', function () {
@@ -605,27 +849,9 @@ const waypoints = [
         window.addEventListener('babaylan-sight-change', syncHeroBtn);
       }
       syncHeroBtn();
+      startAutoPlay();
 
-      if (prefersReduced) return;
-
-      if (surface && spirit) {
-        stage.addEventListener('pointermove', function (e) {
-          if (e.pointerType !== 'mouse') return;
-          const rect = stage.getBoundingClientRect();
-          const nx = (e.clientX - rect.left) / rect.width - 0.5;
-          const ny = (e.clientY - rect.top) / rect.height - 0.5;
-          const tx = -nx * 18;
-          const ty = -ny * 12;
-          surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.05)`;
-          spirit.style.transform = `translate3d(${tx * 1.3}px, ${ty * 1.3}px, 0) scale(1.06)`;
-        });
-        stage.addEventListener('pointerleave', function () {
-          surface.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
-          spirit.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
-        });
-      }
-
-      if (!window.__ilalimScrollBound) {
+      if (!prefersReduced && !window.__ilalimScrollBound) {
         window.__ilalimScrollBound = true;
         let ticking = false;
         window.addEventListener('scroll', function () {
@@ -644,6 +870,7 @@ const waypoints = [
 
     if (!window.__descentPageLoadBound) {
       window.__descentPageLoadBound = true;
+      document.addEventListener('astro:before-swap', clearAutoTimer);
       document.addEventListener('astro:page-load', initDescentHero);
     }
     initDescentHero();

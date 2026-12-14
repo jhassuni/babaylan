@@ -32,9 +32,9 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 >
   <section class="section-tight">
     <div class="container">
-      <a href="/atlas" class="back-link">← Back to the 2.5D Atlas</a>
+      <a href="/atlas" class="back-link">← Back to the Atlas</a>
       <div style="margin-top:1.25rem;">
-        <span class="eyebrow">{region.compass} · Primary Hub: {region.hubName}</span>
+        <span class="eyebrow">{region.compass} · Primary Harbour: {region.hubName}</span>
         <h1>{region.name}</h1>
         <p class="lead" style="margin-top:0.5rem;max-width:64ch;">
           <strong>{region.epithet}.</strong> {region.feel}
@@ -46,7 +46,7 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 
       {homeClasses.length > 0 && (
         <div class="meta-row" style="margin-top:1.25rem;">
-          <span>Class Homeland:</span>
+          <span>Homeland of the Path:</span>
           {homeClasses.map((c) => (
             <a href="/codex#paths" class="tag tag-accent">{c!.name} ({c!.english})</a>
           ))}
@@ -58,24 +58,23 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
   <section class="section-tight" style="padding-top:1rem;">
     <div class="container dossier-grid">
       <div>
-        <h2 style="margin-bottom:1.25rem;">Hubs, Landmarks &amp; Drums</h2>
+        <h2 style="margin-bottom:1.25rem;">Harbours, Peaks &amp; Drums</h2>
         <div class="dossier-list">
           {regionPlaces.map((p) => (
             <article class="card dossier-item">
               <div class="meta-row" style="margin-bottom:0.45rem;">
                 <span class="tag tag-warm">{p.kind}</span>
                 {p.veilOnly && <span class="tag tag-accent">Revealed in Babaylan Sight</span>}
-                <span>Chart ({p.x}, {p.y})</span>
               </div>
               <h3>{p.name}</h3>
               <p style="color:var(--ink-muted);margin-top:0.5rem;">{p.summary}</p>
               <div class="two-era">
                 <div>
-                  <span class="mini-label">Novel Era</span>
+                  <span class="mini-label">Age of the First Voyages</span>
                   <p>{p.novelEra}</p>
                 </div>
                 <div>
-                  <span class="mini-label">Game Era</span>
+                  <span class="mini-label">Age of the Waking Drums</span>
                   <p>{p.gameEra}</p>
                 </div>
               </div>
@@ -85,14 +84,13 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 
         {regionDungeons.length > 0 && (
           <div style="margin-top:3rem;">
-            <h2 style="margin-bottom:1.25rem;">Beneath the Veil — Ilalim Dungeons</h2>
+            <h2 style="margin-bottom:1.25rem;">Beneath the Veil — Thresholds of the Ilalim</h2>
             <div class="dossier-list">
               {regionDungeons.map((d) => (
                 <article class="card dossier-item">
                   <div class="meta-row" style="margin-bottom:0.45rem;">
-                    <span class="tag tag-accent">{d.code}</span>
-                    <span class="tag">{d.ilalimLayer}</span>
-                    <span>{d.kind === 'secret' ? 'Secret Mouth' : 'Main Descent'}</span>
+                    <span class="tag tag-accent">{d.ilalimLayer}</span>
+                    <span>{d.kind === 'secret' ? 'Hidden Sanctuary' : 'Root Threshold'}</span>
                   </div>
                   <h3>{d.name}</h3>
                   <p style="color:var(--ink-muted);margin-top:0.5rem;">{d.summary}</p>
@@ -105,7 +103,7 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 
       <aside class="dossier-sidebar">
         <div class="card sidebar-box">
-          <h3>Quest Tales Set Here</h3>
+          <h3>Chronicles Set Here</h3>
           {regionTales.length > 0 ? (
             <ul class="sidebar-links">
               {regionTales.map((t) => (
@@ -119,7 +117,7 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
             </ul>
           ) : (
             <p style="font-size:0.9rem;color:var(--ink-muted);margin-bottom:0;">
-              Chronicles for {region.name} are queued for publication. <a href="/#newsletter" style="color:var(--accent);font-weight:600;">Join the Dispatch</a> to read them first.
+              Chronicles for {region.name} are being transcribed. <a href="/#newsletter" style="color:var(--accent);font-weight:600;">Join the Dispatch</a> to read them first.
             </p>
           )}
         </div>
