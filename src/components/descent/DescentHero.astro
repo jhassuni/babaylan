@@ -192,17 +192,6 @@ const waypoints = [
         </svg>
 
         <div class="manifesto-inner-border">
-          <div class="manifesto-crest" aria-hidden="true">
-            <span class="crest-rule"></span>
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-              <path d="M14 2L16.4 11.6L26 14L16.4 16.4L14 26L11.6 16.4L2 14L11.6 11.6L14 2Z" stroke="currentColor" stroke-width="1.1"/>
-              <circle cx="14" cy="14" r="3" fill="currentColor"/>
-            </svg>
-            <span class="crest-rule"></span>
-          </div>
-
-          <span class="manifesto-label">The Core Concept · Convergence of Blood &amp; Spirit</span>
-
           <blockquote class="manifesto-quote">
             <p class="manifesto-open">
               Six paths walk Nusantara—Warrior, King, Sorcerer, Smith, Hunter, Seafarer. None is born a Babaylan.
@@ -764,33 +753,6 @@ const waypoints = [
 
   :global(:root[data-sight='babaylan']) .manifesto-inner-border {
     border-color: rgba(196, 238, 240, 0.22);
-  }
-
-  .manifesto-crest {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    margin-bottom: 1.05rem;
-    color: currentColor;
-  }
-
-  .crest-rule {
-    width: clamp(44px, 10vw, 110px);
-    height: 1px;
-    background: linear-gradient(90deg, transparent, currentColor, transparent);
-    opacity: 0.55;
-  }
-
-  .manifesto-label {
-    font-family: var(--font-ui);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: currentColor;
-    display: block;
-    margin-bottom: 1.85rem;
   }
 
   .manifesto-quote {
