@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toBaybayin } from '../../lib/baybayin';
+---
+
+<BaseLayout
+  title="Customs & Cultures of Nusantara"
+  description="The customs, crafts and writing of the peoples of Nusantara, gathered one entry at a time, beginning with baybayin, the writing of the Maharlikans."
+  image="/images/realm-codex.jpg"
+  activeNav="none"
+>
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">Customs &amp; Cultures</span>
+      <h1>The Ways of Nusantara</h1>
+      <p class="lead" style="margin-top:0.85rem;">
+        Every island keeps its own ways: how it writes, how it weaves, how it bargains with the unseen. Here they are gathered one entry at a time.
+      </p>
+    </div>
+  </header>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="culture-grid">
+        <a href="/culture/baybayin" class="card card-interactive culture-entry">
+          <span class="culture-glyph baybayin" lang="tl-Tglg" aria-hidden="true">{toBaybayin('baybayin')}</span>
+          <span class="tag tag-accent">Maharlika · Writing</span>
+          <h2>Baybayin</h2>
+          <p>
+            The writing of the Maharlikans, cut into bamboo. Its letters, its marks and how to write your own name in it.
+          </p>
+          <span class="culture-more">Read the guide →</span>
+        </a>
+
+        <div class="card culture-entry culture-soon">
+          <span class="tag">More to come</span>
+          <h2>Further Entries</h2>
+          <p>
+            More customs of the five regions will be added here as the chronicles of Nusantara grow.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="card culture-care">
+        <h2>A Note on Cultural Care</h2>
+        <p>
+          The customs of Nusantara are drawn from the living traditions of maritime Southeast Asia. Where a custom here comes from a real people, we name it and try to describe it truthfully, and we keep the traditions of living communities as their own.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .culture-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+  }
+
+  .culture-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .culture-entry h2 {
+    margin: 0.2rem 0 0;
+  }
+
+  .culture-entry p {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .culture-glyph {
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    line-height: 1.3;
+    color: var(--accent-warm);
+  }
+
+  .culture-entry .tag {
+    align-self: flex-start;
+  }
+
+  .culture-more {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .culture-soon {
+    border-style: dashed;
+  }
+
+  .culture-care {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .culture-care p {
+    margin-top: 0.6rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 900px) {
+    .culture-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

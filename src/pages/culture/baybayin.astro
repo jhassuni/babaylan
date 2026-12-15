@@ -1,0 +1,661 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CONSONANTS,
+  VOWELS,
+  MARK_I,
+  MARK_U,
+  VIRAMA,
+  PAMUDPOD,
+  ARCHAIC_RA,
+  SINGLE_BAR,
+  DOUBLE_BAR,
+  ch,
+  hex,
+  toBaybayin,
+  writePhrase,
+} from '../../lib/baybayin';
+
+const b = (w: string) => toBaybayin(w);
+const old = (w: string) => toBaybayin(w, 'old');
+
+const vowels = [
+  { sound: 'a', cp: VOWELS.a },
+  { sound: 'e or i', cp: VOWELS.i },
+  { sound: 'o or u', cp: VOWELS.u },
+];
+
+// Abakada order, the order most Filipino learners use.
+const consonantOrder: { key: keyof typeof CONSONANTS; name: string; note?: string }[] = [
+  { key: 'b', name: 'ba' },
+  { key: 'k', name: 'ka' },
+  { key: 'd', name: 'da', note: 'in the old way, also ra' },
+  { key: 'g', name: 'ga' },
+  { key: 'h', name: 'ha' },
+  { key: 'l', name: 'la' },
+  { key: 'm', name: 'ma' },
+  { key: 'n', name: 'na' },
+  { key: 'ng', name: 'nga' },
+  { key: 'p', name: 'pa' },
+  { key: 'r', name: 'ra', note: 'its own letter in the modern way' },
+  { key: 's', name: 'sa' },
+  { key: 't', name: 'ta' },
+  { key: 'w', name: 'wa' },
+  { key: 'y', name: 'ya' },
+];
+
+const consonants = consonantOrder.map(({ key, name, note }) => {
+  const cp = CONSONANTS[key];
+  return {
+    name,
+    note,
+    cp,
+    base: ch(cp),
+    withI: ch(cp) + ch(MARK_I),
+    withU: ch(cp) + ch(MARK_U),
+    bare: ch(cp) + ch(VIRAMA),
+  };
+});
+
+const ka = ch(CONSONANTS.k);
+const marks = [
+  { glyph: '◌' + ch(MARK_I), name: 'Kudlit above', does: 'a becomes e or i', example: `${ka} ka → ${ka + ch(MARK_I)} ki`, cp: MARK_I },
+  { glyph: '◌' + ch(MARK_U), name: 'Kudlit below', does: 'a becomes o or u', example: `${ka} ka → ${ka + ch(MARK_U)} ku`, cp: MARK_U },
+  { glyph: '◌' + ch(VIRAMA), name: 'Krus-kudlit (cross)', does: 'removes the vowel', example: `${ka} ka → ${ka + ch(VIRAMA)} k`, cp: VIRAMA },
+  { glyph: '◌' + ch(PAMUDPOD), name: 'Pamudpod', does: 'also removes the vowel', example: `${ka} ka → ${ka + ch(PAMUDPOD)} k`, cp: PAMUDPOD },
+  { glyph: ch(SINGLE_BAR), name: 'Single bar', does: 'a pause, or the end of a line of verse', example: `${b('ako')}${ch(SINGLE_BAR)}`, cp: SINGLE_BAR },
+  { glyph: ch(DOUBLE_BAR), name: 'Double bar', does: 'the end of a sentence or verse', example: `${b('ako')}${ch(DOUBLE_BAR)}`, cp: DOUBLE_BAR },
+];
+
+const borrowed = [
+  { sound: 'c', as: 'ka, or sa before e and i', from: 'Carlos', to: 'Karlos' },
+  { sound: 'f', as: 'pa', from: 'Filipinas', to: 'Pilipinas' },
+  { sound: 'v', as: 'ba', from: 'Victoria', to: 'Biktorya' },
+  { sound: 'z', as: 'sa', from: 'Zamboanga', to: 'Samboanga' },
+  { sound: 'j (English)', as: 'dy', from: 'jeep', to: 'dyip' },
+  { sound: 'j (Spanish)', as: 'ha', from: 'José', to: 'Hose' },
+  { sound: 'ñ', as: 'nya', from: 'Niño', to: 'Ninyo' },
+  { sound: 'q', as: 'ka', from: 'Quezon', to: 'Keson' },
+  { sound: 'x', as: 'ks', from: 'taxi', to: 'taksi' },
+];
+
+const names = [
+  { name: 'Nusantara', what: 'the archipelago' },
+  { name: 'Maharlika', what: 'the land of the Maharlikans' },
+  { name: 'Babaylan', what: 'body and spirit become one' },
+  { name: 'Bakunawa', what: 'the moon-eating serpent' },
+  { name: 'Langit', what: 'the heavens, where the moons hang' },
+  { name: 'Ilalim', what: 'the six layers beneath the roots' },
+  { name: 'Kampung Sinag', what: 'the Sunlit Shore' },
+  { name: 'Pukaw', what: 'the drums that turn the Bakunawa back' },
+  { name: 'Awang', what: 'the sailor with the cracked sea-flute' },
+  { name: 'Pahlawan', what: 'the Warrior’s path' },
+  { name: 'Raja', what: 'the King’s path' },
+  { name: 'Dukun', what: 'the Sorcerer’s path' },
+  { name: 'Pandai', what: 'the Smith’s path' },
+  { name: 'Pemburu', what: 'the Hunter’s path' },
+  { name: 'Nakhoda', what: 'the Seafarer’s path' },
+];
+
+const verse = [
+  { tl: 'Pitong buwan sa langit', en: 'Seven moons in the sky,', end: SINGLE_BAR },
+  { tl: 'isa na lang ang kapit', en: 'only one still holds on;', end: SINGLE_BAR },
+  { tl: "Bakunawa'y lumapit", en: 'the Bakunawa draws near:', end: SINGLE_BAR },
+  { tl: 'tambol, huwag kang pumikit', en: 'drum, do not close your eyes.', end: DOUBLE_BAR },
+];
+
+const practice = [
+  { q: b('ako'), a: 'ako (I, me): a · ko' },
+  { q: b('salamat'), a: 'salamat (thank you): sa · la · ma · t' },
+  { q: b('bulaklak'), a: 'bulaklak (flower): bu · la · k · la · k' },
+  { q: b('dagat'), a: 'dagat (sea): da · ga · t' },
+  { q: b('bituin'), a: 'bituin (star): bi · tu · i · n' },
+];
+---
+
+<BaseLayout
+  title="Baybayin: The Writing of the Maharlikans"
+  description="A guide to baybayin, the script the Maharlikans cut into bamboo: every letter and mark, how spelling works, and the names of Nusantara written in it."
+  image="/images/realm-codex.jpg"
+  activeNav="none"
+>
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow"><a href="/culture" class="crumb">Customs &amp; Cultures</a> · Maharlika</span>
+      <h1>Baybayin</h1>
+      <p class="bb-title-glyph baybayin" lang="tl-Tglg" aria-label="baybayin, written in baybayin">{b('baybayin')}</p>
+      <p class="lead">
+        In Maharlika, words are cut into bamboo. A promise, a debt, a charm against the dark: each is written in baybayin, the writing of the Maharlikans, letter by letter with the point of a knife.
+      </p>
+    </div>
+  </header>
+
+  <section class="section-tight">
+    <div class="container container-narrow">
+      <div class="card bb-panel">
+        <span class="eyebrow">In one minute</span>
+        <ol class="bb-steps">
+          <li>Every letter is a <strong>consonant with “a”</strong>: <span class="bb-g">{ch(CONSONANTS.b)}</span> is <strong>ba</strong>, <span class="bb-g">{ka}</span> is <strong>ka</strong>.</li>
+          <li>A mark <strong>above</strong> turns “a” into <strong>e or i</strong>: <span class="bb-g">{ch(CONSONANTS.b) + ch(MARK_I)}</span> is <strong>bi</strong>.</li>
+          <li>A mark <strong>below</strong> turns it into <strong>o or u</strong>: <span class="bb-g">{ch(CONSONANTS.b) + ch(MARK_U)}</span> is <strong>bu</strong>.</li>
+          <li>A <strong>cross below</strong> silences the vowel: <span class="bb-g">{ch(CONSONANTS.b) + ch(VIRAMA)}</span> is just <strong>b</strong>.</li>
+          <li>Three letters stand alone as vowels: <span class="bb-g">{ch(VOWELS.a)}</span> a, <span class="bb-g">{ch(VOWELS.i)}</span> e/i, <span class="bb-g">{ch(VOWELS.u)}</span> o/u.</li>
+          <li><strong>ng</strong> is a single letter: <span class="bb-g">{ch(CONSONANTS.ng)}</span>.</li>
+          <li>Write by <strong>syllables</strong>, left to right: ba · ba · y · la · n → <span class="bb-g">{b('Babaylan')}</span>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow bb-prose">
+      <span class="eyebrow">What it is</span>
+      <h2>A Script of Syllables</h2>
+      <p>
+        Baybayin is an <strong>abugida</strong>: each letter carries a consonant and a built-in vowel “a”, and small marks change or silence that vowel. Its name comes from <em>baybay</em>, “to spell”. It belongs to the great family of scripts that grew from India’s Brahmi and spread across the islands of Southeast Asia, cousin to the old writing of Java, Bali, Sumatra and Sulawesi.
+      </p>
+      <p>
+        You may hear it called “alibata”. That word was made up in 1914 from the first letters of the Arabic alphabet, on the mistaken idea that baybayin came from Arabic. Its own name is baybayin.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">The letters</span>
+      <h2>Seventeen Letters, and One More</h2>
+      <p class="bb-intro">
+        The classic set has 3 vowels and 14 consonants, with da and ra sharing a letter. The modern way gives ra its own letter, for 18 in all.
+      </p>
+
+      <div class="bb-vowels">
+        {vowels.map((v) => (
+          <div class="card bb-vowel">
+            <span class="bb-big baybayin" lang="tl-Tglg">{ch(v.cp)}</span>
+            <span class="bb-sound">{v.sound}</span>
+            <span class="bb-cp">{hex(v.cp)}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="card bb-table-wrap">
+        <table class="bb-table">
+          <caption class="visually-hidden">Every baybayin consonant with each vowel mark</caption>
+          <thead>
+            <tr>
+              <th scope="col">Letter</th>
+              <th scope="col">+ a</th>
+              <th scope="col">+ e / i</th>
+              <th scope="col">+ o / u</th>
+              <th scope="col">No vowel</th>
+              <th scope="col">Unicode</th>
+            </tr>
+          </thead>
+          <tbody>
+            {consonants.map((c) => (
+              <tr>
+                <th scope="row">
+                  {c.name}
+                  {c.note && <span class="bb-note">{c.note}</span>}
+                </th>
+                <td class="baybayin" lang="tl-Tglg">{c.base}</td>
+                <td class="baybayin" lang="tl-Tglg">{c.withI}</td>
+                <td class="baybayin" lang="tl-Tglg">{c.withU}</td>
+                <td class="baybayin" lang="tl-Tglg">{c.bare}</td>
+                <td class="bb-cp">{hex(c.cp)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="bb-small">
+        A rarer second shape of ra, <span class="bb-g">{ch(ARCHAIC_RA)}</span> ({hex(ARCHAIC_RA)}), appears in a few old sources. Because old Tagalog did not tell e from i, or o from u, one mark serves each pair.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">The marks</span>
+      <h2>Kudlit, Cross and Bar</h2>
+      <div class="card bb-table-wrap">
+        <table class="bb-table bb-marks">
+          <thead>
+            <tr>
+              <th scope="col">Mark</th>
+              <th scope="col">Name</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Example</th>
+              <th scope="col">Unicode</th>
+            </tr>
+          </thead>
+          <tbody>
+            {marks.map((m) => (
+              <tr>
+                <td class="baybayin" lang="tl-Tglg">{m.glyph}</td>
+                <th scope="row">{m.name}</th>
+                <td>{m.does}</td>
+                <td class="bb-example">{m.example}</td>
+                <td class="bb-cp">{hex(m.cp)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="bb-small">
+        The kudlit was once written as a dot, a dash or a small V, as the writer pleased. The cross and the pamudpod do the same work; a careful writer picks one and keeps to it.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow bb-prose">
+      <span class="eyebrow">Two ways of writing</span>
+      <h2>The Old Way and the Cross</h2>
+      <p>
+        In the old way, a consonant with no vowel after it is simply not written, and the reader fills it in. “Bundok”, a mountain, becomes <span class="bb-g">{old('bundok')}</span>, bu-do. In 1620 a cross-shaped mark was first printed to write those silent consonants, and the modern way uses it: <span class="bb-g">{b('bundok')}</span>, bu-n-do-k.
+      </p>
+      <p>
+        This page writes in the modern way, so every name can be read back exactly. Where the old way is shown, it is marked.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow bb-prose">
+      <span class="eyebrow">Spelling</span>
+      <h2>How to Write a Word</h2>
+      <ol class="bb-rules">
+        <li><strong>Spell it as it sounds</strong>, the Filipino way: Kampung, not Campung.</li>
+        <li><strong>Split it into syllables.</strong> Each consonant goes with the vowel after it: ka · pit, lu · ma · pit.</li>
+        <li><strong>Consonant and vowel</strong>: the letter, with a mark above for e/i or below for o/u.</li>
+        <li><strong>A vowel on its own</strong>: one of the three vowel letters. a · ma → <span class="bb-g">{b('ama')}</span>, sa · an → <span class="bb-g">{b('saan')}</span>.</li>
+        <li><strong>A consonant on its own</strong>: the letter with the cross.</li>
+        <li><strong>ng is one letter</strong>: langit → <span class="bb-g">{b('langit')}</span>.</li>
+        <li><strong>Two consonants together</strong>: the first takes the cross. tambol → <span class="bb-g">{b('tambol')}</span>.</li>
+        <li><strong>“mga”</strong> is written ma-nga: <span class="bb-g">{ch(CONSONANTS.m) + ch(CONSONANTS.ng)}</span>.</li>
+        <li><strong>No capitals and no numerals.</strong> Spell numbers out as words.</li>
+        <li><strong>Spaces</strong> were not used of old, only the bars; modern writers put spaces between words.</li>
+      </ol>
+
+      <h3>Sounds Baybayin Does Not Have</h3>
+      <div class="card bb-table-wrap">
+        <table class="bb-table">
+          <thead>
+            <tr><th scope="col">Sound</th><th scope="col">Write as</th><th scope="col">Example</th></tr>
+          </thead>
+          <tbody>
+            {borrowed.map((r) => (
+              <tr>
+                <th scope="row">{r.sound}</th>
+                <td>{r.as}</td>
+                <td>{r.from} → {r.to} <span class="bb-g">{writePhrase(r.to)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow bb-prose">
+      <span class="eyebrow">Worked example</span>
+      <h2>Writing “Maharlika”</h2>
+      <ol class="bb-steps">
+        <li>Syllables: ma · har · li · ka, sounded as ma · ha · r · li · ka.</li>
+        <li>ma <span class="bb-g">{ch(CONSONANTS.m)}</span>, ha <span class="bb-g">{ch(CONSONANTS.h)}</span>, r <span class="bb-g">{ch(CONSONANTS.r) + ch(VIRAMA)}</span>, li <span class="bb-g">{ch(CONSONANTS.l) + ch(MARK_I)}</span>, ka <span class="bb-g">{ka}</span>.</li>
+        <li>Together: <span class="bb-g">{b('Maharlika')}</span>. In the old way the r falls silent: <span class="bb-g">{old('Maharlika')}</span>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">Names of Nusantara</span>
+      <h2>Written in Baybayin</h2>
+      <div class="bb-names">
+        {names.map((n) => (
+          <div class="card bb-name">
+            <span class="bb-name-glyph baybayin" lang="tl-Tglg">{writePhrase(n.name)}</span>
+            <span class="bb-name-latin">{n.name}</span>
+            <span class="bb-name-what">{n.what}</span>
+          </div>
+        ))}
+      </div>
+      <p class="bb-small">
+        Malay-rooted names such as Nakhoda and Pemburu are written by the same rules, letter for letter; a j is written dy, as in Raja.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow">
+      <div class="card bb-verse">
+        <span class="eyebrow">A verse</span>
+        <p class="bb-verse-note">
+          A <em>tanaga</em>: four lines of seven syllables, all on one rhyme. This one was written for this guide.
+        </p>
+        <div class="bb-verse-cols">
+          <p class="bb-verse-glyphs baybayin" lang="tl-Tglg">
+            {verse.map((l) => (<>{writePhrase(l.tl)}{ch(l.end)}<br /></>))}
+          </p>
+          <p class="bb-verse-latin">
+            {verse.map((l) => (<>{l.tl}<br /></>))}
+          </p>
+          <p class="bb-verse-en">
+            {verse.map((l) => (<>{l.en}<br /></>))}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow">
+      <span class="eyebrow">Practice</span>
+      <h2>Read These</h2>
+      <div class="bb-practice">
+        {practice.map((p) => (
+          <details class="card bb-q">
+            <summary><span class="bb-g">{p.q}</span></summary>
+            <p>{p.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container container-narrow bb-prose">
+      <span class="eyebrow">Beyond the island</span>
+      <h2>The Real Baybayin</h2>
+      <p>
+        Baybayin is a real script of the Philippines. It was in daily use when the Spanish arrived; the oldest printed example is the <em>Doctrina Christiana</em> of Manila, 1593, and two land deeds of 1613 and 1625 are kept as National Cultural Treasures. It faded under the Latin alphabet in the 1600s and 1700s and is now revived in art, design and on phones.
+      </p>
+      <p>
+        Its close cousins <strong>Hanunó’o, Buhid, Tagbanwa and Pala’wan</strong> are still written today by communities in Mindoro and Palawan. They are their own scripts, kept by their own people, and they are not mixed into the writing of Maharlika.
+      </p>
+      <p>
+        Scholars still debate where baybayin came from and how old it is, so treat any single answer with care.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="card bb-sources">
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.unicode.org/charts/PDF/U1700.pdf" target="_blank" rel="noopener noreferrer">Unicode Consortium, Tagalog block chart (U+1700–U+171F)</a></li>
+          <li><a href="https://blogs.loc.gov/international-collections/2019/10/doctrina-christiana-more-than-four-hundred-years-of-filipino-american-history/" target="_blank" rel="noopener noreferrer">Library of Congress on the Doctrina Christiana</a></li>
+          <li><a href="https://www.ust.edu.ph/?p=54143" target="_blank" rel="noopener noreferrer">University of Santo Tomas, “The Baybayin Documents”</a></li>
+          <li><a href="https://plus.inquirer.net/opinion/baybayin-not-alibata/" target="_blank" rel="noopener noreferrer">Inquirer, “Baybayin, not alibata”</a></li>
+          <li><a href="https://hiphilangsci.net/2013/07/10/early-writing-and-printing-in-the-philippines/" target="_blank" rel="noopener noreferrer">Early writing and printing in the Philippines</a></li>
+        </ul>
+        <p class="bb-small">
+          If the letters on this page show as empty boxes, your device is missing a baybayin font; Noto Sans Tagalog is free.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .crumb {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .crumb:hover {
+    text-decoration: underline;
+  }
+
+  .bb-title-glyph {
+    font-size: clamp(2.6rem, 6vw, 4rem);
+    line-height: 1.25;
+    margin: 0.4rem 0 0.6rem;
+    color: var(--accent-warm);
+  }
+
+  .bb-g {
+    font-family: var(--font-baybayin);
+    font-size: 1.25em;
+    color: var(--accent-warm);
+    white-space: nowrap;
+  }
+
+  .bb-panel,
+  .bb-verse,
+  .bb-sources {
+    padding: clamp(1.5rem, 3.5vw, 2.4rem);
+  }
+
+  .bb-steps,
+  .bb-rules {
+    margin: 0.8rem 0 0;
+    padding-left: 1.3rem;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    line-height: 1.8;
+  }
+
+  .bb-prose p {
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: var(--ink-muted);
+    margin-top: 0.8rem;
+  }
+
+  .bb-prose h3 {
+    margin-top: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .bb-intro {
+    color: var(--ink-muted);
+    max-width: 62ch;
+    margin: 0.4rem 0 1.4rem;
+  }
+
+  .bb-vowels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .bb-vowel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 1.2rem;
+  }
+
+  .bb-big {
+    font-size: 2.6rem;
+    line-height: 1.3;
+    color: var(--accent-warm);
+  }
+
+  .bb-sound {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  .bb-cp {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  .bb-table-wrap {
+    padding: 0.4rem;
+    overflow-x: auto;
+  }
+
+  .bb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+  }
+
+  .bb-table th,
+  .bb-table td {
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+
+  .bb-table thead th {
+    font-family: var(--font-inscription);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .bb-table tbody tr:last-child th,
+  .bb-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .bb-table td.baybayin {
+    font-size: 1.7rem;
+    line-height: 1.4;
+    color: var(--accent-warm);
+  }
+
+  .bb-note {
+    display: block;
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--ink-subtle);
+  }
+
+  .bb-example {
+    font-family: var(--font-ui), var(--font-baybayin);
+    white-space: nowrap;
+  }
+
+  .bb-small {
+    font-size: 0.92rem;
+    color: var(--ink-subtle);
+    margin-top: 0.8rem;
+    max-width: 70ch;
+  }
+
+  .bb-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+
+  .bb-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .bb-name-glyph {
+    font-size: 1.9rem;
+    line-height: 1.4;
+    color: var(--accent-warm);
+  }
+
+  .bb-name-latin {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .bb-name-what {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .bb-verse-note {
+    color: var(--ink-muted);
+    margin: 0.4rem 0 1.2rem;
+  }
+
+  .bb-verse-cols {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 1.4rem;
+    align-items: start;
+  }
+
+  .bb-verse-cols p {
+    margin: 0;
+  }
+
+  .bb-verse-glyphs {
+    font-size: 1.55rem;
+    line-height: 1.75;
+    color: var(--accent-warm);
+  }
+
+  .bb-verse-latin,
+  .bb-verse-en {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 2.55;
+  }
+
+  .bb-verse-en {
+    color: var(--ink-muted);
+  }
+
+  .bb-practice {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .bb-q {
+    padding: 0.9rem 1.2rem;
+  }
+
+  .bb-q summary {
+    cursor: pointer;
+  }
+
+  .bb-q p {
+    margin: 0.5rem 0 0;
+    color: var(--ink-muted);
+  }
+
+  .bb-sources ul {
+    margin: 0.8rem 0 0;
+    padding-left: 1.2rem;
+    line-height: 1.9;
+  }
+
+  .bb-sources a {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .bb-verse-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .bb-verse-latin,
+    .bb-verse-en {
+      line-height: 1.8;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .bb-vowels {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

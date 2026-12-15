@@ -58,6 +58,7 @@
   --font-editorial: 'Newsreader', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-baybayin: 'Noto Sans Tagalog', 'Tagalog Doctrina 1593', sans-serif;
 
   /* Spacing & Measure */
   --container-max: 1220px;
@@ -323,6 +324,11 @@ p {
 
 .section-tight {
   padding-block: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+/* Baybayin script (Unicode Tagalog block) */
+.baybayin {
+  font-family: var(--font-baybayin);
 }
 
 .visually-hidden {
