@@ -7,7 +7,7 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'atlas' | 'library' | 'tales' | 'novels' | 'codex';
+  activeNav?: 'home' | 'atlas' | 'library' | 'tales' | 'novels' | 'codex' | 'none';
   fullBleedHero?: boolean;
   hideFooter?: boolean;
   image?: string;
@@ -119,6 +119,7 @@ const imageURL = new URL(image, siteBase).href;
               <h4>Stay on the Drum-Road</h4>
               <ul>
                 <li><a href="/#newsletter">Letters from the Archipelago</a></li>
+                <li><a href="/about">What is Babaylan?</a></li>
                 <li><a href="https://www.royalroad.com/" target="_blank" rel="noopener noreferrer">Read on Royal Road ↗</a></li>
               </ul>
             </div>
