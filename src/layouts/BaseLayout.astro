@@ -10,19 +10,25 @@ interface Props {
   activeNav?: 'home' | 'atlas' | 'library' | 'tales' | 'novels' | 'codex';
   fullBleedHero?: boolean;
   hideFooter?: boolean;
+  image?: string;
 }
 
 const {
   title,
-  description = 'Babaylan: Blood & Spirit — Explore the Atlas of Nusantara, Tales & Chronicles, and the Six-Volume Novel Hub.',
+  description = 'Babaylan: Blood & Spirit. Sail the islands of Nusantara, where the living walk under the sun and the spirits keep the night. Maps, tales, legends and novels of one archipelago.',
+  image = '/images/hero-surface.jpg',
   activeNav = 'home',
   fullBleedHero = false,
   hideFooter = false,
 } = Astro.props;
 
 const fullTitle = title === 'Babaylan Tales'
-  ? 'Babaylan: Blood & Spirit — babaylantales.com'
+  ? 'Babaylan: Blood & Spirit · The Lore of Nusantara'
   : `${title} · Babaylan: Blood & Spirit`;
+
+const siteBase = Astro.site ?? new URL(Astro.url.origin);
+const canonicalURL = new URL(Astro.url.pathname, siteBase).href;
+const imageURL = new URL(image, siteBase).href;
 ---
 
 <!doctype html>
@@ -32,11 +38,23 @@ const fullTitle = title === 'Babaylan Tales'
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Babaylan: Blood &amp; Spirit" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={imageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL} />
+    <meta name="theme-color" content="#0b1422" />
     <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -66,15 +84,16 @@ const fullTitle = title === 'Babaylan Tales'
 
     {!hideFooter && (
       <footer class="site-footer">
+        <div class="footer-moon" aria-hidden="true"></div>
         <div class="container">
           <div class="footer-grid">
             <div class="footer-col">
               <div class="brand-mark" style="margin-bottom:0.85rem;">
                 <span class="brand-title">Babaylan: Blood &amp; Spirit</span>
-                <span class="brand-sub">babaylantales.com</span>
+                <span class="brand-sub">The Lore of Nusantara</span>
               </div>
-              <p style="font-size:0.95rem;color:var(--ink-muted);max-width:34ch;margin-bottom:0;">
-                An Austropolynesian ocean fantasy drawn from Malay folklore — familiar in its islands and outriggers, unfamiliar in its myths.
+              <p class="footer-tagline">
+                An Austronesian ocean fantasy drawn from the folklore of maritime Southeast Asia. Familiar in its islands and outriggers, strange in its spirits and its gods.
               </p>
             </div>
 
@@ -82,32 +101,32 @@ const fullTitle = title === 'Babaylan Tales'
               <h4>Explore Nusantara</h4>
               <ul>
                 <li><a href="/atlas">Atlas of Nusantara</a></li>
-                <li><a href="/library">Library</a></li>
+                <li><a href="/library">The Library</a></li>
                 <li><a href="/tales">Tales &amp; Chronicles</a></li>
-                <li><a href="/codex">Codex — The Six Paths</a></li>
+                <li><a href="/codex">The Six Paths</a></li>
               </ul>
             </div>
 
             <div class="footer-col">
               <h4>The Novels</h4>
               <ul>
-                <li><a href="/novels">Novels &amp; Chapters</a></li>
-                <li><a href="/novels#vol-1">Book 1: The Map That Should Not Exist</a></li>
+                <li><a href="/novels">All Books</a></li>
+                <li><a href="/novels/read">Read a Chapter</a></li>
               </ul>
             </div>
 
             <div class="footer-col">
               <h4>Stay on the Drum-Road</h4>
               <ul>
-                <li><a href="/#newsletter">Reader Dispatch &amp; Lore Club</a></li>
+                <li><a href="/#newsletter">Letters from the Archipelago</a></li>
                 <li><a href="https://www.royalroad.com/" target="_blank" rel="noopener noreferrer">Read on Royal Road ↗</a></li>
               </ul>
             </div>
           </div>
 
           <div class="footer-bottom">
-            <span>© 2026 Babaylan: Blood &amp; Spirit · One living archipelago across every tale and volume.</span>
-            <span>Honoring the living folklore traditions of the archipelago.</span>
+            <span>© 2026 Babaylan: Blood &amp; Spirit. One living archipelago, many tales.</span>
+            <span>Honouring the living folklore of the islands.</span>
           </div>
         </div>
       </footer>

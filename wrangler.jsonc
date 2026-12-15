@@ -21,5 +21,9 @@
       "binding": "MEDIA",
       "bucket_name": "babaylan-media"
     }
-  ]
+  ],
+  // Branch previews (`wrangler preview`) need this block, even empty. It is kept
+  // empty on purpose so previews never touch the live database or media bucket:
+  // the pages render, but the backoffice and /api calls won't have data there.
+  "previews": {}
 }

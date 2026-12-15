@@ -38,7 +38,6 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
         <a href="/tales" class="back-link">← All Tales &amp; Chronicles</a>
 
         <div class="meta-row" style="margin-top:1.4rem;margin-bottom:0.85rem;">
-          {tale.data.questRef && <span class="tag tag-warm">{tale.data.questRef}</span>}
           <span class="tag" id="tale-era-tag">{tale.data.eraLabel}</span>
           <span>· {tale.data.readingMinutes} min read</span>
         </div>
@@ -48,7 +47,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
         <div class="reader-bar">
           <p class="gloss-hint">
-            Hover or tap any <em>dotted term</em> for an instant Nusantara gloss &amp; pronunciation.
+            Touch any <em>dotted word</em> to hear how the islands say it and what it means.
           </p>
           <div class="reader-controls" role="group" aria-label="Reading text size">
             <span class="reader-ctrl-label">Text</span>
@@ -70,7 +69,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
       <div class="card" id="tale-hidden-notice" hidden style="padding:2rem;text-align:center;margin-bottom:2rem;">
         <h2>This Tale Is Currently Hidden</h2>
         <p style="color:var(--ink-muted);margin-top:0.5rem;">
-          This chronicle has been set to hidden or draft by the sanctuary curators.
+          This tale has been drawn back behind the veil for now.
         </p>
         <a href="/tales" class="btn btn-secondary" style="margin-top:1rem;">Return to Tales &amp; Chronicles →</a>
       </div>
@@ -114,7 +113,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
 
           {linkedDungeons.length > 0 && (
             <div>
-              <span class="canon-label">Ilalim Threshold</span>
+              <span class="canon-label">Sanctuaries Below</span>
               <div class="canon-tags">
                 {linkedDungeons.map((d) => (
                   <span class="tag tag-warm">{d!.name}</span>
@@ -135,12 +134,6 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
           )}
         </div>
 
-        {tale.data.novelBeat && (
-          <div class="canon-novel-tie">
-            <span>Connected Book Reference:</span>
-            <a href="/novels#vol-1">{tale.data.novelBeat} →</a>
-          </div>
-        )}
 
         <div id="tale-cms-meta" hidden style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--hairline);"></div>
       </aside>
@@ -260,7 +253,7 @@ const linkedClasses = tale.data.classes.map((id) => getPath(id)).filter(Boolean)
                     html += `<div style="margin-bottom:0.65rem;"><span class="canon-label">Tags</span><div class="canon-tags">${tags.map((t) => `<a href="/tales" class="tag">#${esc(t)}</a>`).join('')}</div></div>`;
                   }
                   if (links.length) {
-                    html += `<div><span class="canon-label">Cross-Linked Lore</span><div class="canon-tags">${links.map((l) => `<a href="${esc(l.href || '/library')}" class="tag tag-accent">${esc(l.title)} →</a>`).join('')}</div></div>`;
+                    html += `<div><span class="canon-label">Bound to This Tale</span><div class="canon-tags">${links.map((l) => `<a href="${esc(l.href || '/library')}" class="tag tag-accent">${esc(l.title)} →</a>`).join('')}</div></div>`;
                   }
                   cmsMeta.innerHTML = html;
                   cmsMeta.hidden = false;

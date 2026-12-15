@@ -7,7 +7,6 @@ import {
   regions,
   getPlacesInRegion,
   getDungeonsInRegion,
-  getChaptersForRegion,
   getPath,
 } from '../../lib/canon';
 
@@ -23,16 +22,15 @@ const allTales = await getCollection('tales');
 const regionTales = allTales.filter((t) => t.data.regions.includes(region.id));
 const regionPlaces = getPlacesInRegion(region.id);
 const regionDungeons = getDungeonsInRegion(region.id);
-const regionChapters = getChaptersForRegion(region.id);
 const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 ---
 
 <BaseLayout
-  title={`${region.name} — Atlas of Nusantara`}
+  title={`${region.name} · Atlas of Nusantara`}
   description={`${region.name} (${region.epithet}): ${region.feel}`}
   activeNav="atlas"
 >
-  <section class="section-tight">
+  <section class="section-tight page-head">
     <div class="container">
       <a href="/atlas" class="back-link">← Back to the Atlas</a>
       <div style="margin-top:1.25rem;">
@@ -103,13 +101,13 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
 
         {regionDungeons.length > 0 && (
           <div style="margin-top:3rem;">
-            <h2 style="margin-bottom:1.25rem;">Beneath the Veil — Thresholds of the Ilalim</h2>
+            <h2 style="margin-bottom:1.25rem;">Beneath the Veil: Sanctuaries of the Ilalim</h2>
             <div class="dossier-list">
               {regionDungeons.map((d) => (
                 <article class="card dossier-item">
                   <div class="meta-row" style="margin-bottom:0.45rem;">
                     <span class="tag tag-accent">{d.ilalimLayer}</span>
-                    <span>{d.kind === 'secret' ? 'Hidden Sanctuary' : 'Root Threshold'}</span>
+                    <span>{d.kind === 'secret' ? 'A hidden sanctuary' : 'Where the roots go down'}</span>
                   </div>
                   <h3>{d.name}</h3>
                   <p style="color:var(--ink-muted);margin-top:0.5rem;">{d.summary}</p>
@@ -161,33 +159,18 @@ const homeClasses = region.classHomes.map((id) => getPath(id)).filter(Boolean);
                 <li>
                   <a href={`/tales/${t.id}`}>
                     <strong>{t.data.title}</strong>
-                    <span>{t.data.questRef ?? t.data.eraLabel}</span>
+                    <span>{t.data.eraLabel}</span>
                   </a>
                 </li>
               ))}
             </ul>
           ) : (
             <p style="font-size:0.9rem;color:var(--ink-muted);margin-bottom:0;">
-              Chronicles for {region.name} are being transcribed. <a href="/#newsletter" style="color:var(--accent);font-weight:600;">Join the Dispatch</a> to read them first.
+              The tales of {region.name} are still being gathered. <a href="/#newsletter" style="color:var(--accent);font-weight:600;">Join the Dispatch</a> to hear them first.
             </p>
           )}
         </div>
 
-        {regionChapters.length > 0 && (
-          <div class="card sidebar-box">
-            <h3>Vol. 1 Chapters Here</h3>
-            <ul class="sidebar-links">
-              {regionChapters.map((c) => (
-                <li>
-                  <a href="/novels#vol-1">
-                    <strong>Ch. {c.ch} — {c.title}</strong>
-                    <span>{c.quest}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </aside>
     </div>
   </section>

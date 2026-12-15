@@ -1266,7 +1266,7 @@ import { regions, paths } from '../../lib/canon';
             </button>
             <button type="button" class="cms-nav-btn" data-tab="taxonomies">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-              <span>Taxonomy</span>
+              <span>Categories</span>
             </button>
             <button type="button" class="cms-nav-btn" data-tab="media">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -1367,15 +1367,11 @@ import { regions, paths } from '../../lib/canon';
               </div>
 
               <div class="pill-tabs" id="w-cat-pills">
-                <button type="button" class="pill-tab is-active" data-wtbl="all_world">All</button>
-                <button type="button" class="pill-tab" data-wtbl="people">People</button>
-                <button type="button" class="pill-tab" data-wtbl="places">Places</button>
-                <button type="button" class="pill-tab" data-wtbl="dungeons">Sanctuaries</button>
-                <button type="button" class="pill-tab" data-wtbl="monsters">Spirits &amp; Beasts</button>
-                <button type="button" class="pill-tab" data-wtbl="events">Events</button>
-                <button type="button" class="pill-tab" data-wtbl="items">Relics &amp; Items</button>
-                <button type="button" class="pill-tab" data-wtbl="world_entries">Glossary &amp; Custom</button>
+                <button type="button" class="pill-tab is-active" data-wcat="all">All</button>
               </div>
+              <p class="muted" style="margin:-0.25rem 0 0.85rem;font-size:0.82rem;">
+                These shelves are your Library categories. Rename, reorder or add shelves under <strong>Categories &amp; Tags</strong>.
+              </p>
 
               <div class="filter-bar">
                 <input type="search" id="w-search" class="cms-input" style="max-width:340px;" placeholder="Search name, slug, or tag…" />
@@ -1443,7 +1439,11 @@ import { regions, paths } from '../../lib/canon';
                         </select>
                       </label>
                       <label class="field-label">
-                        <span>Archive Section</span>
+                        <span>Category (Library shelf)</span>
+                        <select id="w-category" class="cms-select"></select>
+                      </label>
+                      <label class="field-label">
+                        <span>Kind of entry</span>
                         <select id="w-type" class="cms-select">
                           <option value="items">Relics &amp; Items</option>
                           <option value="people">People</option>
@@ -1451,12 +1451,9 @@ import { regions, paths } from '../../lib/canon';
                           <option value="dungeons">Sanctuaries</option>
                           <option value="monsters">Spirits &amp; Beasts</option>
                           <option value="events">Events</option>
-                          <option value="world_entries">Glossary / Custom Entry</option>
+                          <option value="world_entries">Glossary / Lore Entry</option>
                         </select>
-                      </label>
-                      <label class="field-label">
-                        <span>Category</span>
-                        <select id="w-category" class="cms-select"></select>
+                        <small class="muted" style="font-size:0.75rem;">Picked for you from the category. It sets which extra fields the entry has.</small>
                       </label>
                       <label class="field-label">
                         <span>Region</span>
@@ -1771,6 +1768,10 @@ import { regions, paths } from '../../lib/canon';
                         <input type="text" id="n-slug" class="cms-input row-mono" placeholder="auto-generated" />
                       </label>
                       <label class="field-label">
+                        <span>Category (Novels shelf)</span>
+                        <select id="n-category" class="cms-select"></select>
+                      </label>
+                      <label class="field-label">
                         <span>Tags</span>
                         <input type="text" id="n-tags" class="cms-input" placeholder="nakhoda, adventure" />
                       </label>
@@ -1873,8 +1874,9 @@ import { regions, paths } from '../../lib/canon';
 
             <div class="dash-grid-2">
               <div class="surface-card">
-                <h3 style="margin:0 0 1rem;font-size:1.05rem;">Create Category or Tag</h3>
+                <h3 style="margin:0 0 1rem;font-size:1.05rem;" id="tax-form-title">Create Category or Tag</h3>
                 <form id="tax-form" style="display:grid;gap:0.85rem;">
+                  <input type="hidden" id="tax-id" />
                   <div class="form-2col">
                     <label class="field-label">
                       <span>Type</span>
@@ -1900,18 +1902,27 @@ import { regions, paths } from '../../lib/canon';
                   <label class="field-label">
                     <span>Slug</span>
                     <input type="text" id="tax-slug" class="cms-input row-mono" placeholder="auto-generated" />
+                    <small class="muted" id="tax-slug-hint" style="font-size:0.75rem;">The short name used in web addresses. Changing it moves every entry with it.</small>
+                  </label>
+                  <label class="field-label">
+                    <span>Order on the page</span>
+                    <input type="number" id="tax-sort" class="cms-input" value="80" step="1" />
+                    <small class="muted" style="font-size:0.75rem;">Smaller numbers show first.</small>
                   </label>
                   <label class="field-label">
                     <span>Description</span>
                     <textarea id="tax-desc" class="cms-textarea" rows="2"></textarea>
                   </label>
-                  <button type="submit" class="btn btn-primary">Add Taxonomy</button>
+                  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary" id="tax-submit-btn">Add Category or Tag</button>
+                    <button type="button" class="btn btn-ghost" id="tax-cancel-btn" hidden>Cancel editing</button>
+                  </div>
                 </form>
               </div>
 
               <div class="surface-card">
                 <div class="filter-bar" style="margin-bottom:0.85rem;">
-                  <h3 style="margin:0;font-size:1.05rem;">Active Taxonomies</h3>
+                  <h3 style="margin:0;font-size:1.05rem;">Your Categories &amp; Tags</h3>
                   <div class="seg-group" id="tax-seg">
                     <button type="button" class="seg-btn is-active" data-taxk="all">All</button>
                     <button type="button" class="seg-btn" data-taxk="category">Categories</button>
@@ -2043,6 +2054,39 @@ import { regions, paths } from '../../lib/canon';
         let worldLinks = [];
         let taleLinks = [];
         let worldFilterTbl = 'all_world';
+        let worldFilterCat = 'all';
+        const BUILT_IN_CAT_TABLE = {
+          people: 'people',
+          places: 'places',
+          dungeons: 'dungeons',
+          monsters: 'monsters',
+          events: 'events',
+          items: 'items',
+          glossary: 'world_entries',
+        };
+        const TABLE_DEFAULT_CAT = {
+          people: 'people',
+          places: 'places',
+          dungeons: 'dungeons',
+          monsters: 'monsters',
+          events: 'events',
+          items: 'items',
+          world_entries: 'lore',
+        };
+        function entryCategory(w) {
+          return w.category_slug || TABLE_DEFAULT_CAT[w._table] || w._table;
+        }
+        function setSelectValue(id, value) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (value && !Array.from(el.options).some((o) => o.value === value)) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            el.appendChild(opt);
+          }
+          el.value = value || (el.options[0] ? el.options[0].value : '');
+        }
         let worldFilterStatus = 'all';
         let taleFilterStatus = 'all';
         let taxFilterKind = 'all';
@@ -2386,7 +2430,7 @@ import { regions, paths } from '../../lib/canon';
               ['Tales', c.quests ?? 0, 'pen'],
               ['Novels', c.novels ?? 0, 'books'],
               ['Chapters', c.chapters ?? 0, 'file'],
-              ['Taxonomies', c.taxonomies ?? 0, 'tag'],
+              ['Categories & Tags', c.taxonomies ?? 0, 'tag'],
               ['Users', c.users ?? 0, 'user'],
               ['Comments', c.comments ?? 0, 'chat'],
               ['Media Files', c.media ?? 0, 'img'],
@@ -2530,7 +2574,9 @@ import { regions, paths } from '../../lib/canon';
           worldLinks = [];
           if (!item) {
             document.getElementById('w-id').value = '';
-            document.getElementById('w-type').value = worldFilterTbl === 'all_world' ? 'items' : worldFilterTbl;
+            const presetCat = worldFilterCat !== 'all' ? worldFilterCat : document.getElementById('w-category')?.options[0]?.value || 'items';
+            setSelectValue('w-category', presetCat);
+            document.getElementById('w-type').value = BUILT_IN_CAT_TABLE[presetCat] || 'world_entries';
             document.getElementById('w-status').value = 'published';
             document.getElementById('w-editing-id').textContent = 'New Entry';
             setCoverPreview('w-cover-preview', 'w-cover-img', '');
@@ -2543,7 +2589,7 @@ import { regions, paths } from '../../lib/canon';
           document.getElementById('w-name').value = item.name || item.title || '';
           document.getElementById('w-slug').value = item.slug || '';
           document.getElementById('w-region').value = item.region_id || 'all';
-          document.getElementById('w-category').value = item.category_slug || item._table;
+          setSelectValue('w-category', entryCategory(item));
           document.getElementById('w-kind').value = item.kind || '';
           document.getElementById('w-epithet').value = item.epithet || item.subtitle || '';
           document.getElementById('w-path').value = item.path_slug || '';
@@ -2576,6 +2622,7 @@ import { regions, paths } from '../../lib/canon';
           const q = (document.getElementById('w-search')?.value || '').trim().toLowerCase();
           const filtered = cachedWorld.filter((w) => {
             if (worldFilterStatus !== 'all' && w.status !== worldFilterStatus) return false;
+            if (worldFilterCat !== 'all' && entryCategory(w) !== worldFilterCat) return false;
             const hay = `${w.name || ''} ${w.title || ''} ${w.slug || ''} ${w.id || ''} ${w.category_slug || ''} ${(w.tags || []).join(' ')}`.toLowerCase();
             return !q || hay.includes(q);
           });
@@ -2597,7 +2644,7 @@ import { regions, paths } from '../../lib/canon';
                 <div class="row-body">
                   <div class="row-title">${esc(title)}</div>
                   <div class="row-sub">
-                    <span>${esc(w.category_slug || w._table)}</span>
+                    <span>${esc(categoryName(entryCategory(w)))}</span>
                     <span>·</span>
                     <span class="row-mono">${esc(w.id)}</span>
                     ${w.veil_only ? '<span>· Veil</span>' : ''}
@@ -2615,11 +2662,18 @@ import { regions, paths } from '../../lib/canon';
         }
 
         document.getElementById('w-cat-pills')?.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-wtbl]');
+          const btn = e.target.closest('[data-wcat]');
           if (!btn) return;
-          worldFilterTbl = btn.getAttribute('data-wtbl') || 'all_world';
+          worldFilterCat = btn.getAttribute('data-wcat') || 'all';
           document.querySelectorAll('#w-cat-pills .pill-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
-          loadWorld();
+          renderWorldList();
+        });
+
+        // Choosing a category for a new entry picks the matching kind of entry
+        document.getElementById('w-category')?.addEventListener('change', (e) => {
+          if (document.getElementById('w-id').value) return;
+          const slug = e.target.value;
+          document.getElementById('w-type').value = BUILT_IN_CAT_TABLE[slug] || 'world_entries';
         });
 
         document.getElementById('w-status-seg')?.addEventListener('click', (e) => {
@@ -2766,7 +2820,7 @@ import { regions, paths } from '../../lib/canon';
           document.getElementById('t-slug').value = t.slug || '';
           document.getElementById('t-subtitle').value = t.subtitle || '';
           document.getElementById('t-region').value = t.region_id || 'region:maharlika';
-          document.getElementById('t-category').value = t.category_slug || 'chronicle';
+          setSelectValue('t-category', t.category_slug || 'chronicle');
           document.getElementById('t-status').value = t.status || 'published';
           document.getElementById('t-era').value = t.era_label || 'Age of the Waking Drums';
           document.getElementById('t-tags').value = (t.tags || []).join(', ');
@@ -2956,6 +3010,7 @@ import { regions, paths } from '../../lib/canon';
           document.getElementById('n-vol').value = String(n.volumeNumber || 1);
           document.getElementById('n-badge').value = n.statusBadge || 'Serializing';
           document.getElementById('n-status').value = n.status || 'published';
+          setSelectValue('n-category', n.categorySlug || 'main-series');
           document.getElementById('n-tags').value = (n.tags || []).join(', ');
           document.getElementById('n-cover').value = n.coverUrl || '';
           setCoverPreview('n-cover-preview', 'n-cover-img', n.coverUrl || '/images/vol1-cover.jpg');
@@ -3122,6 +3177,7 @@ import { regions, paths } from '../../lib/canon';
             volumeNumber: Number(document.getElementById('n-vol').value || 1),
             statusBadge: document.getElementById('n-badge').value,
             status: document.getElementById('n-status').value,
+            categorySlug: document.getElementById('n-category').value || 'main-series',
             tags: document.getElementById('n-tags').value,
             coverR2Key: document.getElementById('n-cover').value,
             description: document.getElementById('n-desc').value,
@@ -3233,47 +3289,111 @@ import { regions, paths } from '../../lib/canon';
         async function loadTaxonomies() {
           const r = await api('/api/admin/taxonomies', { method: 'GET' });
           if (!r.ok) return;
-          cachedTaxonomies = r.data.taxonomies || [];
+          const cats = Array.isArray(r.data.categories) ? r.data.categories : [];
+          const tags = Array.isArray(r.data.tags) ? r.data.tags : [];
+          cachedTaxonomies = [...cats, ...tags, ...(Array.isArray(r.data.taxonomies) ? r.data.taxonomies : [])]
+            .filter((t, i, arr) => t && arr.findIndex((x) => x.id === t.id) === i)
+            .sort((a, b) => (Number(a.sort_order ?? 80) - Number(b.sort_order ?? 80)) || String(a.name).localeCompare(String(b.name)));
           renderTaxonomies();
           syncCategoryDropdowns();
+          renderWorldPills();
+          renderWorldList();
+        }
+
+        function categoryName(slug) {
+          const c = cachedTaxonomies.find((t) => t.kind === 'category' && t.slug === slug);
+          return c ? c.name : slug;
+        }
+
+        function categoriesFor(scope) {
+          return cachedTaxonomies.filter((t) => t.kind === 'category' && (t.scope === scope || t.scope === 'all'));
+        }
+
+        function fillSelect(id, list, fallback) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const cur = el.value;
+          el.innerHTML =
+            list.map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join('') ||
+            `<option value="${esc(fallback.slug)}">${esc(fallback.name)}</option>`;
+          if (cur && Array.from(el.options).some((o) => o.value === cur)) el.value = cur;
         }
 
         function syncCategoryDropdowns() {
-          const cats = cachedTaxonomies.filter((t) => t.kind === 'category');
-          const wCat = document.getElementById('w-category');
-          const tCat = document.getElementById('t-category');
-          if (wCat) {
-            const wList = cats.filter((c) => c.scope === 'library' || c.scope === 'all');
-            wCat.innerHTML = wList.map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join('');
-          }
-          if (tCat) {
-            const tList = cats.filter((c) => c.scope === 'tales' || c.scope === 'all');
-            tCat.innerHTML =
-              tList.map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join('') ||
-              '<option value="chronicle">Chronicle</option>';
-          }
+          fillSelect('w-category', categoriesFor('library'), { slug: 'lore', name: 'Lore' });
+          fillSelect('t-category', categoriesFor('tales'), { slug: 'chronicle', name: 'Chronicle' });
+          fillSelect('n-category', categoriesFor('novels'), { slug: 'main-series', name: 'Main Series' });
         }
+
+        function renderWorldPills() {
+          const bar = document.getElementById('w-cat-pills');
+          if (!bar) return;
+          const cats = categoriesFor('library');
+          if (worldFilterCat !== 'all' && !cats.some((c) => c.slug === worldFilterCat)) worldFilterCat = 'all';
+          bar.innerHTML = [{ slug: 'all', name: 'All' }, ...cats]
+            .map(
+              (c) =>
+                `<button type="button" class="pill-tab ${c.slug === worldFilterCat ? 'is-active' : ''}" data-wcat="${esc(c.slug)}">${esc(c.name)}</button>`
+            )
+            .join('');
+        }
+
+        const SCOPE_LABELS = { library: 'Library', tales: 'Tales', novels: 'Novels', all: 'Every section' };
 
         function renderTaxonomies() {
           const list = document.getElementById('tax-list');
           if (!list) return;
           const items = cachedTaxonomies.filter((t) => taxFilterKind === 'all' || t.kind === taxFilterKind);
           if (!items.length) {
-            list.innerHTML = '<p class="muted" style="margin:0;">No taxonomies found.</p>';
+            list.innerHTML = '<p class="muted" style="margin:0;">No categories or tags yet.</p>';
             return;
           }
           list.innerHTML = items
             .map(
-              (t) => `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto auto;">
+              (t) => `<div class="entry-row" style="grid-template-columns:minmax(0,1fr) auto auto auto;">
                 <div class="row-body">
                   <div class="row-title">${esc(t.name)}</div>
-                  <div class="row-sub row-mono">${esc(t.slug)} · ${esc(t.scope)}</div>
+                  <div class="row-sub"><span>${esc(SCOPE_LABELS[t.scope] || t.scope)}</span><span>·</span><span class="row-mono">${esc(t.slug)}</span><span>·</span><span>order ${esc(String(t.sort_order ?? 80))}</span></div>
                 </div>
-                <span class="status-pill">${esc(t.kind)}</span>
+                <span class="status-pill">${t.kind === 'tag' ? 'tag' : 'category'}</span>
+                <button type="button" class="btn btn-sm" data-tax-edit="${esc(t.id)}">Edit</button>
                 <button type="button" class="btn btn-danger btn-sm" data-tax-del="${esc(t.id)}">Delete</button>
               </div>`
             )
             .join('');
+        }
+
+        function resetTaxForm() {
+          const form = document.getElementById('tax-form');
+          if (form) form.reset();
+          document.getElementById('tax-id').value = '';
+          document.getElementById('tax-sort').value = '80';
+          document.getElementById('tax-kind').disabled = false;
+          document.getElementById('tax-slug').disabled = false;
+          document.getElementById('tax-form-title').textContent = 'Create Category or Tag';
+          document.getElementById('tax-submit-btn').textContent = 'Add Category or Tag';
+          document.getElementById('tax-cancel-btn').hidden = true;
+          document.getElementById('tax-slug-hint').textContent = 'The short name used in web addresses. Changing it moves every entry with it.';
+        }
+
+        function editTaxonomy(t) {
+          document.getElementById('tax-id').value = t.id;
+          document.getElementById('tax-kind').value = t.kind;
+          document.getElementById('tax-kind').disabled = true;
+          document.getElementById('tax-scope').value = t.scope;
+          document.getElementById('tax-name').value = t.name || '';
+          document.getElementById('tax-slug').value = t.slug || '';
+          document.getElementById('tax-desc').value = t.description || '';
+          document.getElementById('tax-sort').value = String(t.sort_order ?? 80);
+          const locked = t.kind === 'category' && Object.prototype.hasOwnProperty.call(BUILT_IN_CAT_TABLE, t.slug);
+          document.getElementById('tax-slug').disabled = locked;
+          document.getElementById('tax-slug-hint').textContent = locked
+            ? 'This is a built-in Library shelf, so its short name stays the same. You can still rename it, reorder it and describe it.'
+            : 'The short name used in web addresses. Changing it moves every entry with it.';
+          document.getElementById('tax-form-title').textContent = `Edit "${t.name}"`;
+          document.getElementById('tax-submit-btn').textContent = 'Save Changes';
+          document.getElementById('tax-cancel-btn').hidden = false;
+          document.getElementById('tax-name').focus();
         }
 
         document.getElementById('tax-seg')?.addEventListener('click', (e) => {
@@ -3284,29 +3404,44 @@ import { regions, paths } from '../../lib/canon';
           renderTaxonomies();
         });
 
+        document.getElementById('tax-cancel-btn')?.addEventListener('click', resetTaxForm);
+
         document.getElementById('tax-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
+          const editingId = document.getElementById('tax-id').value;
           const r = await api('/api/admin/taxonomies', {
             method: 'POST',
             body: JSON.stringify({
+              id: editingId || undefined,
               kind: document.getElementById('tax-kind').value,
               scope: document.getElementById('tax-scope').value,
               name: document.getElementById('tax-name').value,
               slug: document.getElementById('tax-slug').value || undefined,
               description: document.getElementById('tax-desc').value,
+              sortOrder: Number(document.getElementById('tax-sort').value || 80),
             }),
           });
-          if (!r.ok) return toast(r.data.error || 'Could not save taxonomy', true);
-          toast('Taxonomy saved');
-          e.target.reset();
+          if (!r.ok) return toast(r.data.error || 'Could not save', true);
+          toast(editingId ? 'Changes saved' : 'Added');
+          resetTaxForm();
           await Promise.all([loadTaxonomies(), loadOverview()]);
         });
 
         document.getElementById('tax-list')?.addEventListener('click', async (e) => {
+          const edit = e.target.closest('[data-tax-edit]');
+          if (edit) {
+            const t = cachedTaxonomies.find((x) => x.id === edit.getAttribute('data-tax-edit'));
+            if (t) editTaxonomy(t);
+            return;
+          }
           const del = e.target.closest('[data-tax-del]');
           if (!del) return;
-          await api(`/api/admin/taxonomies/${encodeURIComponent(del.getAttribute('data-tax-del'))}`, { method: 'DELETE' });
-          toast('Taxonomy removed');
+          const t = cachedTaxonomies.find((x) => x.id === del.getAttribute('data-tax-del'));
+          if (!confirm(`Remove "${t ? t.name : 'this'}"? Entries keep their text; a category that still holds entries can't be removed.`)) return;
+          const r = await api(`/api/admin/taxonomies/${encodeURIComponent(del.getAttribute('data-tax-del'))}`, { method: 'DELETE' });
+          if (!r.ok) return toast(r.data.error || 'Could not remove', true);
+          toast('Removed');
+          if (document.getElementById('tax-id').value === del.getAttribute('data-tax-del')) resetTaxForm();
           await Promise.all([loadTaxonomies(), loadOverview()]);
         });
 

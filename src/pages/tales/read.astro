@@ -28,7 +28,7 @@ import CommentSection from '../../components/social/CommentSection.astro';
         <p class="lead" id="dyn-subtitle" style="margin-top:0.65rem;"></p>
 
         <div class="reader-bar">
-          <p class="gloss-hint" id="dyn-tie-hint">Published directly to the living Nusantara archive.</p>
+          <p class="gloss-hint" id="dyn-tie-hint">A tale from the islands of Nusantara.</p>
           <div class="reader-controls" role="group" aria-label="Reading text size">
             <span class="reader-ctrl-label">Text</span>
             <button type="button" class="reader-btn" data-dyn-scale="0.92">A−</button>
@@ -48,7 +48,7 @@ import CommentSection from '../../components/social/CommentSection.astro';
     <div class="container-narrow" style="padding-block:clamp(2.5rem, 5vw, 4rem);">
       <div class="prose" id="tale-prose-wrap">
         <div id="dyn-prose">
-          <p style="color:var(--ink-subtle);">Fetching chronicle from the harbour ledger…</p>
+          <p style="color:var(--ink-subtle);">Unrolling the tale…</p>
         </div>
       </div>
 
@@ -243,7 +243,6 @@ import CommentSection from '../../components/social/CommentSection.astro';
           draftEl.textContent = st.status === 'hidden' ? 'Hidden Preview' : 'Draft Preview';
           draftEl.hidden = false;
         }
-        if (st.novelTie) document.getElementById('dyn-tie-hint').textContent = `Connected Reference: ${st.novelTie}`;
         if (st.coverUrl) {
           const wrap = document.getElementById('dyn-cover-wrap');
           const img = document.getElementById('dyn-cover-img');
@@ -273,7 +272,7 @@ import CommentSection from '../../components/social/CommentSection.astro';
                 .join('')}</div></div>`;
             }
             if (links.length) {
-              html += `<div><span class="eyebrow" style="display:block;margin-bottom:0.4rem;">Cross-Linked World Lore</span><div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${links
+              html += `<div><span class="eyebrow" style="display:block;margin-bottom:0.4rem;">Bound to This Tale</span><div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${links
                 .map((l) => `<a href="${escFn(l.href || '/library')}" class="tag tag-accent">${escFn(l.title)} →</a>`)
                 .join('')}</div></div>`;
             }

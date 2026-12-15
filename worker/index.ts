@@ -858,6 +858,18 @@ interface TaxonomyRow {
   sort_order: number;
 }
 
+const BUILT_IN_LIBRARY_CATEGORY_SLUGS = new Set(['people', 'places', 'dungeons', 'monsters', 'events', 'items', 'glossary']);
+
+function categoryTablesForScope(scope: string): string[] {
+  const library = ['people', 'places', 'dungeons', 'monsters', 'events', 'items', 'world_entries'];
+  const tales = ['quests'];
+  const novels = ['novels', 'novel_chapters'];
+  if (scope === 'library') return library;
+  if (scope === 'tales') return tales;
+  if (scope === 'novels') return novels;
+  return [...library, ...tales, ...novels];
+}
+
 async function fetchTaxonomies(db: D1Database): Promise<{ categories: TaxonomyRow[]; tags: TaxonomyRow[] }> {
   const rows = await db
     .prepare(`SELECT id, kind, scope, slug, name, description, sort_order FROM taxonomies ORDER BY sort_order ASC, name ASC`)
@@ -894,7 +906,7 @@ function serializeWorldRow(
       regionName: reg.name,
       regionSlug: reg.slug,
       summary: r.excerpt,
-      note: r.novel_tie ? `Echoes ${r.novel_tie}` : '',
+      note: '',
       bodyMd: r.body_md || '',
       veilOnly: false,
       tags,
@@ -956,7 +968,7 @@ function serializeWorldRow(
       linkedEntries,
       coverUrl,
       href: reg.slug !== 'all' ? `/atlas/${reg.slug}` : '/atlas',
-      hrefLabel: 'Region Dossier →',
+      hrefLabel: `Visit ${reg.name} →`,
       status: r.status || 'published',
       updatedAt: r.updated_at,
     };
@@ -972,7 +984,7 @@ function serializeWorldRow(
       categorySlug: catSlug,
       categoryLabel: catNameMap.get(catSlug) || 'Sanctuaries',
       title: r.name,
-      meta: `Ilalim: ${r.ilalim_layer || 'Ugat'} · ${r.kind === 'secret' ? 'Hidden Sanctuary' : 'Root Threshold'}`,
+      meta: r.kind === 'secret' ? 'A hidden sanctuary' : 'Below the veil',
       regionId: r.region_id || '',
       regionName: reg.name,
       regionSlug: reg.slug,
@@ -2566,16 +2578,59 @@ export default {
             : 'library';
           const name = String(body.name || '').trim();
           if (!name) return jsonResponse({ ok: false, error: 'Name is required.' }, 400);
-          const slug = slugify(String(body.slug || name));
-          const id = String(body.id || `tax_${kind}_${slug}`).trim();
+          let slug = slugify(String(body.slug || name));
+          if (!slug) return jsonResponse({ ok: false, error: 'Please give the category a name with letters or numbers.' }, 400);
+          const description = String(body.description || '').trim() || null;
+          const sortOrderRaw = Number(body.sortOrder);
+          const sortOrder = Number.isFinite(sortOrderRaw) ? Math.round(sortOrderRaw) : 80;
 
+          // Editing an existing category or tag (found by its id)
+          const editId = String(body.id || '').trim();
+          const existing = editId
+            ? await env.DB.prepare(`SELECT id, kind, scope, slug FROM taxonomies WHERE id = ?`)
+                .bind(editId)
+                .first<{ id: string; kind: string; scope: string; slug: string }>()
+            : null;
+
+          if (existing) {
+            // The built-in Library shelves keep their address so entries stay on the right shelf.
+            if (existing.kind === 'category' && BUILT_IN_LIBRARY_CATEGORY_SLUGS.has(existing.slug)) {
+              slug = existing.slug;
+            }
+            if (slug !== existing.slug) {
+              const clash = await env.DB.prepare(`SELECT id FROM taxonomies WHERE kind = ? AND slug = ? AND id != ?`)
+                .bind(existing.kind, slug, existing.id)
+                .first();
+              if (clash) {
+                return jsonResponse({ ok: false, error: `Another ${existing.kind} already uses the short name "${slug}".` }, 409);
+              }
+            }
+
+            const stmts: D1PreparedStatement[] = [
+              env.DB.prepare(
+                `UPDATE taxonomies SET scope = ?, slug = ?, name = ?, description = ?, sort_order = ? WHERE id = ?`
+              ).bind(scope, slug, name, description, sortOrder, existing.id),
+            ];
+            // Move every entry filed under the old category to the new short name
+            if (existing.kind === 'category' && slug !== existing.slug) {
+              for (const table of categoryTablesForScope(existing.scope === 'all' || scope === 'all' ? 'all' : existing.scope)) {
+                stmts.push(
+                  env.DB.prepare(`UPDATE ${table} SET category_slug = ? WHERE category_slug = ?`).bind(slug, existing.slug)
+                );
+              }
+            }
+            await env.DB.batch(stmts);
+            return jsonResponse({ ok: true, id: existing.id, slug, kind: existing.kind, scope, name, updated: true }, 200, setCookies);
+          }
+
+          const id = `tax_${kind}_${slug}`;
           await env.DB.prepare(
             `INSERT INTO taxonomies (id, kind, scope, slug, name, description, sort_order)
              VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(kind, slug) DO UPDATE SET
                scope=excluded.scope, name=excluded.name, description=excluded.description, sort_order=excluded.sort_order`
           )
-            .bind(id, kind, scope, slug, name, String(body.description || '').trim() || null, Number(body.sortOrder || 80))
+            .bind(id, kind, scope, slug, name, description, sortOrder)
             .run();
 
           return jsonResponse({ ok: true, id, slug, kind, scope, name }, 200, setCookies);
@@ -2584,6 +2639,33 @@ export default {
         if (pathname.startsWith('/api/admin/taxonomies/') && request.method === 'DELETE') {
           if (!isEditorOrAdmin(user)) return jsonResponse({ ok: false, error: 'Restricted.' }, 403);
           const id = decodeURIComponent(pathname.slice('/api/admin/taxonomies/'.length));
+          const row = await env.DB.prepare(`SELECT id, kind, scope, slug, name FROM taxonomies WHERE id = ?`)
+            .bind(id)
+            .first<{ id: string; kind: string; scope: string; slug: string; name: string }>();
+          if (!row) return jsonResponse({ ok: true }, 200, setCookies);
+
+          // A category that still holds entries can't be removed; move the entries first.
+          if (row.kind === 'category') {
+            let inUse = 0;
+            for (const table of categoryTablesForScope(row.scope)) {
+              const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE category_slug = ?`)
+                .bind(row.slug)
+                .first<{ n: number }>();
+              inUse += Number(c?.n || 0);
+            }
+            if (inUse > 0) {
+              return jsonResponse(
+                {
+                  ok: false,
+                  error: `"${row.name}" still holds ${inUse} ${inUse === 1 ? 'entry' : 'entries'}. Move them to another category first, then remove it.`,
+                  inUse,
+                },
+                409,
+                setCookies
+              );
+            }
+          }
+
           await env.DB.prepare(`DELETE FROM taxonomies WHERE id = ?`).bind(id).run();
           return jsonResponse({ ok: true }, 200, setCookies);
         }
