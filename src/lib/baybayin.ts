@@ -93,3 +93,42 @@ export const writePhrase = (phrase: string, style: 'modern' | 'old' = 'modern') 
     .filter(Boolean)
     .map((w) => toBaybayin(w.replace(/[,.;:!?]/g, ''), style))
     .join(' ');
+
+export type ReadingPart = { text: string; silent: boolean };
+
+/**
+ * Split a phrase for display beside old-style baybayin: letters the old way
+ * leaves unwritten (a consonant with no vowel after it) are marked silent,
+ * so the reader can see what they would fill in from memory.
+ */
+export function oldReading(phrase: string): ReadingPart[] {
+  const parts: ReadingPart[] = [];
+  const push = (text: string, silent: boolean) => {
+    const last = parts[parts.length - 1];
+    if (last && last.silent === silent) last.text += text;
+    else parts.push({ text, silent });
+  };
+  const isVowel = (c: string) => 'aeiou'.includes(c.toLowerCase());
+  const isLetter = (c: string) => /[a-z]/i.test(c);
+  for (let i = 0; i < phrase.length; ) {
+    const c = phrase[i];
+    if (!isLetter(c)) {
+      push(c, false);
+      i += 1;
+      continue;
+    }
+    if (isVowel(c)) {
+      push(c, false);
+      i += 1;
+      continue;
+    }
+    const len = phrase.slice(i, i + 2).toLowerCase() === 'ng' ? 2 : 1;
+    const unit = phrase.slice(i, i + len);
+    let j = i + len;
+    while (phrase[j] === "'") j += 1;
+    const next = phrase[j];
+    push(unit, !(next !== undefined && isVowel(next)));
+    i += len;
+  }
+  return parts;
+}
