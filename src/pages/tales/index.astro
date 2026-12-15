@@ -11,15 +11,15 @@ const allTales = (await getCollection('tales')).sort(
 
 <BaseLayout
   title="Tales & Chronicles"
-  description="Standalone stories, folklore records, and harbour ledgers gathered from across the five seas of Nusantara."
+  description="Stories, ballads and harbour ledgers gathered from across the five seas of Nusantara."
   activeNav="tales"
 >
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">Standalone Stories · Harbour Ledgers · Folklore</span>
+      <span class="eyebrow">Told Across the Five Seas</span>
       <h1 id="tales-page-title">Tales &amp; Chronicles</h1>
       <p class="lead" id="tales-page-subtitle" style="max-width:64ch;margin-top:0.85rem;">
-        Every chronicle is tethered to the real places, sanctuaries, and figures of the Archipelago — complete with inline vocabulary glosses and reader discussion.
+        Stories passed from harbour to harbour, each one set in the real shores, sanctuaries and people of the archipelago. Old words glow where you can touch them.
       </p>
 
       <div class="tales-cats" id="tales-cat-bar" role="tablist" aria-label="Tale categories">
@@ -85,7 +85,7 @@ const allTales = (await getCollection('tales')).sort(
                 <p class="tale-sub">{tale.data.subtitle}</p>
                 <p class="tale-excerpt">{tale.data.excerpt}</p>
                 <a href={`/tales/${tale.id}`} class="read-more">
-                  Read Chronicle →
+                  Read the Tale →
                 </a>
                 <SocialBar
                   entityId={`tale:${tale.id}`}
@@ -109,14 +109,6 @@ const allTales = (await getCollection('tales')).sort(
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .page-head {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-</style>
 
 <style is:global>
   .tales-cats {
@@ -159,27 +151,30 @@ const allTales = (await getCollection('tales')).sort(
   }
 
   .chip {
-    padding: 0.45rem 0.9rem;
+    padding: 0.46rem 0.95rem;
     border-radius: 999px;
     border: 1px solid var(--hairline-strong);
     background: var(--bg-card);
     color: var(--ink-muted);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-family: var(--font-inscription);
+    font-size: 0.68rem;
     font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     cursor: pointer;
     transition: all 0.2s var(--ease);
   }
 
   .chip:hover {
-    border-color: var(--accent);
+    border-color: var(--gilt);
     color: var(--ink);
+    box-shadow: var(--glow);
   }
 
   .chip.is-active {
-    background: var(--accent);
-    color: var(--bg-deep);
-    border-color: transparent;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+    color: var(--accent-ink);
+    border-color: var(--gilt);
   }
 
   .tales-grid {
@@ -430,7 +425,7 @@ const allTales = (await getCollection('tales')).sort(
                     .join('')}</div>`
                 : ''
             }
-            <a href="${esc(href)}" class="read-more">Read Chronicle →</a>
+            <a href="${esc(href)}" class="read-more">Read the Tale →</a>
             ${socialBarHtml(tale.id, tale.title, href)}
           </div>
         `;
@@ -441,7 +436,10 @@ const allTales = (await getCollection('tales')).sort(
       const catBar = document.getElementById('tales-cat-bar');
       if (catBar) {
         const cats = Array.isArray(data.categories)
-          ? data.categories.filter((c) => c.scope === 'tales' || c.scope === 'all')
+          ? data.categories
+              .filter((c) => c.scope === 'tales' || c.scope === 'all')
+              .slice()
+              .sort((a, b) => (Number(a.sort_order ?? 80) - Number(b.sort_order ?? 80)) || String(a.name).localeCompare(String(b.name)))
           : [];
         const items = [{ slug: 'all', name: 'All Tales' }, ...cats];
         if (!items.some((c) => c.slug === activeCat)) activeCat = 'all';

@@ -1,69 +1,119 @@
 /* ==========================================================================
-   BABAYLAN WORLD — Dual-State Artisanal Design System
-   Mortal Sight (Blood / Sunlit Nusantara) <-> Babaylan Sight (Spirit / Veil Lifted)
+   BABAYLAN — The Lore of Nusantara
+   Two sights over one archipelago:
+   Sunlit Sight (Blood · gilded dusk over the islands)  <->
+   Babaylan Sight (Spirit · the veil lifted, a night sea under the last moon)
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  /* Mortal Sight (Default — Bark-Cloth Parchment & Lagoon Turquoise) */
-  --bg: #f6f0e4;
-  --bg-elevated: #ede3d1;
-  --bg-card: #fbf7ee;
-  --bg-surface: #fffdf8;
-  --bg-ink-wash: rgba(27, 36, 38, 0.04);
-  --ink: #1b2426;
-  --ink-muted: #4e5c5e;
-  --ink-subtle: #6e7b7d;
-  --accent: #0f6b75;
-  --accent-strong: #0a5159;
-  --accent-warm: #b5721d;
-  --accent-canopy: #1e7358;
-  --accent-coral: #b34d36;
-  --hairline: rgba(27, 36, 38, 0.14);
-  --hairline-strong: rgba(27, 36, 38, 0.28);
-  --nav-bg: rgba(246, 240, 228, 0.96);
-  --shadow-sm: 0 2px 10px rgba(27, 36, 38, 0.06);
-  --shadow-md: 0 12px 32px rgba(27, 36, 38, 0.1);
-  --shadow-lg: 0 24px 60px rgba(15, 25, 28, 0.16);
-  --hero-scrim: linear-gradient(180deg, rgba(14, 24, 28, 0.28) 0%, rgba(14, 24, 28, 0.56) 62%, #08131b 100%);
+  /* Sunlit Sight — gold-leaf parchment, lagoon ink, sunset carmine */
+  --bg: #f3ead7;
+  --bg-elevated: #eadcc0;
+  --bg-card: #fbf5e8;
+  --bg-surface: #fffaf1;
+  --bg-soft: #f0e5cf;
+  --bg-hover: #efe3c9;
+  --bg-deep: #0b1422;
+  --bg-ink-wash: rgba(32, 28, 20, 0.05);
+  --ink: #1c1d24;
+  --ink-muted: #4d5059;
+  --ink-subtle: #77746c;
+  --accent: #0d6a70;
+  --accent-strong: #094f55;
+  --accent-soft: rgba(13, 106, 112, 0.1);
+  --accent-ink: #fdf9ef;
+  --accent-warm: #a4641a;
+  --accent-canopy: #2a6b4f;
+  --accent-coral: #a8452f;
+  --gold: #c39132;
+  --gold-bright: #e4bb5c;
+  --gold-soft: rgba(195, 145, 50, 0.16);
+  --warm: #a4641a;
+  --warm-soft: rgba(164, 100, 26, 0.12);
+  --green: #2a6b4f;
+  --green-soft: rgba(42, 107, 79, 0.12);
+  --danger: #a8452f;
+  --danger-soft: rgba(168, 69, 47, 0.12);
+  --hairline: rgba(120, 88, 34, 0.2);
+  --hairline-strong: rgba(120, 88, 34, 0.36);
+  --gilt: rgba(195, 145, 50, 0.55);
+  --gilt-faint: rgba(195, 145, 50, 0.22);
+  --nav-bg: rgba(243, 234, 215, 0.94);
+  --shadow-sm: 0 2px 10px rgba(60, 40, 10, 0.07);
+  --shadow-md: 0 14px 34px rgba(60, 40, 10, 0.13);
+  --shadow-lg: 0 26px 64px rgba(40, 26, 6, 0.2);
+  --shadow-card: 0 1px 2px rgba(60, 40, 10, 0.06), 0 12px 30px rgba(60, 40, 10, 0.09);
+  --shadow-deep: 0 30px 80px rgba(20, 14, 4, 0.28);
+  --glow: 0 0 0 1px var(--gilt-faint), 0 0 28px rgba(228, 187, 92, 0.22);
+  --hero-scrim: linear-gradient(180deg, rgba(14, 18, 28, 0.25) 0%, rgba(14, 18, 28, 0.58) 62%, #0b1422 100%);
+  --sky: radial-gradient(120% 90% at 78% -10%, rgba(244, 196, 104, 0.45) 0%, rgba(232, 150, 92, 0.18) 34%, transparent 62%),
+    radial-gradient(90% 70% at 8% 0%, rgba(13, 106, 112, 0.14) 0%, transparent 60%);
+  --moon: radial-gradient(circle at 40% 40%, #fff6dc 0%, #f4d58f 46%, rgba(228, 170, 72, 0.35) 64%, transparent 70%);
 
   /* Typography */
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+  --font-inscription: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --font-body: 'Newsreader', Georgia, serif;
+  --font-editorial: 'Newsreader', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing & Measure */
-  --container-max: 1200px;
-  --measure: 64ch;
+  --container-max: 1220px;
+  --measure: 66ch;
   --radius-sm: 4px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root[data-sight='babaylan'] {
   color-scheme: dark;
-  /* Babaylan Sight (Veil Lifted — Abyssal Ocean Indigo, Sea-Teal & Balete Amber) */
-  --bg: #08131b;
-  --bg-elevated: #0e1e29;
-  --bg-card: #112432;
-  --bg-surface: #0b1a24;
-  --bg-ink-wash: rgba(240, 235, 224, 0.05);
-  --ink: #f0ebe0;
-  --ink-muted: #b7c6cc;
-  --ink-subtle: #8297a0;
-  --accent: #35c2b6;
-  --accent-strong: #58dcd1;
-  --accent-warm: #e6a245;
-  --accent-canopy: #4db890;
-  --accent-coral: #dd735b;
-  --hairline: rgba(240, 235, 224, 0.14);
-  --hairline-strong: rgba(240, 235, 224, 0.28);
-  --nav-bg: rgba(8, 19, 27, 0.95);
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.6);
-  --hero-scrim: linear-gradient(180deg, rgba(8, 19, 27, 0.32) 0%, rgba(8, 19, 27, 0.6) 65%, #08131b 100%);
+  /* Babaylan Sight — night sea, moon-pearl ivory, bioluminescent teal, balete amber */
+  --bg: #050c16;
+  --bg-elevated: #0a1626;
+  --bg-card: #0d1c2f;
+  --bg-surface: #091424;
+  --bg-soft: #0c1a2c;
+  --bg-hover: #13253b;
+  --bg-deep: #030810;
+  --bg-ink-wash: rgba(241, 233, 216, 0.05);
+  --ink: #f1e9d8;
+  --ink-muted: #b9c4cd;
+  --ink-subtle: #8496a4;
+  --accent: #3fd0c2;
+  --accent-strong: #6fe6da;
+  --accent-soft: rgba(63, 208, 194, 0.13);
+  --accent-ink: #03141a;
+  --accent-warm: #e8b057;
+  --accent-canopy: #4fbd93;
+  --accent-coral: #e07a5f;
+  --gold: #e3bb66;
+  --gold-bright: #f6d98f;
+  --gold-soft: rgba(227, 187, 102, 0.14);
+  --warm: #e8b057;
+  --warm-soft: rgba(232, 176, 87, 0.13);
+  --green: #4fbd93;
+  --green-soft: rgba(79, 189, 147, 0.13);
+  --danger: #e07a5f;
+  --danger-soft: rgba(224, 122, 95, 0.14);
+  --hairline: rgba(227, 187, 102, 0.16);
+  --hairline-strong: rgba(227, 187, 102, 0.32);
+  --gilt: rgba(227, 187, 102, 0.5);
+  --gilt-faint: rgba(227, 187, 102, 0.18);
+  --nav-bg: rgba(5, 12, 22, 0.92);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.62);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.42);
+  --shadow-deep: 0 34px 90px rgba(0, 0, 0, 0.7);
+  --glow: 0 0 0 1px var(--gilt-faint), 0 0 34px rgba(63, 208, 194, 0.18);
+  --hero-scrim: linear-gradient(180deg, rgba(5, 12, 22, 0.32) 0%, rgba(5, 12, 22, 0.62) 65%, #050c16 100%);
+  --sky: radial-gradient(70% 60% at 82% -6%, rgba(240, 222, 170, 0.16) 0%, rgba(63, 208, 194, 0.06) 40%, transparent 66%),
+    radial-gradient(80% 60% at 0% 10%, rgba(40, 70, 140, 0.22) 0%, transparent 62%);
+  --moon: radial-gradient(circle at 42% 40%, #fffaf0 0%, #efe4c8 40%, rgba(200, 220, 230, 0.35) 62%, transparent 70%);
 }
 
 /* Reset & Base */
@@ -84,6 +134,9 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
+  background-image: var(--sky);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -93,15 +146,35 @@ body {
   position: relative;
 }
 
-/* Subtle bark-cloth organic paper grain */
+/* Bark-cloth grain (Sunlit) — becomes a field of faint stars when the veil lifts */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.032;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-sight='babaylan'] body::before {
+  opacity: 0.9;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 248, 225, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 68% 9%, rgba(255, 248, 225, 0.75), transparent 60%),
+    radial-gradient(1.5px 1.5px at 33% 44%, rgba(160, 240, 230, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 86% 36%, rgba(255, 248, 225, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 52% 72%, rgba(255, 248, 225, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 7% 82%, rgba(160, 240, 230, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 92% 88%, rgba(255, 248, 225, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 24% 61%, rgba(255, 248, 225, 0.4), transparent 60%);
+  background-size: 420px 420px;
+  animation: star-drift 120s linear infinite;
+}
+
+@keyframes star-drift {
+  from { background-position: 0 0; }
+  to { background-position: 420px -420px; }
 }
 
 main, header, footer {
@@ -164,45 +237,73 @@ select optgroup {
 /* Typography Hierarchy */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 5.5vw, 4.4rem);
-  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  font-size: clamp(2.9rem, 6.4vw, 5.1rem);
+  font-weight: 600;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
-  letter-spacing: -0.015em;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
 }
 
 h3 {
-  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+}
+
+h1 em, h2 em {
+  font-style: italic;
+  color: var(--accent-warm);
 }
 
 p {
   margin: 0 0 1.25rem;
 }
 
+/* Inscription eyebrow, flanked by small gilt diamonds */
 .eyebrow {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-family: var(--font-inscription);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--accent-warm);
-  display: inline-block;
-  margin-bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  transform: rotate(45deg);
+  border: 1px solid currentColor;
+  box-shadow: 0 0 10px var(--gold-soft);
 }
 
 .lead {
-  font-size: clamp(1.125rem, 1.6vw, 1.32rem);
-  line-height: 1.65;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.55;
   color: var(--ink-muted);
+}
+
+/* Gold-leaf text for titles that should shine */
+.gilded {
+  background: linear-gradient(100deg, var(--accent-warm) 0%, var(--gold-bright) 45%, var(--accent-warm) 70%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Layout Utilities */
@@ -224,39 +325,73 @@ p {
   padding-block: clamp(2.5rem, 4.5vw, 4rem);
 }
 
-.woven-divider {
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
   height: 1px;
-  background: var(--hairline);
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ornamental divider: gilt rule, a wave of the kris and three diamonds */
+.woven-divider {
+  height: 22px;
   position: relative;
   margin-block: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, var(--gilt) 18%, var(--gilt) 42%, transparent 46%) left center / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent 54%, var(--gilt) 58%, var(--gilt) 82%, transparent 100%) left center / 100% 1px no-repeat;
 }
 
 .woven-divider::after {
-  content: '◆';
+  content: '';
   position: absolute;
   left: 50%;
   top: 50%;
+  width: 92px;
+  height: 22px;
   transform: translate(-50%, -50%);
-  background: var(--bg);
-  padding-inline: 0.9rem;
-  color: var(--accent-warm);
-  font-size: 0.65rem;
-  transition: background-color 420ms var(--ease-out);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 22'%3E%3Cg fill='none' stroke='%23c39132' stroke-width='1.2'%3E%3Cpath d='M2 11c6-6 10 6 16 0s10 6 16 0'/%3E%3Cpath d='M58 11c6-6 10 6 16 0s10 6 16 0'/%3E%3Cpath d='M46 3l8 8-8 8-8-8z'/%3E%3C/g%3E%3Cpath d='M46 7l4 4-4 4-4-4z' fill='%23c39132'/%3E%3C/svg%3E");
 }
 
-/* Buttons */
+/* Section heading with gilt flourish under it */
+.section-head h2::after,
+.flourish::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 14px;
+  margin-top: 0.75rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cg fill='none' stroke='%23c39132' stroke-width='1.1'%3E%3Cpath d='M0 7h44'/%3E%3Cpath d='M76 7h44'/%3E%3Cpath d='M60 1l6 6-6 6-6-6z'/%3E%3Ccircle cx='49' cy='7' r='1.6'/%3E%3Ccircle cx='71' cy='7' r='1.6'/%3E%3C/g%3E%3C/svg%3E") left center / contain no-repeat;
+}
+
+.text-center .flourish::after,
+.flourish.is-centered::after {
+  margin-inline: auto;
+}
+
+/* Buttons — inscribed, gilt-edged */
 .btn {
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
+  font-family: var(--font-inscription);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  padding: 0.82rem 1.45rem;
-  border-radius: var(--radius-sm);
+  padding: 0.86rem 1.5rem;
+  border-radius: 999px;
   border: 1px solid transparent;
-  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 220ms var(--ease-out);
+  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 220ms var(--ease-out), box-shadow 260ms var(--ease-out);
 }
 
 .btn:hover {
@@ -264,40 +399,43 @@ p {
 }
 
 .btn-primary {
-  background-color: var(--accent);
-  color: #f8f6f0;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+  border-color: var(--gilt);
+  color: #fdf8ec;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(9, 79, 85, 0.22);
 }
 
 :root[data-sight='babaylan'] .btn-primary {
-  color: #06131a;
+  color: #03141a;
+  background: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 26px rgba(63, 208, 194, 0.28);
 }
 
 .btn-primary:hover {
-  background-color: var(--accent-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--glow);
 }
 
 .btn-secondary {
   background-color: transparent;
-  border-color: var(--hairline-strong);
+  border-color: var(--gilt);
   color: var(--ink);
 }
 
 .btn-secondary:hover {
-  background-color: var(--bg-ink-wash);
-  border-color: var(--ink-muted);
+  background-color: var(--gold-soft);
+  border-color: var(--gold);
 }
 
 .btn-warm {
-  background-color: var(--accent-warm);
-  color: #fbf8f1;
-}
-
-:root[data-sight='babaylan'] .btn-warm {
-  color: #0a141b;
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 55%, var(--accent-warm) 100%);
+  border-color: rgba(255, 240, 200, 0.5);
+  color: #2a1a05;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(164, 100, 26, 0.25);
 }
 
 .btn-warm:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glow);
 }
 
 /* Header & Navigation */
@@ -423,19 +561,27 @@ p {
   font-weight: 600;
 }
 
-/* Surface Cards (Clean, tactile, never over-nested) */
+/* Lore Cards — parchment leaves with a gilt inner frame */
 .card {
-  background: var(--bg-card);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 40%),
+    var(--bg-card);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--gilt-faint), var(--shadow-sm);
   transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out), border-color 280ms var(--ease-out), background-color 420ms var(--ease-out);
+}
+
+:root[data-sight='babaylan'] .card {
+  background:
+    linear-gradient(180deg, rgba(120, 200, 220, 0.05) 0%, transparent 45%),
+    var(--bg-card);
 }
 
 .card-interactive:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--hairline-strong);
+  border-color: var(--gilt);
+  box-shadow: inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--gilt), var(--shadow-md);
 }
 
 /* Metadata Tags */
@@ -450,24 +596,115 @@ p {
 }
 
 .tag {
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-family: var(--font-inscription);
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 0.24rem 0.6rem;
-  border-radius: 3px;
-  background: var(--bg-elevated);
+  padding: 0.26rem 0.62rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
   color: var(--ink-muted);
   border: 1px solid var(--hairline);
 }
 
 .tag-warm {
   color: var(--accent-warm);
+  border-color: var(--gilt-faint);
 }
 
 .tag-accent {
   color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Category tabs shared by the Library, Tales and Novels */
+.lib-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  font-family: var(--font-inscription);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.lib-tab:hover {
+  color: var(--ink);
+  border-color: var(--gilt);
+  box-shadow: var(--glow);
+}
+
+.lib-tab.is-active {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: var(--accent-ink);
+  border-color: var(--gilt);
+}
+
+.tab-count {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page banner shared by every interior page */
+.page-head {
+  position: relative;
+  padding-top: clamp(3rem, 6vw, 5rem) !important;
+  padding-bottom: clamp(2rem, 4vw, 3rem) !important;
+  margin-bottom: 0.5rem;
+  border-bottom: 0 !important;
+  isolation: isolate;
+}
+
+.page-head::before {
+  content: '';
+  position: absolute;
+  top: clamp(1.5rem, 4vw, 3rem);
+  right: max(1.25rem, calc((100vw - var(--container-max)) / 2 + 1rem));
+  width: clamp(90px, 14vw, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--moon);
+  opacity: 0.55;
+  filter: blur(0.3px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-sight='babaylan'] .page-head::before {
+  opacity: 0.85;
+  box-shadow: 0 0 90px rgba(240, 228, 200, 0.18);
+}
+
+.page-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  opacity: 0.75;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cg fill='none' stroke='%23c39132' stroke-width='1'%3E%3Cpath d='M0 6h8l4-4 4 4h16l4-4 4 4h8'/%3E%3Cpath d='M12 10l4-4M36 10l4-4' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") left center / 48px 12px repeat-x;
+}
+
+.page-head h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.page-head .lead {
+  max-width: 62ch;
 }
 
 /* Story Prose Reader */
@@ -579,15 +816,75 @@ p {
   padding-top: 4.5rem;
 }
 
-/* Footer */
+/* Footer — always the night sea under the last moon */
 .site-footer {
-  border-top: 1px solid var(--hairline);
-  background: var(--bg-elevated);
-  padding-block: 3.5rem 6.5rem;
-  transition: background-color 420ms var(--ease-out);
+  position: relative;
+  overflow: hidden;
+  color: #e9e1cf;
+  background:
+    radial-gradient(60% 120% at 85% 0%, rgba(240, 222, 170, 0.14) 0%, transparent 60%),
+    radial-gradient(1px 1px at 10% 30%, rgba(255, 248, 225, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 40% 70%, rgba(255, 248, 225, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 72% 40%, rgba(160, 240, 230, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 90% 80%, rgba(255, 248, 225, 0.5), transparent 60%),
+    linear-gradient(180deg, #0b1626 0%, #050c16 100%);
+  padding-block: 4.5rem 6.5rem;
+  margin-top: 2rem;
+}
+
+.site-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12px;
+  opacity: 0.8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cg fill='none' stroke='%23e3bb66' stroke-width='1'%3E%3Cpath d='M0 6h8l4-4 4 4h16l4-4 4 4h8'/%3E%3C/g%3E%3C/svg%3E") left center / 48px 12px repeat-x;
+}
+
+.footer-moon {
+  position: absolute;
+  right: 6%;
+  top: 2.5rem;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #fffaf0 0%, #efe4c8 40%, rgba(200, 220, 230, 0.3) 62%, transparent 70%);
+  box-shadow: 0 0 80px rgba(240, 228, 200, 0.2);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.site-footer .brand-title {
+  font-family: var(--font-inscription);
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f6d98f;
+}
+
+.site-footer .brand-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #b9c4cd;
+}
+
+.footer-tagline {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: #c9d1d8;
+  max-width: 34ch;
+  margin-bottom: 0;
 }
 
 .footer-grid {
+  position: relative;
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr 1fr;
   gap: 2.5rem;
@@ -595,13 +892,13 @@ p {
 }
 
 .footer-col h4 {
-  font-family: var(--font-ui);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-family: var(--font-inscription);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--ink-subtle);
-  margin-bottom: 0.9rem;
+  color: #e3bb66;
+  margin-bottom: 1rem;
 }
 
 .footer-col ul {
@@ -609,30 +906,32 @@ p {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
 }
 
 .footer-col a {
-  font-family: var(--font-ui);
-  font-size: 0.88rem;
-  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: #c9d1d8;
   transition: color 180ms ease;
 }
 
 .footer-col a:hover {
-  color: var(--ink);
+  color: #f6d98f;
 }
 
 .footer-bottom {
-  border-top: 1px solid var(--hairline);
+  position: relative;
+  border-top: 1px solid rgba(227, 187, 102, 0.2);
   padding-top: 1.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  color: var(--ink-subtle);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: #8fa0ad;
 }
 
 /* Responsive */

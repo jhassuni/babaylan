@@ -1,5 +1,5 @@
 ---
-import { regions, places, dungeons, novels, paths } from '../../lib/canon';
+import { regions, places, dungeons, paths } from '../../lib/canon';
 import AtmosphericMotes from '../fx/AtmosphericMotes.astro';
 
 interface TaleLink {
@@ -17,13 +17,11 @@ interface Props {
 }
 
 const { tales, fullPage = true } = Astro.props;
-const vol1Chapters = novels.volumes[0].chapters ?? [];
 
 const voyageStops = [
   {
     id: 'voyage-1',
     num: 'I',
-    chapter: 'Vol. 1 · Ch. 1',
     placeId: 'place:kampung-air',
     name: 'Kampung Air',
     regionName: 'Segara Raya',
@@ -35,7 +33,6 @@ const voyageStops = [
   {
     id: 'voyage-2',
     num: 'II',
-    chapter: 'Vol. 1 · Ch. 5',
     placeId: 'place:istana-karang',
     name: 'Istana Karang',
     regionName: 'Segara Raya',
@@ -47,7 +44,6 @@ const voyageStops = [
   {
     id: 'voyage-3',
     num: 'III',
-    chapter: 'Vol. 1 · Ch. 7',
     placeId: 'place:kampung-sinag',
     name: 'Kampung Sinag',
     regionName: 'Maharlika',
@@ -59,7 +55,6 @@ const voyageStops = [
   {
     id: 'voyage-4',
     num: 'IV',
-    chapter: 'Vol. 1 · Ch. 15',
     placeId: 'place:kota-emas',
     name: 'Kota Emas',
     regionName: 'Suwarna Wipa',
@@ -71,7 +66,6 @@ const voyageStops = [
   {
     id: 'voyage-5',
     num: 'V',
-    chapter: 'Vol. 1 · Ch. 20',
     placeId: 'place:kampung-wedi',
     name: 'Kampung Wedi & Pantai Hitam',
     regionName: 'Nusa Kawa',
@@ -94,7 +88,6 @@ const mapPayload = {
     tales: tales
       .filter((t) => t.regions.includes(r.id))
       .map((t) => ({ slug: t.slug, title: t.title, eraLabel: t.eraLabel })),
-    chapters: vol1Chapters.filter((c) => c.regionId === r.id),
   })),
   places: places.map((p) => ({
     ...p,
@@ -103,7 +96,6 @@ const mapPayload = {
     tales: tales
       .filter((t) => t.places.includes(p.id))
       .map((t) => ({ slug: t.slug, title: t.title, eraLabel: t.eraLabel })),
-    chapters: vol1Chapters.filter((c) => c.placeId === p.id),
   })),
   dungeons: dungeons.map((d) => ({
     ...d,
@@ -254,17 +246,17 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
           </button>
         ))}
 
-        <!-- VOL. 1 VOYAGE STOP MARKERS -->
+        <!-- AWANG'S VOYAGE STOP MARKERS -->
         {voyageStops.map((stop) => (
           <button
             type="button"
             class="voyage-stop-pin"
             style={`left:${stop.x}%;top:${stop.y}%;`}
             data-voyage-id={stop.id}
-            aria-label={`${stop.chapter}: ${stop.name}`}
+            aria-label={`Awang's voyage, stop ${stop.num}: ${stop.name}`}
           >
             <span class="voyage-num">{stop.num}</span>
-            <span class="voyage-stop-tip">{stop.chapter} · {stop.name}</span>
+            <span class="voyage-stop-tip">{stop.name}</span>
           </button>
         ))}
       </div>
@@ -287,7 +279,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
       </p>
       <div class="atlas-layer-legend" id="atlas-layer-legend">
         <span class="legend-dot legend-dot-gold" aria-hidden="true"></span>
-        <span id="atlas-legend-label">12 Living Harbours, Peaks &amp; Monsoon Lanes</span>
+        <span id="atlas-legend-label">Living harbours, sacred peaks &amp; monsoon lanes</span>
       </div>
       <div class="atlas-legend-actions">
         <button
@@ -297,7 +289,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
           aria-pressed="false"
         >
           <span class="voyage-btn-dot" aria-hidden="true"></span>
-          <span>Trace Vol. 1 Voyage</span>
+          <span>Trace Awang's Voyage</span>
         </button>
       </div>
     </div>
@@ -345,7 +337,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
         </div>
 
         <div class="zd-block" id="zd-dungeons-wrap">
-          <span class="zd-label">Beneath the Veil · Ilalim Thresholds</span>
+          <span class="zd-label">Beneath the Veil · Sanctuaries of the Ilalim</span>
           <div class="zd-sites" id="zd-dungeons"></div>
         </div>
 
@@ -354,15 +346,14 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
           <ul class="zd-links" id="zd-tales"></ul>
         </div>
 
-        <div class="zd-block" id="zd-chapters-wrap">
-          <span class="zd-label">Volume 1 Voyages Here</span>
+        <div class="zd-block" id="zd-chapters-wrap" hidden>
           <ul class="zd-links" id="zd-chapters"></ul>
         </div>
       </div>
 
       <div class="zone-drawer-foot">
         <a href="/atlas/maharlika" id="zd-dossier-link" class="btn btn-primary" style="width:100%;justify-content:center;">
-          Open Full Region Dossier →
+          Visit the Region →
         </a>
       </div>
     </aside>
@@ -1458,8 +1449,8 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
       }
       if (legend) {
         legend.textContent = isBabaylan
-          ? '15 Veiled Ilalim Sanctuaries & Spirit Currents'
-          : '12 Living Harbours, Peaks & Monsoon Lanes';
+          ? 'Veiled sanctuaries, spirit courts & deep currents'
+          : 'Living harbours, sacred peaks & monsoon lanes';
       }
     }
 
@@ -1596,7 +1587,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
 
         if (elDossierLink) {
           elDossierLink.setAttribute('href', `/atlas/${zone.slug}`);
-          elDossierLink.textContent = `Open ${zone.name} Dossier →`;
+          elDossierLink.textContent = `Visit ${zone.name} →`;
         }
 
         drawer.hidden = false;
@@ -1648,7 +1639,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
 
         if (elDossierLink && p.regionSlug) {
           elDossierLink.setAttribute('href', `/atlas/${p.regionSlug}`);
-          elDossierLink.textContent = `Open ${p.regionName} Dossier →`;
+          elDossierLink.textContent = `Visit ${p.regionName} →`;
         }
 
         drawer.hidden = false;
@@ -1686,7 +1677,7 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
 
         if (elDossierLink && d.regionSlug) {
           elDossierLink.setAttribute('href', `/atlas/${d.regionSlug}`);
-          elDossierLink.textContent = `Open ${d.regionName} Dossier →`;
+          elDossierLink.textContent = `Visit ${d.regionName} →`;
         }
 
         drawer.hidden = false;
@@ -1697,9 +1688,9 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
         if (!s || !drawer) return;
         zoneBtns.forEach((b) => b.classList.remove('is-selected'));
 
-        if (elKicker) elKicker.textContent = `${s.chapter} · Awang's Voyage`;
+        if (elKicker) elKicker.textContent = `Awang's Voyage · Stop ${s.num}`;
         if (elTitle) elTitle.textContent = s.name;
-        if (elEpithet) elEpithet.textContent = `Stop ${s.num} · ${s.regionName}`;
+        if (elEpithet) elEpithet.textContent = s.regionName;
         if (elFeel) elFeel.textContent = s.note;
         if (elLesson) elLesson.textContent = '“A bark-cloth chart that redraws itself whenever an oath is kept.”';
         if (elPathsWrap) elPathsWrap.style.display = 'none';
@@ -1709,8 +1700,8 @@ const pukawDrums = places.filter((p) => p.kind === 'drum');
         if (elChWrap) elChWrap.style.display = 'none';
 
         if (elDossierLink) {
-          elDossierLink.setAttribute('href', '/novels#vol-1');
-          elDossierLink.textContent = 'Explore Vol. 1 Companion →';
+          elDossierLink.setAttribute('href', `/atlas/${s.regionSlug}`);
+          elDossierLink.textContent = `Visit ${s.regionName} →`;
         }
 
         drawer.hidden = false;

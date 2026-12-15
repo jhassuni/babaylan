@@ -8,17 +8,18 @@ const vol1 = novels.volumes[0];
 ---
 
 <BaseLayout
-  title="Novels — Babaylan: Blood & Spirit"
-  description="Read serialized novels from the world of Nusantara, follow releases on Royal Road and Amazon Kindle, and catch delayed archive chapters here."
+  title="The Novels"
+  description="Novels of Nusantara: long voyages through the islands, the spirits and the old gods of the archipelago, told chapter by chapter."
   activeNav="novels"
 >
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">Published Novels · Serialized &amp; Archive Editions</span>
+      <span class="eyebrow">Books of the Archipelago</span>
       <h1 id="novels-page-title">The Novels</h1>
       <p class="lead" id="novels-page-subtitle" style="max-width:64ch;margin-top:0.85rem;">
-        Full-length novels serialize first on Royal Road and complete editions arrive on Amazon Kindle, with delayed chapters and companion notes curated here.
+        Long voyages through Nusantara. Each book follows its own sailors, healers and heirs across the same islands you walk in the Atlas.
       </p>
+      <div class="novel-cats" id="novel-cats" role="tablist" aria-label="Kinds of book" hidden></div>
     </div>
   </header>
 
@@ -45,9 +46,6 @@ const vol1 = novels.volumes[0];
             <p class="novel-series-sub">{novels.seriesTitle}</p>
             <p class="lead" style="margin-top:0.85rem;">{vol1.logline}</p>
 
-            <p class="novel-release-note">
-              Main chapters serialize first on <strong>{novels.platforms.royalRoad.label}</strong>, followed by full editions on <strong>{novels.platforms.kindle.label}</strong>. Earlier chapters are archived here after external release.
-            </p>
 
             <div class="novel-platforms">
               <a
@@ -70,11 +68,10 @@ const vol1 = novels.volumes[0];
 
             <div class="chapters-box">
               <div class="chapters-head">
-                <h3>Archived Chapters</h3>
-                <span class="chapters-badge">Delayed Web Archive</span>
+                <h3>Chapters</h3>
               </div>
               <p class="chapters-empty">
-                Archived chapters will appear here following external serialization.
+                The first chapters are still being written in the islands. They will appear here as they are told.
               </p>
             </div>
 
@@ -90,9 +87,9 @@ const vol1 = novels.volumes[0];
       </div>
 
       <div class="card novels-empty" id="novels-empty" hidden>
-        <h3>No Novels Published Yet</h3>
+        <h3 id="novels-empty-title">No books on this shelf yet</h3>
         <p style="color:var(--ink-muted);margin-top:0.4rem;">
-          New books and delayed web chapters will appear here as soon as they are released.
+          New books and chapters will appear here as soon as they are told.
         </p>
       </div>
 
@@ -107,15 +104,14 @@ const vol1 = novels.volumes[0];
   </section>
 </BaseLayout>
 
-<style>
-  .page-head {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-</style>
-
 <style is:global>
+  .novel-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
   .novels-stack {
     display: grid;
     gap: 2rem;
@@ -372,23 +368,24 @@ const vol1 = novels.volumes[0];
                     ${ch.summary ? `<p class="chapter-summary">${esc(ch.summary)}</p>` : ''}
                   </div>
                   <div class="chapter-actions">
-                    ${ch.externalUrl ? `<a href="${esc(ch.externalUrl)}" target="_blank" rel="noopener noreferrer" class="chapter-ext-link">Original ↗</a>` : ''}
+                    ${ch.externalUrl ? `<a href="${esc(ch.externalUrl)}" target="_blank" rel="noopener noreferrer" class="chapter-ext-link">Also elsewhere ↗</a>` : ''}
                     <a href="${esc(chUrl)}" class="chapter-read-link">Read Chapter →</a>
                   </div>
                 </div>
               `;
             })
             .join('')}</div>`
-        : `<p class="chapters-empty">Archived chapters will appear here following external serialization.</p>`;
+        : `<p class="chapters-empty">The first chapters are still being written in the islands. They will appear here as they are told.</p>`;
 
       return `
-        <article class="card novel-hero" id="${esc(n.slug || 'vol-1')}">
+        <article class="card novel-hero" id="${esc(n.slug || 'vol-1')}" data-novel-cat="${esc(n.categorySlug || '')}">
           <div class="novel-cover-wrap">
             <img src="${esc(n.coverUrl || '/images/vol1-cover.jpg')}" alt="Cover illustration for ${esc(n.title)}" loading="lazy" />
           </div>
           <div class="novel-details">
             <div class="meta-row">
               <span class="tag tag-warm">${esc(bookTag)}</span>
+              ${n.categoryName ? `<span class="tag">${esc(n.categoryName)}</span>` : ''}
               ${n.statusBadge ? `<span class="tag tag-accent">${esc(n.statusBadge)}</span>` : ''}
             </div>
             <h2>${esc(n.title)}</h2>
@@ -406,7 +403,7 @@ const vol1 = novels.volumes[0];
             }
             <div class="chapters-box">
               <div class="chapters-head">
-                <h3>Archived Chapters</h3>
+                <h3>Chapters</h3>
                 <span class="chapters-badge">${chapters.length} ${chapters.length === 1 ? 'Chapter' : 'Chapters'}</span>
               </div>
               ${chaptersHtml}
@@ -443,7 +440,39 @@ const vol1 = novels.volumes[0];
           return;
         }
         if (empty) empty.hidden = true;
+
+        const cats = (Array.isArray(data.categories) ? data.categories : [])
+          .slice()
+          .sort((a, b) => (Number(a.sort_order ?? 80) - Number(b.sort_order ?? 80)) || String(a.name).localeCompare(String(b.name)));
+        const catName = new Map(cats.map((c) => [c.slug, c.name]));
+        items.forEach((n) => { n.categoryName = catName.get(n.categorySlug) || ''; });
         list.innerHTML = items.map(renderNovelCard).join('');
+
+        // Shelf tabs from the categories edited in the backoffice (only shelves that hold a book)
+        const catBar = document.getElementById('novel-cats');
+        const usedCats = cats.filter((c) => items.some((n) => n.categorySlug === c.slug));
+        if (catBar) {
+          if (usedCats.length > 1) {
+            catBar.hidden = false;
+            catBar.innerHTML = [`<button type="button" class="lib-tab is-active" data-novel-filter="all">All Books <span class="tab-count">${items.length}</span></button>`]
+              .concat(usedCats.map((c) => `<button type="button" class="lib-tab" data-novel-filter="${esc(c.slug)}">${esc(c.name)} <span class="tab-count">${items.filter((n) => n.categorySlug === c.slug).length}</span></button>`))
+              .join('');
+            if (!catBar.dataset.bound) {
+              catBar.dataset.bound = '1';
+              catBar.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-novel-filter]');
+                if (!btn) return;
+                const f = btn.getAttribute('data-novel-filter');
+                catBar.querySelectorAll('[data-novel-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+                list.querySelectorAll('[data-novel-cat]').forEach((card) => {
+                  card.hidden = f !== 'all' && card.getAttribute('data-novel-cat') !== f;
+                });
+              });
+            }
+          } else {
+            catBar.hidden = true;
+          }
+        }
 
         // Keep bottom comment box aligned with the primary novel
         const cBox = document.querySelector('#novels-comments-wrap [data-inline-comment-box]');

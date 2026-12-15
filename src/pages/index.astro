@@ -22,6 +22,12 @@ for (const entry of allTales) {
 const featuredTale = allTales.find((t) => t.data.featured) ?? allTales[0];
 const secondaryTales = allTales.filter((t) => t.id !== featuredTale.id);
 const vol1 = novels.volumes[0];
+const kindLabels: Record<string, string> = {
+  'quest-tale': 'Hero\'s Tale',
+  'side-story': 'Side Story',
+  ballad: 'Ballad',
+  'ledger-entry': 'Harbour Ledger',
+};
 
 const atlasTales = allTales.map((t) => ({
   slug: t.id,
@@ -43,7 +49,7 @@ const atlasTales = allTales.map((t) => ({
       <div class="section-head">
         <div>
           <span class="eyebrow">Tales &amp; Chronicles · Across Two Ages</span>
-          <h2>Stories Gathered From the Archipelago</h2>
+          <h2>Stories Gathered From the <em>Archipelago</em></h2>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
           <a href="/library" class="btn btn-secondary">Browse Library</a>
@@ -61,7 +67,7 @@ const atlasTales = allTales.map((t) => ({
         </a>
         <div class="featured-tale-body">
           <div class="meta-row" style="margin-bottom:0.85rem;">
-            <span class="tag tag-warm">{featuredTale.data.questRef}</span>
+            <span class="tag tag-warm">{kindLabels[featuredTale.data.kind] ?? 'Tale'}</span>
             <span>{featuredTale.data.eraLabel}</span>
             <span>· {featuredTale.data.readingMinutes} min read</span>
           </div>
@@ -73,7 +79,6 @@ const atlasTales = allTales.map((t) => ({
           </p>
           <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;">
             <a href={`/tales/${featuredTale.id}`} class="btn btn-primary">Read the Chronicle</a>
-            <span class="meta-note">Echoes {featuredTale.data.novelBeat}</span>
           </div>
           <SocialBar
             entityId={`tale:${featuredTale.id}`}
@@ -95,8 +100,7 @@ const atlasTales = allTales.map((t) => ({
             )}
             <div class="tale-mini-content">
               <div class="meta-row" style="margin-bottom:0.65rem;">
-                <span class="tag">{tale.data.questRef ?? tale.data.kind}</span>
-                {tale.data.premiumPreview && <span class="tag tag-warm">Lore Club Preview</span>}
+                <span class="tag">{kindLabels[tale.data.kind] ?? 'Tale'}</span>
               </div>
               <h3>
                 <a href={`/tales/${tale.id}`}>{tale.data.title}</a>
@@ -128,9 +132,9 @@ const atlasTales = allTales.map((t) => ({
       <div class="section-head">
         <div>
           <span class="eyebrow">Atlas of Nusantara · Two Paths · One Archipelago</span>
-          <h2>One Living Archipelago</h2>
+          <h2>One Living <em>Archipelago</em></h2>
           <p class="lead" style="max-width:64ch;margin-top:0.65rem;margin-bottom:0;">
-            In sunlit sight, explore the living harbours, sacred peaks, and golden monsoon lanes of <strong>Blood</strong>—or lift the veil to reveal the hidden <em>Ilalim</em> thresholds and sanctuaries of <strong>Spirit</strong> across the exact same islands.
+            In sunlit sight, wander the living harbours, sacred peaks and golden monsoon lanes of <strong>Blood</strong>. Lift the veil and the same islands open onto the hidden roads of <em>Ilalim</em> and the sanctuaries of <strong>Spirit</strong>.
           </p>
         </div>
         <a href="/atlas" class="btn btn-secondary">Open Full Atlas →</a>
@@ -150,21 +154,21 @@ const atlasTales = allTales.map((t) => ({
           <img
             id="home-novel-cover"
             src={vol1.cover}
-            alt="Cover illustration for Babaylan: Blood & Spirit Book 1 — The Map That Should Not Exist"
+            alt="Cover illustration for Babaylan: Blood & Spirit, Book 1, The Map That Should Not Exist"
             loading="eager"
           />
         </div>
         <div class="novel-copy">
-          <span class="eyebrow" id="home-novel-eyebrow">Published Novels · Book 1</span>
+          <span class="eyebrow" id="home-novel-eyebrow">The Novels · Book 1</span>
           <h2 id="home-novel-heading">Book 1: {vol1.title}</h2>
           <p class="lead" id="home-novel-logline" style="margin-top:0.85rem;">
             {vol1.logline}
           </p>
           <p id="home-novel-note" style="color:var(--ink-muted);font-size:0.98rem;">
-            Main chapters serialize first on <strong>Royal Road</strong> and complete editions follow on <strong>Amazon Kindle</strong>, with delayed chapters archived here alongside the living Atlas.
+            A new voyage through the same islands you walk in the Atlas, told one chapter at a time.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.65rem;">
-            <a href="/novels#vol-1" class="btn btn-primary">Read Book 1 Details</a>
+            <a href="/novels#vol-1" class="btn btn-primary">Open Book 1</a>
             <a href="/novels" class="btn btn-secondary">Browse Novels</a>
           </div>
           <SocialBar
@@ -197,7 +201,7 @@ const atlasTales = allTales.map((t) => ({
                     cover.src = n.coverUrl;
                     cover.alt = `Cover illustration for ${n.title}`;
                   }
-                  if (eyebrow) eyebrow.textContent = n.seriesLabel || 'Published Novels · Book 1';
+                  if (eyebrow) eyebrow.textContent = n.seriesLabel || 'The Novels · Book 1';
                   if (heading) {
                     heading.textContent = n.volumeNumber ? `Book ${n.volumeNumber}: ${n.title}` : n.title;
                   }
@@ -231,10 +235,10 @@ const atlasTales = allTales.map((t) => ({
     <div class="container">
       <div class="dispatch-box card">
         <div class="dispatch-copy">
-          <span class="eyebrow">The Drum-Road Dispatch · Reader &amp; Lore Club</span>
-          <h2>Hear Word When the First Volume Sets Sail</h2>
+          <span class="eyebrow">The Drum-Road Dispatch</span>
+          <h2>Hear the Drums When a New Tale Sets Sail</h2>
           <p style="color:var(--ink-muted);margin-top:0.65rem;margin-bottom:0;max-width:54ch;">
-            Receive dispatches when <em>Vol. 1: The Map That Should Not Exist</em> launches on Royal Road &amp; Kindle, alongside new Tales of Nusantara and founding Lore Club invitations.
+            Letters from the archipelago: new tales, new chapters of <em>The Map That Should Not Exist</em>, and word from the islands as they wake.
           </p>
         </div>
 
@@ -478,7 +482,7 @@ const atlasTales = allTales.map((t) => ({
           status.textContent = 'Please enter a valid harbour address to join the Drum-Road Dispatch.';
           return;
         }
-        status.textContent = 'Your name is inscribed on the Drum-Road Dispatch. Word will reach your harbour when Volume 1 sets sail.';
+        status.textContent = 'Your name is inscribed on the Drum-Road Dispatch. Word will reach your harbour when the next tale sets sail.';
         email.value = '';
       });
     }

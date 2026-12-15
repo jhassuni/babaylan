@@ -120,17 +120,17 @@ const entries: WorldEntry[] = [
       slug: d.slug,
       category: 'dungeon',
       categorySlug: 'dungeons',
-      categoryLabel: `Sanctuary ${d.code || ''}`.trim(),
+      categoryLabel: 'Sanctuary',
       title: d.name,
-      subtitle: `${d.ilalimLayer || 'Ilalim'} Layer · ${reg?.name ?? ''}`,
-      meta: `Threshold · ${d.ilalimLayer || 'Veiled Layer'}`,
+      subtitle: d.ilalimLayer ? `${d.ilalimLayer}, beneath ${reg?.name ?? 'Nusantara'}` : `Beneath ${reg?.name ?? 'Nusantara'}`,
+      meta: d.kind === 'secret' ? 'A hidden sanctuary' : 'Below the veil',
       regionId: d.regionId,
       regionName: reg?.name ?? 'Nusantara',
       regionSlug: reg?.slug ?? 'maharlika',
       summary: d.summary,
       note: d.gameEra || '',
       veilOnly: true,
-      tags: ['Sanctuary', d.ilalimLayer || 'Ilalim'].filter(Boolean),
+      tags: ['Sanctuary', 'Ilalim'],
       linkedEntries: defaultLinks[d.id] || [],
       coverUrl: '',
       href: reg ? `/atlas/${reg.slug}` : '/atlas',
@@ -254,22 +254,22 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
 ---
 
 <BaseLayout
-  title="Library — The World of Nusantara"
-  description="Library of people, places, veiled sanctuaries, spirits, events, relics, and archipelago glossary across Nusantara."
+  title="The Library of Nusantara"
+  description="The keepers, harbours, veiled sanctuaries, spirits, omens and relics of Nusantara, and the old words of the archipelago."
   activeNav="library"
 >
   <header class="page-head">
     <div class="container">
-      <span class="eyebrow">Library · People · Places · Sanctuaries · Spirits · Events · Relics · Glossary</span>
+      <span class="eyebrow">The Library</span>
       <h1 id="lib-page-title">The World of Nusantara</h1>
       <p class="lead" id="lib-page-subtitle" style="max-width:66ch;margin-top:0.8rem;">
-        Every figure, harbour, veiled threshold, spirit, omen, relic, and Nusantara term — cross-linked directly to the tales and coasts where it lives.
+        Every hero and harbour, every spirit, omen and heirloom, and the old words of the islands, each one bound to the tales and coasts where it lives.
       </p>
 
       <!-- CATEGORY TABS (RECONCILED WITH D1 TAXONOMIES) -->
       <div class="lib-tabs" id="lib-tabs" role="tablist" aria-label="Library categories">
         <button type="button" class="lib-tab is-active" data-cat="all">
-          All Entries <span class="tab-count">{initialCounts.all}</span>
+          Everything <span class="tab-count">{initialCounts.all}</span>
         </button>
         <button type="button" class="lib-tab" data-cat="person">
           People <span class="tab-count">{initialCounts.person}</span>
@@ -325,20 +325,20 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
         </select>
 
         <select id="lib-sight" class="lib-select" aria-label="Filter by sight layer">
-          <option value="all">Both Layers (Surface &amp; Veil)</option>
-          <option value="surface">Surface Reality Only</option>
-          <option value="veil">Veil / Ilalim Only</option>
+          <option value="all">Both Sights</option>
+          <option value="surface">Sunlit World</option>
+          <option value="veil">Beyond the Veil</option>
         </select>
 
         <select id="lib-sort" class="lib-select" aria-label="Sort entries">
-          <option value="order">Curated Order</option>
+          <option value="order">Keeper's Order</option>
           <option value="title">Title A–Z</option>
           <option value="loved">Most Loved</option>
         </select>
       </div>
 
       <p class="lib-result-meta" id="lib-result-meta">
-        Showing <strong>{entries.length}</strong> catalogued world entries
+        <strong>{entries.length}</strong> entries in the Library
       </p>
     </div>
   </header>
@@ -393,7 +393,7 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
 
             {entry.linkedEntries.length > 0 && (
               <div class="lib-links-row">
-                <span class="lib-links-label">Cross-linked:</span>
+                <span class="lib-links-label">Bound to:</span>
                 {entry.linkedEntries.map((lnk) => (
                   <a href={lnk.href} class="lib-link-chip">
                     {lnk.title} →
@@ -434,14 +434,6 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
   </section>
 </BaseLayout>
 
-<style>
-  .page-head {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-</style>
-
 <style is:global>
   .visually-hidden {
     position: absolute;
@@ -460,39 +452,6 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1.75rem;
-  }
-
-  .lib-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.48rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-card);
-    color: var(--ink-muted);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s var(--ease);
-  }
-
-  .lib-tab:hover {
-    color: var(--ink);
-    border-color: var(--accent);
-  }
-
-  .lib-tab.is-active {
-    background: var(--accent);
-    color: var(--bg-deep);
-    border-color: transparent;
-  }
-
-  .tab-count {
-    font-size: 0.7rem;
-    opacity: 0.8;
-    font-variant-numeric: tabular-nums;
   }
 
   .lib-controls {
@@ -832,7 +791,7 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
 
       if (emptyEl) emptyEl.hidden = visible > 0;
       if (metaEl) {
-        metaEl.innerHTML = `Showing <strong>${visible}</strong> of ${cards.length} catalogued world entries`;
+        metaEl.innerHTML = visible === cards.length ? `<strong>${visible}</strong> entries in the Library` : `<strong>${visible}</strong> of ${cards.length} entries`;
       }
     }
 
@@ -880,7 +839,7 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
         }
         ${
           links.length
-            ? `<div class="lib-links-row"><span class="lib-links-label">Cross-linked:</span>${links
+            ? `<div class="lib-links-row"><span class="lib-links-label">Bound to:</span>${links
                 .map((l) => `<a href="${esc(l.href || '#')}" class="lib-link-chip">${esc(l.title)} →</a>`)
                 .join('')}</div>`
             : ''
@@ -934,26 +893,32 @@ const initialTags = Array.from(new Set(entries.flatMap((e) => e.tags))).sort((a,
           { key: 'item', label: 'Relics & Items', slug: 'items' },
           { key: 'glossary', label: 'Glossary', slug: 'glossary' },
         ];
-        const customCats = Array.isArray(data.categories)
-          ? data.categories.filter(
-              (c) =>
-                (c.scope === 'library' || c.scope === 'all') &&
-                !defaults.some((d) => d.slug === c.slug || d.key === c.slug)
-            )
+        const libCats = Array.isArray(data.categories)
+          ? data.categories
+              .filter((c) => c && (c.scope === 'library' || c.scope === 'all'))
+              .slice()
+              .sort((a, b) => (Number(a.sort_order ?? a.sortOrder ?? 80) - Number(b.sort_order ?? b.sortOrder ?? 80)) || String(a.name).localeCompare(String(b.name)))
           : [];
+        const countFor = (key, slug) =>
+          worldEntries.filter((e) => e.category === key || e.categorySlug === slug || e.categorySlug === key).length;
+
+        // Categories edited in the backoffice decide the names and the order of the tabs.
+        // Built-in sections keep their tab even when not listed, as long as they hold entries.
+        const listed = libCats.map((c) => {
+          const builtIn = defaults.find((d) => d.slug === c.slug || d.key === c.slug);
+          const key = builtIn ? builtIn.key : c.slug;
+          const slug = builtIn ? builtIn.slug : c.slug;
+          return { key, label: c.name || (builtIn ? builtIn.label : c.slug), count: countFor(key, slug) };
+        });
+        const unlisted = defaults
+          .filter((d) => !listed.some((t) => t.key === d.key))
+          .map((d) => ({ key: d.key, label: d.label, count: countFor(d.key, d.slug) }))
+          .filter((t) => t.count > 0 || !libCats.length);
 
         const tabDefs = [
-          { key: 'all', label: 'All Entries', count: worldEntries.length },
-          ...defaults.map((d) => ({
-            key: d.key,
-            label: d.label,
-            count: worldEntries.filter((e) => e.category === d.key || e.categorySlug === d.slug).length,
-          })),
-          ...customCats.map((c) => ({
-            key: c.slug,
-            label: c.name,
-            count: worldEntries.filter((e) => e.categorySlug === c.slug || e.category === c.slug).length,
-          })),
+          { key: 'all', label: 'Everything', count: worldEntries.length },
+          ...listed,
+          ...unlisted,
         ];
 
         if (!tabDefs.some((t) => t.key === activeCat)) activeCat = 'all';
