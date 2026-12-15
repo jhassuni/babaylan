@@ -4,7 +4,7 @@
     "slug": "nakhoda",
     "name": "Nakhoda",
     "english": "Seafarer",
-    "role": "Navigator · Captain of the Monsoon Lanes",
+    "role": "Navigator and trader",
     "homeland": "Segara Raya",
     "weapons": ["Kampilan", "Parang", "Cracked Sea-Flute"],
     "summary": "Ship-captains, chart-readers, and sea-bargainers who know every monsoon lane, reef lien, and harbor taboo across Nusantara."
@@ -14,7 +14,7 @@
     "slug": "pahlawan",
     "name": "Pahlawan",
     "english": "Warrior",
-    "role": "Shield-Bearer · Oath-Bound Champion",
+    "role": "Sworn champion",
     "homeland": "Maharlika",
     "weapons": ["Kampilan", "Kalasag (Shield)", "Sibat (Spear)"],
     "summary": "Oath-bound champions of the coastal villages who stand between the drum tower and the rising dark."
@@ -24,7 +24,7 @@
     "slug": "dukun",
     "name": "Dukun",
     "english": "Sorcerer",
-    "role": "Spirit-Mediator · Keeper of Rites & Remedies",
+    "role": "Spirit-medium and healer",
     "homeland": "Maharlika",
     "weapons": ["Anting-anting (Charm)", "Kris-staff", "Jamu & Ritual Chants"],
     "summary": "Spirit-mediators, herbalists, and chanters who negotiate directly with anito, diwata, and the silent courts beneath the roots."
@@ -34,7 +34,7 @@
     "slug": "pandai",
     "name": "Pandai",
     "english": "Smith",
-    "role": "Master Forger · Keeper of Caldera Fire",
+    "role": "Maker, keeper of fire",
     "homeland": "Nusa Kawa",
     "weapons": ["Keris (Wavy Dagger)", "Panabas", "Volcanic Hammer"],
     "summary": "Master artisans who quench iron in caldera fire and know that every forged blade carries a memory—and a price."
@@ -44,7 +44,7 @@
     "slug": "pemburu",
     "name": "Pemburu",
     "english": "Hunter",
-    "role": "Tracker · Reader of Omens & Trails",
+    "role": "Provider and scout",
     "homeland": "Maharlika",
     "weapons": ["Sumpit (Blowgun)", "Pana / Busur (Bow)", "Badik"],
     "summary": "Trackers of the misted terraces and river-islands who read omen-birds, spirit trails, and trickster snares."
@@ -54,7 +54,7 @@
     "slug": "raja",
     "name": "Raja",
     "english": "King",
-    "role": "Sovereign · Witness & Keeper of Oaths",
+    "role": "Ruler, judge, commander",
     "homeland": "Suwarna Wipa",
     "weapons": ["Royal Keris", "Banners & Decrees", "Barung"],
     "summary": "Exiled scions and rightful magistrates who wield oath, witness, and the weight of lineage to rally villages and spirits alike."
