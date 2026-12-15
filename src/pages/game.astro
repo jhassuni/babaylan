@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { paths, regions } from '../lib/canon';
+
+const pathOrder = ['pahlawan', 'raja', 'dukun', 'pandai', 'pemburu', 'nakhoda'];
+const sixPaths = pathOrder
+  .map((slug) => paths.find((p) => p.slug === slug))
+  .filter(Boolean);
+---
+
+<BaseLayout
+  title="The Game"
+  description="Babaylan: Blood & Spirit, a light-fantasy action RPG across the open-world archipelago of Nusantara. Six paths, one sea, and a moon-eating serpent."
+  image="/images/hero-voyage.jpg"
+  activeNav="none"
+>
+  <header class="page-head">
+    <div class="container">
+      <span class="eyebrow">The Game · In Pre-Production</span>
+      <h1>Babaylan: Blood &amp; Spirit</h1>
+      <p class="lead" style="margin-top:0.85rem;">
+        A light-fantasy action RPG across an open-world archipelago of outriggers and spirit bargains. Walk the Great Central Land of Maharlika, sail the four regions beyond it, and dive the root-world beneath them to stop the moon-eating serpent Bakunawa.
+      </p>
+    </div>
+  </header>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="game-premise card">
+        <span class="eyebrow">Under the Last Moon</span>
+        <p class="game-premise-text">
+          Bakunawa, the serpent the gods set to guard the sky, has swallowed six of the seven moons. You begin at Kampung Sinag, beneath the great beringin tree, under the last moon left.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">The Shape of the World</span>
+      <h2 style="margin-bottom:1.5rem;">Sunlit Islands Above, the Ilalim Below</h2>
+      <div class="game-grid">
+        <article class="card game-card">
+          <h3>An Open Archipelago</h3>
+          <p>
+            Walk and sail five regions joined by the Sea Road:{' '}
+            {regions.filter((r) => r.slug !== 'sea-road').map((r, i, list) => (
+              <>
+                <a href={`/atlas/${r.slug}`}>{r.name}</a>{i < list.length - 2 ? ', ' : i === list.length - 2 ? ' and ' : ''}
+              </>
+            ))}.
+          </p>
+        </article>
+        <article class="card game-card">
+          <h3>Dungeons Beneath</h3>
+          <p>
+            Beneath the islands lies the Ilalim, the root-world, entered through roots, tide gates and forge doors.
+          </p>
+        </article>
+        <article class="card game-card">
+          <h3>Folklore, Not Gore</h3>
+          <p>
+            Kapre, sigbin, diwata, the orang bunian and the Bakunawa, drawn from the folklore of the Malay world and told with warmth.
+          </p>
+        </article>
+        <article class="card game-card">
+          <h3>An Island Arsenal</h3>
+          <p>
+            Keris, kampilan, panabas, ekor pari and sumpit, carried by fifteen ancient jobs that grow into six story paths.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">Choose Who You Were Before the Sea</span>
+      <h2 style="margin-bottom:1.5rem;">Six Paths</h2>
+      <ul class="game-paths">
+        {sixPaths.map((p) => (
+          <li class="card">
+            <span class="tag tag-warm">{p!.english}</span>
+            <strong>{p!.name}</strong>
+            <span class="game-path-role">{p!.role}</span>
+          </li>
+        ))}
+      </ul>
+      <p style="margin-top:1.25rem;">
+        <a href="/codex#paths" class="btn btn-secondary">Read the Six Paths in the Codex</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card game-follow">
+        <h2>Follow the Voyage</h2>
+        <p class="lead" style="margin-top:0.6rem;">
+          The game is still being shaped. Letters from the archipelago will carry the news when there is more to show.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.25rem;">
+          <a href="/#newsletter" class="btn btn-primary">Get the Letters</a>
+          <a href="/atlas" class="btn btn-secondary">Explore the Atlas</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .game-premise {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    text-align: center;
+  }
+
+  .game-premise-text {
+    max-width: 60ch;
+    margin: 0.6rem auto 0;
+    font-family: var(--font-body);
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    line-height: 1.7;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+  }
+
+  .game-card {
+    padding: 1.55rem;
+  }
+
+  .game-card p {
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .game-card a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .game-paths {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .game-paths li {
+    padding: 1.15rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .game-paths strong {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+  }
+
+  .game-path-role {
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .game-follow {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .game-grid,
+    .game-paths {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
