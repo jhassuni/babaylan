@@ -870,6 +870,13 @@ p {
   color: #f6d98f;
 }
 
+.site-footer .footer-logo {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin-bottom: 0.6rem;
+}
+
 .site-footer .brand-sub {
   font-family: var(--font-display);
   font-style: italic;

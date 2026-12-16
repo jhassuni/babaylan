@@ -16,7 +16,7 @@ interface Props {
 const {
   title,
   description = 'Babaylan: Blood & Spirit. Sail the islands of Nusantara, where the living walk under the sun and the spirits keep the night. Maps, tales, legends and novels of one archipelago.',
-  image = '/images/hero-surface.jpg',
+  image = '/images/og-babaylan.png',
   activeNav = 'home',
   fullBleedHero = false,
   hideFooter = false,
@@ -50,6 +50,10 @@ const imageURL = new URL(image, siteBase).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL} />
     <meta name="theme-color" content="#0b1422" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -89,8 +93,16 @@ const imageURL = new URL(image, siteBase).href;
           <div class="footer-grid">
             <div class="footer-col">
               <div class="brand-mark" style="margin-bottom:0.85rem;">
-                <span class="brand-title">Babaylan: Blood &amp; Spirit</span>
-                <span class="brand-sub">The Lore of Nusantara</span>
+                <img
+                  class="footer-logo"
+                  src="/brand/babaylan-logo-on-dark.svg"
+                  width="1400"
+                  height="520"
+                  alt="Babaylan, written in baybayin as ᜊᜊᜌ᜔ᜎᜈ᜔"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="brand-sub">Blood &amp; Spirit · The Lore of Nusantara</span>
               </div>
               <p class="footer-tagline">
                 An Austronesian ocean fantasy drawn from the folklore of maritime Southeast Asia. Familiar in its islands and outriggers, strange in its spirits and its gods.
